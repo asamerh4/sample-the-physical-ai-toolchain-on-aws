@@ -85,6 +85,46 @@ run "applies_the_bundle_steps" {
   }
 }
 
+run "attaches_one_policy_to_several_roles" {
+  # The guardrail goes to EDH's controller role and to its other account-wide roles: one entry per role.
+  command = apply
+
+  variables {
+    policy_attachments = [
+      for role in ["edh-test1-ControllerRole-TEST", "edh-test1-DcvPlacementRole"] : {
+        step_id                = "OP-I1"
+        role_name              = role
+        policy_arn             = "arn:aws:iam::111122223333:policy/physical-ai/pai-edh-guardrail-physical-ai-dev-0000aaaa"
+        required               = true
+        policy_sha256          = sha256(jsonencode(jsondecode("{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Deny\", \"Action\": \"ec2:TerminateInstances\", \"Resource\": \"*\"}]}")))
+        superseded_policy_arns = []
+      }
+    ]
+  }
+
+  assert {
+    condition     = length(aws_iam_role_policy_attachment.pai) == 2
+    error_message = "The same policy is attached to each listed role."
+  }
+}
+
+run "refuses_one_policy_with_two_hashes" {
+  command = plan
+
+  variables {
+    policy_attachments = [
+      for i, role in ["edh-test1-ControllerRole-TEST", "edh-test1-DcvPlacementRole"] : {
+        step_id       = "OP-I1"
+        role_name     = role
+        policy_arn    = "arn:aws:iam::111122223333:policy/physical-ai/pai-edh-guardrail-physical-ai-dev-0000aaaa"
+        policy_sha256 = i == 0 ? "1111111111111111111111111111111111111111111111111111111111111111" : "2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ]
+  }
+
+  expect_failures = [var.policy_attachments]
+}
+
 run "finishes_the_revision_swap" {
   command = plan
 

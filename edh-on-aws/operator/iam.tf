@@ -13,7 +13,9 @@ locals {
     )
   ]...)
 
-  expected_sha256 = { for a in var.policy_attachments : a.policy_arn => a.policy_sha256 if a.policy_sha256 != null }
+  # A policy attached to several EDH roles (the guardrail) is listed once per role, always with the same hash.
+  expected_sha256_lists = { for a in var.policy_attachments : a.policy_arn => a.policy_sha256... if a.policy_sha256 != null }
+  expected_sha256       = { for arn, hashes in local.expected_sha256_lists : arn => distinct(hashes)[0] }
 }
 
 # The roles must exist, and the policies must exist with the reviewed content (read only).

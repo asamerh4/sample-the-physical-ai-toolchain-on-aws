@@ -102,6 +102,15 @@ variable "policy_attachments" {
     ]))
     error_message = "policy_attachments: every policy must be a PAI policy, arn:aws:iam::<account-id>:policy/<project_name>/pai-...; anything else is refused."
   }
+
+  validation {
+    condition = alltrue([
+      for a in var.policy_attachments : alltrue([
+        for b in var.policy_attachments : b.policy_arn != a.policy_arn || a.policy_sha256 == null || b.policy_sha256 == null || b.policy_sha256 == a.policy_sha256
+      ])
+    ])
+    error_message = "policy_attachments: every entry of the same policy must carry the same policy_sha256."
+  }
 }
 
 variable "attach_recommended" {
