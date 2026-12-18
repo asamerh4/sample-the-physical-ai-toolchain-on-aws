@@ -1,0 +1,14 @@
+# A derived entry: the built-in PPO entry with another default task. It produces rl-checkpoint, so the Arena
+# velocity evaluation can read its runs' prefixes automatically (its 'require' warns that the task is not a G1 one).
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: isaac-lab-ppo-anymal
+extends: isaac-lab-ppo
+version: 1
+title: Isaac Lab PPO on ANYmal-D, 1 GPU
+summary: The Isaac Lab PPO entry with the ANYmal-D flat-terrain velocity task as its default.
+maturity: experimental
+maturity_note: An example of a team overlay entry; not run.
+enabled_by_default: false
+settings:
+  task: {default: Isaac-Velocity-Flat-Anymal-D-v0}

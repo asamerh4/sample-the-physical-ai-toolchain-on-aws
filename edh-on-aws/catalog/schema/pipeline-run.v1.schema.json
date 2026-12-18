@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:pipeline-run-v1",
+  "title": "PAI EDH pipeline run (<state dir>/pipelines/<prun>.json)",
+  "description": "The local record of one pipeline run. Every step's own run record carries pipeline {run_id, step}, so the steps can also be found from another machine through the index.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "prun_id", "pipeline", "mode", "steps", "created_at", "updated_at"],
+  "properties": {
+    "schema": {"const": "pai.edh.pipeline-run/v1"},
+    "prun_id": {"$ref": "urn:pai:edh:run-v1#/$defs/runId"},
+    "pipeline": {
+      "type": "object", "additionalProperties": false, "required": ["id", "version", "digest"],
+      "properties": {"id": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+                     "version": {"type": "integer", "minimum": 1},
+                     "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+                     "file": {"type": ["string", "null"]}}
+    },
+    "params": {"type": "object", "additionalProperties": {"type": ["string", "integer", "boolean"]}},
+    "mode": {"enum": ["batch-dependencies", "driver"]},
+    "steps": {
+      "type": "object", "minProperties": 1, "maxProperties": 20,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,19}$"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["entry", "run_id", "state"],
+        "properties": {
+          "entry": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+          "run_id": {"$ref": "urn:pai:edh:run-v1#/$defs/runId"},
+          "backend": {"enum": ["batch", "eks", "local", null]},
+          "job_id": {"type": ["string", "null"]},
+          "state": {"enum": ["pending", "submitted", "running", "succeeded", "failed", "timed-out", "cancelled", "lost",
+                             "skipped"]},
+          "after": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "previous_run_ids": {"type": "array", "items": {"$ref": "urn:pai:edh:run-v1#/$defs/runId"}}
+        }
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  }
+}

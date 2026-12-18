@@ -1,0 +1,29 @@
+{
+ "_source": "EDH 26.11.0 GET /api/dcv/virtual_desktops/profiles, sanitized: subnets replaced, instance-type list shortened, timestamps synthetic",
+ "body": {
+  "message": {
+   "1": {
+    "allowed_instance_types": "{\"x86_64\": [\"g6e.8xlarge\", \"g6e.2xlarge\", \"g6.4xlarge\", \"g6e.4xlarge\", \"g6.8xlarge\", \"m7i.xlarge\"]}",
+    "allowed_subnet_ids": "subnet-1aaaaaaaaaaaaaa01,subnet-1aaaaaaaaaaaaaa02,subnet-1aaaaaaaaaaaaaa03",
+    "created_by": "SOCA_DEFAULT_INSTALLER",
+    "created_on": "2026-01-01T00:00:00.000000",
+    "deactivated_by": null,
+    "deactivated_on": null,
+    "description": "Default Virtual Desktop profile, cannot be deleted",
+    "id": 1,
+    "is_active": true,
+    "max_root_size": 1000,
+    "pattern_allowed_instance_types": "m8i-flex.*,m8i.*,m7i-flex.*,m7i.*,c8i.*,c7i.*,c6i.*,r7i.*,c7g.*,c8g.*,m8g.*,r8g.*,g7e.*,g7.*,g6.*,g6f.*,g6e.*,gr6.*,gr6f.*,g5.*,g5g.*,g4dn.*,g4ad.*",
+    "profile_name": "default",
+    "software_stack_ids": [
+     15,
+     16
+    ],
+    "updated_by": null,
+    "updated_on": "2026-01-01T00:00:00.000000"
+   }
+  },
+  "success": true
+ },
+ "status": 200
+}

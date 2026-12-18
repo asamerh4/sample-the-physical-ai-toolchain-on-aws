@@ -1,0 +1,27 @@
+{
+  "_comment": "PAI Python environments that `pai edh env sync` installs under <root>/<version>/<platform>/envs/. {src} is the copy of this repository at the synced commit. Each environment gets an environment module <module>/<version>.",
+  "schema": "pai-env-spec/1",
+  "python": {
+    "minimum": "3.10",
+    "candidates": ["python3.12", "python3.11", "python3.10", "python3"],
+    "conda_python": "3.11"
+  },
+  "pip": "pip>=23.1",
+  "environments": {
+    "pai": {
+      "module": "pai",
+      "default": true,
+      "description": "Physical AI Toolchain CLI (pai) and its data tools",
+      "install": ["-e", "{src}"],
+      "check": ["pai", "--version"]
+    },
+    "pai-arena": {
+      "module": "pai-arena",
+      "default": false,
+      "description": "Isaac Lab Arena evaluation pipeline CLI (vla)",
+      "install": ["-e", "{src}/isaac-lab-arena-on-aws"],
+      "check": ["vla", "--help"],
+      "python_below": "3.13"
+    }
+  }
+}

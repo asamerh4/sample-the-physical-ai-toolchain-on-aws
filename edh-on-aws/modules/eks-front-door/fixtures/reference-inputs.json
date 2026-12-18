@@ -1,0 +1,76 @@
+{
+  "_comment": "Reference inputs of the job-shape renderer (placeholders only). fixtures/render-golden.sh renders the policies from them into fixtures/rendered-policies.json; the policy tests (tests/edh/test_eks_admission.py) evaluate that rendering against the EDH 26.11.0 cases in fixtures/edh-26.11.0-cases.json.",
+  "namespace": "edh-jobs",
+  "submitter_group": "pai-edh-submitters",
+  "service_account_name": "pai-edh-job",
+  "priority_class_name": "pai-edh-jobs",
+  "edh_cluster_ids": ["edh-example"],
+  "region": "eu-west-1",
+  "pools": {
+    "gpu": ["g6e.4xlarge", "g7.4xlarge"],
+    "gpu-4x": ["g6e.12xlarge"],
+    "gpu-8x": ["g6e.48xlarge"]
+  },
+  "limits": {"max_cpu": 192, "max_memory_gib": 1536},
+  "max_job_seconds": 86400,
+  "job_ttl_seconds": 86400,
+  "outputs": {"bucket": "physical-ai-dev-checkpoints-111122223333", "prefix": "edh-runs/"},
+  "profiles": {
+    "gpu-check": {
+      "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "tag_uri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1",
+      "gpus": 1,
+      "cpu": 4,
+      "memory_gib": 16,
+      "max_runtime_s": 1800,
+      "default_runtime_s": 900,
+      "startup_s": 900,
+      "constants": {"PAI_CATALOG": "{\"entry\":\"gpu-check\",\"version\":1}"}
+    },
+    "isaac-lab-ppo": {
+      "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "tag_uri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1",
+      "gpus": 1,
+      "cpu": 8,
+      "memory_gib": 60,
+      "shm_mib": 8192,
+      "scratch_gib": 100,
+      "max_runtime_s": 28800,
+      "default_runtime_s": 1800,
+      "startup_s": 900,
+      "args": ["--task", "Isaac-Velocity-Flat-G1-v0"],
+      "allowed_env": ["MAX_ITERATIONS", "NUM_ENVS", "PAI_RUN_ID", "TASK"],
+      "outputs_env": {
+        "CHECKPOINT_BUCKET": "{outputs.bucket}",
+        "CHECKPOINT_PREFIX": "{outputs.prefix}",
+        "OUTPUT_S3_URI": "{outputs.uri}/"
+      }
+    },
+    "gr00t-4gpu": {
+      "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/gr00t@sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "tag_uri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/gr00t:n1.7-run1",
+      "gpus": 4,
+      "cpu": 40,
+      "memory_gib": 160,
+      "shm_mib": 32768,
+      "pool": "gpu-4x",
+      "max_runtime_s": 43200,
+      "startup_s": 1800,
+      "allowed_env": ["BATCH_SIZE", "MAX_STEPS"],
+      "env_defaults": {"DATASET_S3_URI": "s3://physical-ai-dev-datasets-111122223333/lerobot/g1/"}
+    },
+    "cosmos-8gpu": {
+      "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/cosmos3@sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "gpus": 8,
+      "cpu": 96,
+      "memory_gib": 512,
+      "shm_mib": 65536,
+      "scratch_gib": 400,
+      "pool": "gpu-8x",
+      "max_runtime_s": 7200,
+      "startup_s": 2700,
+      "allow_command": true,
+      "allow_unlisted_env": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/session_sharing/users/search",
+    "params": {
+      "q": "asmith",
+      "exclude": "jdoe"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": [
+        {
+          "username": "asmith",
+          "display_name": "A Smith"
+        }
+      ]
+    }
+  }
+}

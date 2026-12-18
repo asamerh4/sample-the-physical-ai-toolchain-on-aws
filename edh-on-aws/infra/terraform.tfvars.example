@@ -1,0 +1,59 @@
+# Copy to terraform.tfvars (ignored by Git) and replace every <placeholder>. Nothing here is a default: the plan
+# refuses a placeholder that is left in. Never commit real ids.
+
+aws_region     = "<region>"     # the Region of the EDH cluster: /edh/<cluster_id>/configuration/Region
+edh_cluster_id = "<cluster_id>" # /edh/<cluster_id>/ in SSM Parameter Store
+
+# A range you choose (a /16 to /24) that overlaps no CIDR of the EDH VPC and no network PAI must reach. The one-time
+# setup associates it with the EDH VPC (bundle step OP-N1); PAI then creates one private subnet per EDH Availability
+# Zone in it.
+pai_secondary_cidr = "<network address>/<16 to 24>"
+
+# Required when the EDH installer created the VPC (its Name tag is <cluster_id>-VPC): remove PAI before EDH is
+# ever uninstalled.
+# acknowledge_edh_vpc_lifecycle = true
+
+desktop_budget_limit_usd = "<monthly limit in USD>"
+budget_alert_emails      = ["<team address>@<your domain>"]
+
+# Optional (none by default): a targeted capacity reservation for "reserved" desktops, billed around the clock.
+# It is tagged pai:protected=true and pai:capacity-use=edh-desktops.
+# capacity_reservations = {
+#   desktops = { instance_type = "<instance type>", availability_zone = "<az>", instance_count = 1,
+#                end_date = "<YYYY-MM-DDThh:mm:ssZ>" }
+# }
+
+# Optional: reservations that you, the PAI administrator, created for PAI desktops and own; PAI adds the same two
+# tags. Never one that EDH created (the plan refuses those) or that another team uses.
+# existing_capacity_reservation_ids = ["cr-<id>"]
+
+# Optional: expose EDH's internet-facing endpoints when VPC Block Public Access is on (bundle step OP-N10 of the
+# one-time setup).
+# vpc_bpa_subnet_exclusions = { "subnet-<edh public subnet>" = "allow-bidirectional" }
+
+# Optional: PAI container images from Amazon ECR on EDH desktops. Creates the read-only ECR pull policy for EDH's
+# desktop role; the one-time setup attaches it (bundle step OP-I3).
+# enable_desktop_containers = true
+
+# Optional: the PAI GPU profile pai-gpu of PAI desktop images (bundle step OP-C2). Default: the single-GPU sizes of
+# g6e and g7; list the exact sizes of the families your team uses.
+# desktop_instance_types = ["g6e.2xlarge", "g6e.4xlarge", "g6e.8xlarge", "g7.2xlarge", "g7.4xlarge", "g7.8xlarge"]
+
+# Optional: the PAI desktop software that users install with `pai edh desktop install`. Render the documents first,
+# from a site file kept outside the repository (copy edh-on-aws/desktop/site.example.json):
+#   python3 -I edh-on-aws/desktop/render.py --site <site file>
+# enable_desktop_software = true
+# desktop_owner_principal_tag = "<tag key>"  # owner scope: IAM Identity Center attribute (bundle step OP-A4)
+# isaacsim_archive_mirror_s3_uri = ""        # the same mirror as in the site file, if any
+# pai_cli_artifact_s3_uri        = ""        # a private fork: the same source archive as in the site file, if any
+# enable_desktop_image_documents = true      # PAI maintainers only: the image documents and policy (`pai edh image bake`)
+
+# Optional: the Batch front door and the training-job catalog. The components that create Batch compute environments
+# (isaac-lab-on-aws, isaac-gr00t-on-aws with enable_batch = true) publish them; the front door adds one queue each.
+# The image lock comes from `pai edh admin catalog images --build --write-lock` (catalog-images.auto.tfvars.json,
+# never committed; see catalog-images.auto.tfvars.json.example). Values only you can supply (staged model archives,
+# a default dataset) go into catalog_adoption_values.
+# enable_batch_front_door = true
+# catalog_adoption_values = {
+#   gr00t_n17_dataset = "s3://<datasets bucket>/<prefix>/"
+# }

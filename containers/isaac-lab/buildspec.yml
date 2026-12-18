@@ -1,12 +1,12 @@
 version: 0.2
 
 # Builds the Isaac Lab 3 G1 training container in CodeBuild and pushes it to ECR.
-# The base image is from NVIDIA NGC, so an NGC API key is required.
+# The base image is a public NVIDIA NGC image; an NGC API key (NGC_SECRET_NAME) is optional.
 #
 # Environment variables provided by the ContainerBuild construct:
 #   ECR_REPO_URI        - full ECR repository URI (…/physical-ai/isaac-lab)
 #   AWS_DEFAULT_REGION  - build region
-#   NGC_SECRET_NAME     - Secrets Manager secret holding the NGC API key
+#   NGC_SECRET_NAME     - optional: Secrets Manager secret holding an NGC API key
 
 phases:
   pre_build:
@@ -15,9 +15,16 @@ phases:
       - REGISTRY=$(echo "$ECR_REPO_URI" | cut -d/ -f1)
       - echo "Logging in to ECR registry $REGISTRY..."
       - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
-      - echo "Logging in to NGC (nvcr.io)..."
-      - NGC_API_KEY=$(aws secretsmanager get-secret-value --secret-id "$NGC_SECRET_NAME" --region "$AWS_DEFAULT_REGION" --query SecretString --output text)
-      - echo "$NGC_API_KEY" | docker login nvcr.io --username '$oauthtoken' --password-stdin
+      # NGC serves its public images (the Isaac Lab base included) without a login; an NGC API key only raises
+      # the pull limits. Set NGC_SECRET_NAME to log in with one.
+      - |
+        if [ -n "${NGC_SECRET_NAME:-}" ]; then
+          echo "Logging in to NGC (nvcr.io)..."
+          aws secretsmanager get-secret-value --secret-id "$NGC_SECRET_NAME" --region "$AWS_DEFAULT_REGION" --query SecretString --output text \
+            | docker login nvcr.io --username '$oauthtoken' --password-stdin
+        else
+          echo "No NGC_SECRET_NAME: pulling the public NGC base image without a login."
+        fi
   build:
     commands:
       - echo "Building Isaac Lab 3.0.0-beta2 G1 image..."

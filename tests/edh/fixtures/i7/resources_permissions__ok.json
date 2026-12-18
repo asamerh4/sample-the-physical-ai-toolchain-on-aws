@@ -1,0 +1,113 @@
+{
+  "source": "Written from the EDH 26.11.0 handler code (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/user/resources_permissions",
+    "params": {
+      "virtual_desktops": "all",
+      "exclude_columns": "thumbnail"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": {
+        "user": "jdoe",
+        "software_stacks": [
+          {
+            "id": 1,
+            "stack_name": "Ubuntu 24.04 (x86_64)",
+            "ami_id": "ami-22222222222222222",
+            "ami_arch": "x86_64",
+            "ami_base_os": "ubuntu2404",
+            "ami_root_disk_size": 100,
+            "is_active": true,
+            "share_scope": null,
+            "virtual_desktop_profile_id": 1,
+            "os_family": "linux",
+            "projects": [
+              {
+                "id": 1,
+                "project_name": "default",
+                "aws_budget": null,
+                "is_active": true
+              }
+            ],
+            "allowed_aws_budgets": [
+              null
+            ],
+            "allowed_projects": [
+              "default"
+            ],
+            "profile": {
+              "id": 1,
+              "profile_name": "default",
+              "allowed_instance_types": "{\"x86_64\": [\"m7i.large\", \"m7i.xlarge\"]}",
+              "allowed_subnet_ids": "subnet-44444444444444444,subnet-55555555555555555,subnet-66666666666666666",
+              "max_root_size": 1000
+            }
+          },
+          {
+            "id": 7,
+            "stack_name": "pai-isaacsim6",
+            "ami_id": "ami-11111111111111111",
+            "ami_arch": "x86_64",
+            "ami_base_os": "ubuntu2404",
+            "ami_root_disk_size": 512,
+            "is_active": true,
+            "created_by": "admin",
+            "created_on": "2026-12-18T09:00:00",
+            "description": "Isaac Sim 6 and Isaac Lab 3",
+            "virtual_desktop_profile_id": 3,
+            "launch_tenancy": "default",
+            "launch_host": null,
+            "os_family": "linux",
+            "share_scope": "project",
+            "hardware_profile_id": null,
+            "volume_acceleration": null,
+            "deactivated_by": null,
+            "deactivated_on": null,
+            "projects": [
+              {
+                "id": 2,
+                "project_name": "pai",
+                "is_active": true,
+                "description": "PAI desktops",
+                "aws_budget": "pai-dev-edh-desktops",
+                "created_by": "admin",
+                "hardware_profile_id": null,
+                "created_on": "2026-12-18T09:00:00",
+                "deactivated_on": null,
+                "deactivated_by": null
+              }
+            ],
+            "allowed_aws_budgets": [
+              "pai-dev-edh-desktops"
+            ],
+            "allowed_projects": [
+              "pai"
+            ],
+            "profile": {
+              "id": 3,
+              "profile_name": "pai-gpu-g6e",
+              "created_by": "admin",
+              "is_active": true,
+              "description": "PAI Isaac Sim 6.x, one L40S",
+              "pattern_allowed_instance_types": "g6e.2xlarge,g6e.4xlarge,g6e.8xlarge",
+              "allowed_instance_types": "{\"x86_64\": [\"g6e.2xlarge\", \"g6e.4xlarge\", \"g6e.8xlarge\"], \"arm64\": []}",
+              "allowed_subnet_ids": "subnet-44444444444444444,subnet-55555555555555555,subnet-66666666666666666",
+              "max_root_size": 1000,
+              "created_on": "2026-12-18T09:00:00",
+              "deactivated_on": null,
+              "deactivated_by": null
+            }
+          }
+        ],
+        "target_node_software_stacks": [],
+        "application_profiles": []
+      }
+    }
+  }
+}

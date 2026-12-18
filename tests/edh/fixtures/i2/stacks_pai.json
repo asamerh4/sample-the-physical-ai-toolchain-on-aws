@@ -1,0 +1,54 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "GET",
+    "path": "/api/user/resources_permissions",
+    "params": {
+      "virtual_desktops": "all",
+      "exclude_columns": "thumbnail"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": {
+        "user": "jdoe",
+        "target_node_software_stacks": [],
+        "application_profiles": [],
+        "software_stacks": [
+          {
+            "id": 21,
+            "stack_name": "PAI Isaac Sim 6",
+            "ami_id": "ami-00000000000000021",
+            "ami_arch": "x86_64",
+            "ami_base_os": "ubuntu2404",
+            "ami_root_disk_size": 512,
+            "os_family": "linux",
+            "share_scope": "project",
+            "is_active": true,
+            "virtual_desktop_profile_id": 3,
+            "allowed_projects": [
+              "pai"
+            ],
+            "allowed_aws_budgets": [
+              "pai-desktops"
+            ],
+            "project_ids": [
+              4
+            ],
+            "profile": {
+              "id": 3,
+              "profile_name": "pai-gpu-g6e",
+              "max_root_size": 1000,
+              "pattern_allowed_instance_types": "g6e.2xlarge,g6e.4xlarge,g6e.8xlarge,g6e.12xlarge,g7.8xlarge",
+              "allowed_instance_types": "{\"x86_64\": [\"g6e.12xlarge\", \"g6e.2xlarge\", \"g6e.4xlarge\", \"g6e.8xlarge\", \"g7.8xlarge\"], \"arm64\": [], \"i386\": []}",
+              "allowed_subnet_ids": "subnet-example1,subnet-example2"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

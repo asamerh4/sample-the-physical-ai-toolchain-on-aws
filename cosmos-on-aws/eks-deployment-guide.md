@@ -96,8 +96,18 @@ cd cosmos-on-aws/infra
 terraform init -upgrade   # pulls the eks module + downgrades the AWS provider to <6.0.0
 terraform apply \
   -var="aws_region=<REGION>" \
-  -var="enable_eks_cluster=true"
+  -var="enable_eks_cluster=true" \
+  -var='eks_endpoint_public_access_cidrs=[]'
 ```
+
+`eks_endpoint_public_access_cidrs` is required with `enable_eks_cluster=true`. `[]` keeps the cluster API on its
+private endpoint only: run Terraform, `kubectl` and Helm from inside the VPC (a workstation in the VPC with its
+security group in `eks_cluster_api_ingress_security_group_ids`, a VPN, or a CI runner in the VPC). Otherwise list
+your administrators' CIDRs, for example `-var='eks_endpoint_public_access_cidrs=["<your CIDR>/32"]'`; `0.0.0.0/0`
+and `::/0` are refused. Before this change the public endpoint was open to every address.
+
+The default Kubernetes version is 1.37 (cluster-autoscaler chart 9.61.0). EKS upgrades one minor version at a time:
+an existing cluster pins `eks_kubernetes_version` to its current version and steps up one version per apply.
 
 This creates:
 - The EKS control plane + OIDC provider
@@ -167,6 +177,7 @@ Autoscaling only works once the GPU node group's launch template is correctly ta
 ```bash
 terraform apply \
   -var="aws_region=<REGION>" -var="enable_eks_cluster=true" \
+  -var='eks_endpoint_public_access_cidrs=[]' \
   -var="eks_gpu_capacity_reservation_id=<CR_ID>" \
   -var="eks_gpu_availability_zone=<AZ>"
 ```
@@ -303,7 +314,7 @@ aws eks update-nodegroup-config --cluster-name <CLUSTER_NAME> \
 **Delete the entire cluster** when you're done with EKS entirely (stops control-plane billing too):
 ```bash
 cd cosmos-on-aws/infra
-terraform destroy -var="aws_region=<REGION>" -var="enable_eks_cluster=true"
+terraform destroy -var="aws_region=<REGION>" -var="enable_eks_cluster=true" -var='eks_endpoint_public_access_cidrs=[]'
 ```
 
 The Capacity Block itself expires automatically at its end time regardless of node group state.

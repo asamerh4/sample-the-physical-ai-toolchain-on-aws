@@ -4,15 +4,17 @@
 Environment variables:
   DATA_BUCKET         workshop data bucket (required)
   CHECKPOINT_PREFIX   checkpoints/<Isaac Lab training Batch job ID> (required)
-  REGION              AWS Region (default us-east-2)
+  REGION              AWS Region (default: AWS_REGION, then AWS_DEFAULT_REGION)
   NUM_EPISODES        episodes per run (default 16)
   NUM_ENVS            parallel robots per run (default 16)
-  RESULTS_PREFIX      S3 prefix for the report (default arena-results/<this Batch job ID>)
+  RESULTS_PREFIX      S3 prefix for the report (default arena-results/<this Batch job ID>; outside AWS
+                      Batch without RESULTS_PREFIX the report stays in WORK_DIR/out and is not uploaded)
 
 Downloads the newest ``model_<N>.pt`` under CHECKPOINT_PREFIX together with its run
 folder (Arena reads ``params/agent.yaml`` next to the checkpoint), runs the four-run
 Experiment headless, prints one ``G1VEL_RUN`` line per run, and uploads the JSON results
-and the HTML report to RESULTS_PREFIX. Every stage prints a ``G1VEL_`` marker line.
+and the HTML report to RESULTS_PREFIX (only when RESULTS_PREFIX is set or the job runs on AWS Batch). Every
+stage prints a ``G1VEL_`` marker line.
 """
 
 import json
@@ -102,11 +104,14 @@ def write_summary(rows: list[dict], path: Path) -> None:
 def main() -> None:
     bucket = os.environ.get("DATA_BUCKET") or stop("DATA_BUCKET is not set")
     prefix = os.environ.get("CHECKPOINT_PREFIX") or stop("CHECKPOINT_PREFIX is not set")
-    region = os.environ.get("REGION", "us-east-2")
+    region = (os.environ.get("REGION") or os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+              or stop("REGION is not set (nor AWS_REGION)"))
     episodes = int(os.environ.get("NUM_EPISODES", "16"))
     num_envs = int(os.environ.get("NUM_ENVS", "16"))
-    job_id = os.environ.get("AWS_BATCH_JOB_ID", "local")
-    results_prefix = os.environ.get("RESULTS_PREFIX", f"arena-results/{job_id}").rstrip("/")
+    job_id = os.environ.get("AWS_BATCH_JOB_ID") or "local"
+    # Upload only to a known destination: RESULTS_PREFIX, or the Batch job's own default prefix.
+    results_prefix = (os.environ.get("RESULTS_PREFIX")
+                      or (f"arena-results/{job_id}" if os.environ.get("AWS_BATCH_JOB_ID") else "")).rstrip("/")
     t0 = time.time()
     log("START", f"job={job_id} checkpoint_prefix={prefix} episodes={episodes} num_envs={num_envs}")
 
@@ -135,6 +140,10 @@ def main() -> None:
     for row in rows:
         log("RUN", json.dumps(row))
 
+    if not results_prefix:
+        log("RESULTS", f"{out_dir} (not uploaded: no RESULTS_PREFIX outside AWS Batch)")
+        log("EXIT", f"rc=0 seconds={int(time.time() - t0)}")
+        return
     uploaded = 0
     for path in out_dir.rglob("*"):
         if path.is_file():

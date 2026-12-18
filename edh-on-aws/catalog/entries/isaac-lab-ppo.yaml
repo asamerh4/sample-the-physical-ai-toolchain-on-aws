@@ -1,0 +1,57 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: isaac-lab-ppo
+version: 1
+title: Isaac Lab PPO, 1 GPU
+summary: Trains a locomotion policy with Isaac Lab reinforcement learning (rsl_rl PPO by default) in headless Isaac Sim.
+family: isaac-lab
+category: training
+maturity: preview
+maturity_note: The Batch shape is PAI's documented guide definition; no end-to-end Batch run is recorded yet.
+enabled_by_default: true
+image: {key: isaac-lab, contract: v1}
+entrypoint: {cmd: [batch-train]}            # on PATH; the image ENTRYPOINT is empty
+resources: {gpus: 1, gpu_memory_min_gib: 40, rt_cores: true, vcpus: 16, memory_mib: 60000, shm_mib: 16384, scratch_gib: 100}
+backends:
+  preferred: [batch, eks]
+  batch: {component: isaac-lab, retry_on_host_failure: true}
+  eks: {pool: gpu, cpu: 14, memory_gib: 100}
+  local:
+    supported: true
+    min_gpu_memory_gib: 24
+    collect: [/tmp/checkpoints]
+    dev_mounts:
+      - {src: containers/isaac-lab/batch-train-entrypoint.sh, dst: /opt/ml/code/batch-train}
+      - {src: training, dst: /workspace/training}
+settings:
+  task: {env: TASK, type: string, pattern: '^Isaac-[A-Za-z0-9-]+-v[0-9]+$', max_length: 120, default: Isaac-Velocity-Flat-G1-v0, help: Isaac Lab task id (the image default; older guides used Anymal-D).}
+  num_envs: {env: NUM_ENVS, type: integer, min: 1, max: 65536, default: 4096, help: Parallel environments.}
+  max_iterations: {env: MAX_ITERATIONS, type: integer, min: 1, max: 100000, default: 1500, unit: iterations, help: PPO iterations.}
+  framework: {env: FRAMEWORK, type: enum, choices: [rsl_rl, skrl, rl_games], default: rsl_rl, help: Reinforcement-learning library.}
+constants:
+  PROC_PER_NODE: "1"
+  ACCEPT_EULA: "Y"
+  PRIVACY_CONSENT: "Y"
+  AWS_REGION: "{aws.region}"
+  AWS_DEFAULT_REGION: "{aws.region}"
+presets:
+  smoke: {settings: {num_envs: 256, max_iterations: 10}, max_runtime: 30m, expected: {duration: 8m, source: inferred}, note: Proves the training path and uploads a small checkpoint.}
+  full: {settings: {}, max_runtime: 4h, expected: {duration: 30m, source: documented}}
+default_preset: smoke
+portal_preset: smoke
+limits: {max_runtime: 8h, startup_allowance: 15m}
+outputs:
+  env: {CHECKPOINT_BUCKET: "{outputs.bucket}", CHECKPOINT_PREFIX: "{outputs.prefix}"}
+  local_dir: /tmp/checkpoints
+  collect_on_failure: [/tmp/checkpoints]
+  artifacts:
+    - {name: policy, glob: "rsl_rl/**/model_*.pt", kind: rl-checkpoint}
+    - {name: params, glob: "rsl_rl/**/params/*.yaml"}
+    - {name: tensorboard, glob: "**/events.out.tfevents.*"}
+  progress: {log_pattern: 'Learning iteration\s+(?P<current>[0-9]+)/(?P<total>[0-9]+)', unit: iteration}
+  metrics: {log_pattern: 'Mean reward:\s+(?P<mean_reward>-?[0-9.]+)', result: "iteration {current}/{total}, mean reward {mean_reward}"}
+produces:
+  - {kind: rl-checkpoint, attributes: {framework: "{settings.framework}", task: "{settings.task}"}}
+next:
+  - {entry: arena-g1-velocity-eval, input: checkpoint, when: {framework: rsl_rl, task: Isaac-Velocity-Flat-G1-v0}}
+policy: {allow_command_override: false, allow_unlisted_env: false}

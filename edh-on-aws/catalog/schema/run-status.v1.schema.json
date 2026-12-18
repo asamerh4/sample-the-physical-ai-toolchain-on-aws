@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:run-status-v1",
+  "title": "PAI EDH run status (v1/runs/<entry>/<run-id>/status.json)",
+  "description": "Rewritten by the run contract while the run lives and at its end. 'kind' names the failure (the error kinds of exit code 10).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "state", "updated_at"],
+  "properties": {
+    "schema": {"const": "pai.edh.run-status/v1"},
+    "run_id": {"$ref": "urn:pai:edh:run-v1#/$defs/runId"},
+    "state": {"enum": ["running", "succeeded", "failed", "timed-out", "cancelled", "lost"]},
+    "exit_code": {"type": ["integer", "null"]},
+    "reason": {"type": ["string", "null"], "maxLength": 300},
+    "kind": {"enum": ["exit-code", "oom", "timeout", "deadline", "host-terminated", "image-pull", "dependency-failed",
+                      "cancelled", "run-id-conflict", "unschedulable", "lost", null]},
+    "attempt": {"type": "integer", "minimum": 1},
+    "timings": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"started_at": {"type": ["string", "null"]}, "ended_at": {"type": ["string", "null"]},
+                     "runtime_s": {"type": ["integer", "null"], "minimum": 0}}
+    },
+    "outputs": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "uri": {"type": "string"},
+        "total_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "partial": {"type": "boolean"},
+        "manifest": {"type": "array", "maxItems": 1000,
+                     "items": {"type": "object", "additionalProperties": false, "required": ["key", "size"],
+                               "properties": {"key": {"type": "string", "maxLength": 1024},
+                                              "size": {"type": "integer", "minimum": 0}}}}
+      }
+    },
+    "metrics": {"type": "object", "maxProperties": 64,
+                "additionalProperties": {"type": ["string", "integer", "number", "boolean", "null"]}},
+    "result": {"type": ["string", "null"], "maxLength": 300},
+    "logs": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"parts": {"type": "integer", "minimum": 0}, "truncated": {"type": "boolean"}}
+    },
+    "wrapper": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"version": {"type": ["string", "null"]}, "s3_client": {"enum": ["boto3", "awscli", "none"]},
+                     "degraded": {"type": "boolean"}}
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false,
+      "description": "The run's time budget: its seconds, where they came from, and the upload grace.",
+      "properties": {"seconds": {"type": ["integer", "null"], "minimum": 1},
+                     "source": {"enum": ["PAI_EDH_TIMEOUT_SECONDS", "execution-timeout", "default-runtime", "max-runtime",
+                                         "none"]},
+                     "grace_s": {"type": ["integer", "null"], "minimum": 0}}
+    },
+    "updated_at": {"type": "string", "format": "date-time"}
+  }
+}

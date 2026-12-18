@@ -1,0 +1,15 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/session_sharing/shared_to_me",
+    "params": null
+  },
+  "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": {
+      "message": "Internal Server Error"
+    }
+  }
+}

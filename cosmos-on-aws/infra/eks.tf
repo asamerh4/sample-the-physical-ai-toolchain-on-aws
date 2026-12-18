@@ -31,9 +31,24 @@ variable "eks_cluster_name" {
 }
 
 variable "eks_kubernetes_version" {
-  description = "Kubernetes version for the EKS cluster"
+  description = "Kubernetes version for the EKS cluster. EKS supports each version for a limited time and upgrades one minor version at a time; 1.36 or later is needed for the EDH front door (edh-on-aws/eks)."
   type        = string
-  default     = "1.31"
+  default     = "1.37"
+}
+
+variable "eks_endpoint_public_access_cidrs" {
+  description = "Required with enable_eks_cluster: who may reach the cluster API's public endpoint. [] turns the public endpoint off (private endpoint only): then run Terraform, kubectl and the Helm releases from inside the VPC, for example on a workstation in the VPC (eks_cluster_api_ingress_security_group_ids), over a VPN, or from a CI runner in the VPC. Otherwise list the administrators' CIDRs. Never 0.0.0.0/0 or ::/0."
+  type        = list(string)
+  default     = null
+  validation {
+    condition = var.eks_endpoint_public_access_cidrs == null ? true : (
+      length(var.eks_endpoint_public_access_cidrs) <= 40 &&
+      alltrue([for c in var.eks_endpoint_public_access_cidrs :
+        can(cidrsubnet(c, 0, 0)) && try(cidrsubnet(c, 0, 0) == c, false) && try(tonumber(split("/", c)[1]) > 0, false)
+      ])
+    )
+    error_message = "eks_endpoint_public_access_cidrs holds at most 40 CIDRs in network form (for example 203.0.113.0/24), none with prefix length 0: the public endpoint is never open to 0.0.0.0/0 or ::/0. Use [] for a private-only endpoint."
+  }
 }
 
 variable "eks_admin_principal_arns" {
@@ -79,9 +94,9 @@ variable "eks_nvidia_device_plugin_version" {
 }
 
 variable "eks_cluster_autoscaler_version" {
-  description = "Helm chart version for cluster-autoscaler (defaults to latest tested against eks_kubernetes_version 1.31)"
+  description = "Helm chart version for cluster-autoscaler. Keep its app version on the Kubernetes minor version of eks_kubernetes_version (chart 9.61.0 ships cluster-autoscaler 1.37.0)."
   type        = string
-  default     = "9.46.6"
+  default     = "9.61.0"
 }
 
 variable "eks_gpu_node_volume_size_gb" {
@@ -172,6 +187,9 @@ locals {
   # targeting; everything else (AMI, IAM, security groups) comes from the
   # EKS managed node group defaults.
   eks_gpu_capacity_block_specified = var.eks_gpu_capacity_reservation_id != ""
+
+  # Public endpoint only for listed CIDRs (the input is required with the cluster: see main.tf).
+  eks_public_endpoint = length(coalesce(var.eks_endpoint_public_access_cidrs, [])) > 0
 }
 
 # =============================================================================
@@ -195,8 +213,14 @@ module "cosmos3_eks" {
   # subnet_ids, which is the previous behavior.
   control_plane_subnet_ids = var.eks_control_plane_subnet_ids
 
-  cluster_endpoint_public_access  = true
-  cluster_endpoint_private_access = true
+  # The public endpoint is on only for the CIDRs the adopter lists (eks_endpoint_public_access_cidrs, required);
+  # with [] it is off. Before, it was on without a CIDR list, so the module's default opened it to every address.
+  cluster_endpoint_public_access       = local.eks_public_endpoint
+  cluster_endpoint_public_access_cidrs = local.eks_public_endpoint ? var.eks_endpoint_public_access_cidrs : null
+  cluster_endpoint_private_access      = true
+
+  # EDH's visibility tag, only once the EDH front door is ready (eks_edh.tf).
+  cluster_tags = local.eks_edh_visibility_tags
 
   # With private access on, EKS associates a private hosted zone with the cluster VPC, so
   # a workstation in the same VPC resolves the endpoint to the control-plane ENIs' private
@@ -309,17 +333,19 @@ module "cosmos3_eks" {
     },
   )
 
-  cluster_addons = {
+  cluster_addons = merge({
     coredns    = { most_recent = true }
     kube-proxy = { most_recent = true }
-    vpc-cni    = { most_recent = true, before_compute = true }
+    # configuration_values is null (unchanged) unless network policies are on for the EDH front door (eks_edh.tf).
+    vpc-cni = { most_recent = true, before_compute = true, configuration_values = local.eks_vpc_cni_configuration_values }
     aws-ebs-csi-driver = {
       most_recent              = true
       service_account_role_arn = module.ebs_csi_irsa[0].iam_role_arn
     }
-  }
+  }, local.eks_edh_cluster_addons)
 
-  eks_managed_node_groups = {
+  # EDH node pools (eks_edh.tf) are added to the two groups below; none by default.
+  eks_managed_node_groups = merge({
     system = {
       name           = "cosmos3-system"
       instance_types = var.eks_system_node_instance_types
@@ -405,7 +431,7 @@ module "cosmos3_eks" {
         }
       }
     }
-  }
+  }, local.eks_edh_node_groups)
 
   tags = {
     Project     = var.project_name
@@ -696,6 +722,21 @@ resource "helm_release" "nvidia_device_plugin" {
   set {
     name  = "tolerations[0].effect"
     value = "NoSchedule"
+  }
+
+  # EDH node pools (eks_edh.tf) also carry pai.edh/dedicated=true:NoSchedule. Without this second toleration the
+  # plugin never runs there, the nodes never advertise nvidia.com/gpu, and EDH's GPU pods stay Pending while the
+  # autoscaler keeps adding nodes. Present only when EDH pools exist, so other clusters see no change.
+  dynamic "set" {
+    for_each = length(var.eks_edh_node_groups) > 0 ? {
+      "tolerations[1].key"      = "pai.edh/dedicated"
+      "tolerations[1].operator" = "Exists"
+      "tolerations[1].effect"   = "NoSchedule"
+    } : {}
+    content {
+      name  = set.key
+      value = set.value
+    }
   }
 
   depends_on = [module.cosmos3_eks]

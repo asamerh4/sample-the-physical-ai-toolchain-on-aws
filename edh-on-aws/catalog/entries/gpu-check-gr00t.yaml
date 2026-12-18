@@ -1,0 +1,21 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: gpu-check-gr00t
+extends: gpu-check
+version: 1
+title: GPU check on the GR00T compute (1 GPU)
+summary: The GPU check on the GR00T compute environment, for accounts that deploy GR00T without Isaac Lab.
+# The entrypoint override bypasses the GR00T dispatcher and travels in the run contract on every backend, so this
+# entry needs the run-contract layer: without it the deployment skips it (needs-contract).
+image: {key: gr00t-training-n17, contract: v1, requires_contract: true}
+entrypoint:
+  entrypoint: [/bin/bash, -c]
+  cmd:                                     # python3 is the image's environment with torch (first on PATH)
+    - >-
+      nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader &&
+      python3 -c "import torch; assert torch.cuda.is_available(); print('PAI_GPU_CHECK ok', torch.cuda.get_device_name(0), torch.version.cuda)"
+backends:
+  preferred: [batch]
+  batch: {component: gr00t}
+  eks: false
+limits: {max_runtime: 30m, startup_allowance: 30m}   # a large image: allow for the pull

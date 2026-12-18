@@ -1,0 +1,10 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Pipeline
+id: g1-velocity-train-eval
+version: 1
+title: Train a G1 velocity policy, then score it in Arena
+params:
+  iterations: {type: integer, min: 1, max: 100000, default: 1500, help: PPO iterations of the training step.}
+steps:
+  train: {entry: isaac-lab-ppo, preset: full, set: {max_iterations: "{params.iterations}", task: Isaac-Velocity-Flat-G1-v0, framework: rsl_rl}}
+  eval: {entry: arena-g1-velocity-eval, after: [train], inputs: {checkpoint: "{steps.train.outputs}"}}

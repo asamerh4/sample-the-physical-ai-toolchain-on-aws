@@ -1,0 +1,187 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/virtual_desktops/list",
+    "params": {
+      "is_active": "true"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": {
+        "00000000-0000-4000-8000-0000000000d1": {
+          "session_uuid": "00000000-0000-4000-8000-0000000000d1",
+          "session_name": "isaac01",
+          "session_owner": "jdoe",
+          "session_state": "running",
+          "session_project": "pai",
+          "session_type": "console",
+          "created_on": "2026-12-11T08:00:00.000000Z",
+          "session_state_latest_change_time": "2026-12-11T09:00:00.000000Z",
+          "session_local_admin_password": "FAKE-LOCAL-ADMIN-PASSWORD",
+          "schedule": "{\"monday\": {\"start\": 480, \"stop\": 1140}, \"tuesday\": {\"start\": 480, \"stop\": 1140}, \"wednesday\": {\"start\": 480, \"stop\": 1140}, \"thursday\": {\"start\": 480, \"stop\": 1140}, \"friday\": {\"start\": 480, \"stop\": 1140}, \"saturday\": {\"start\": 0, \"stop\": 0}, \"sunday\": {\"start\": 0, \"stop\": 0}}",
+          "session_thumbnail": "data:image/png;base64,FAKE",
+          "session_screenshot_url": "https://screenshots.example.com/x.jpg?X-Amz-Signature=FAKESIGNATURE0001",
+          "session_id": "console",
+          "session_token": "FAKE-SESSION-TOKEN-0001",
+          "authentication_token": "00000000-0000-4000-8000-0000000000b1",
+          "instance_private_dns": "ip-192-0-2-11.ec2.internal",
+          "instance_private_ip": "192.0.2.11",
+          "instance_id": "i-00000000000000001",
+          "instance_type": "g6e.4xlarge",
+          "instance_base_os": "ubuntu2404",
+          "os_family": "linux",
+          "ssm_ping_status": "Online",
+          "last_event_type": "session_ready",
+          "last_checkpoint": "ready",
+          "recent_events": [
+            {
+              "id": "1",
+              "event_type": "session_ready",
+              "checkpoint": "ready",
+              "sub_status": "",
+              "received_at": "2026-12-17T09:00:00Z"
+            }
+          ],
+          "eta": null,
+          "support_hibernation": false,
+          "is_spot": false,
+          "stack_name": "edh-test1-jdoe-00000000-0000-4000-8000-0000000000d1",
+          "software_stack_id": 21,
+          "ami_arch": "x86_64",
+          "virtual_desktop_profile_id": 3,
+          "allowed_instance_types": [
+            "g6e.12xlarge",
+            "g6e.2xlarge",
+            "g6e.4xlarge",
+            "g6e.8xlarge",
+            "g7.8xlarge"
+          ],
+          "url": "https://dcv.example.com/",
+          "connection_string": "https://dcv.example.com/?authToken=FAKE-DCV-AUTHTOKEN-0001&username=jdoe#00000000-0000-4000-8000-0000000000b1",
+          "sharing_enabled": true,
+          "allow_unsupervised_access": true,
+          "active_grants_count": 1,
+          "broker_session_id": "00000000-0000-4000-8000-0000000000b1",
+          "share_scope": "project"
+        },
+        "00000000-0000-4000-8000-0000000000d2": {
+          "session_uuid": "00000000-0000-4000-8000-0000000000d2",
+          "session_name": "review01",
+          "session_owner": "jdoe",
+          "session_state": "stopped",
+          "session_project": "pai",
+          "session_type": "console",
+          "created_on": "2026-12-12T08:00:00.000000Z",
+          "session_state_latest_change_time": "2026-12-12T09:00:00.000000Z",
+          "session_local_admin_password": "FAKE-LOCAL-ADMIN-PASSWORD",
+          "schedule": "{\"monday\": {\"start\": 0, \"stop\": 0}, \"tuesday\": {\"start\": 0, \"stop\": 0}, \"wednesday\": {\"start\": 0, \"stop\": 0}, \"thursday\": {\"start\": 0, \"stop\": 0}, \"friday\": {\"start\": 0, \"stop\": 0}, \"saturday\": {\"start\": 0, \"stop\": 0}, \"sunday\": {\"start\": 0, \"stop\": 0}}",
+          "session_thumbnail": "data:image/png;base64,FAKE",
+          "session_screenshot_url": "https://screenshots.example.com/x.jpg?X-Amz-Signature=FAKESIGNATURE0001",
+          "session_id": "console",
+          "session_token": "FAKE-SESSION-TOKEN-0001",
+          "authentication_token": null,
+          "instance_private_dns": "ip-192-0-2-12.ec2.internal",
+          "instance_private_ip": "192.0.2.12",
+          "instance_id": "i-00000000000000002",
+          "instance_type": "g6e.4xlarge",
+          "instance_base_os": "ubuntu2404",
+          "os_family": "linux",
+          "ssm_ping_status": "Online",
+          "last_event_type": "session_ready",
+          "last_checkpoint": "ready",
+          "recent_events": [
+            {
+              "id": "1",
+              "event_type": "session_ready",
+              "checkpoint": "ready",
+              "sub_status": "",
+              "received_at": "2026-12-17T09:00:00Z"
+            }
+          ],
+          "eta": null,
+          "support_hibernation": false,
+          "is_spot": false,
+          "stack_name": "edh-test1-jdoe-00000000-0000-4000-8000-0000000000d2",
+          "software_stack_id": 21,
+          "ami_arch": "x86_64",
+          "virtual_desktop_profile_id": 3,
+          "allowed_instance_types": [
+            "g6e.12xlarge",
+            "g6e.2xlarge",
+            "g6e.4xlarge",
+            "g6e.8xlarge",
+            "g7.8xlarge"
+          ],
+          "url": "https://dcv.example.com/",
+          "connection_string": "https://dcv.example.com/?authToken=FAKE-DCV-AUTHTOKEN-0002&username=jdoe#",
+          "sharing_enabled": true,
+          "allow_unsupervised_access": true,
+          "active_grants_count": 0,
+          "broker_session_id": "",
+          "share_scope": "project"
+        },
+        "00000000-0000-4000-8000-0000000000d3": {
+          "session_uuid": "00000000-0000-4000-8000-0000000000d3",
+          "session_name": "pinned01",
+          "session_owner": "jdoe",
+          "session_state": "stopped",
+          "session_project": "pai",
+          "session_type": "console",
+          "created_on": "2026-12-13T08:00:00.000000Z",
+          "session_state_latest_change_time": "2026-12-13T09:00:00.000000Z",
+          "session_local_admin_password": "FAKE-LOCAL-ADMIN-PASSWORD",
+          "schedule": "{\"monday\": {\"start\": 0, \"stop\": 0}, \"tuesday\": {\"start\": 0, \"stop\": 0}, \"wednesday\": {\"start\": 0, \"stop\": 0}, \"thursday\": {\"start\": 0, \"stop\": 0}, \"friday\": {\"start\": 0, \"stop\": 0}, \"saturday\": {\"start\": 0, \"stop\": 0}, \"sunday\": {\"start\": 0, \"stop\": 0}}",
+          "session_thumbnail": "data:image/png;base64,FAKE",
+          "session_screenshot_url": "https://screenshots.example.com/x.jpg?X-Amz-Signature=FAKESIGNATURE0001",
+          "session_id": "console",
+          "session_token": "FAKE-SESSION-TOKEN-0001",
+          "authentication_token": null,
+          "instance_private_dns": "ip-192-0-2-13.ec2.internal",
+          "instance_private_ip": "192.0.2.13",
+          "instance_id": "i-00000000000000003",
+          "instance_type": "g6e.4xlarge",
+          "instance_base_os": "ubuntu2404",
+          "os_family": "linux",
+          "ssm_ping_status": "Online",
+          "last_event_type": "session_ready",
+          "last_checkpoint": "ready",
+          "recent_events": [
+            {
+              "id": "1",
+              "event_type": "session_ready",
+              "checkpoint": "ready",
+              "sub_status": "",
+              "received_at": "2026-12-17T09:00:00Z"
+            }
+          ],
+          "eta": null,
+          "support_hibernation": false,
+          "is_spot": false,
+          "stack_name": "edh-test1-jdoe-00000000-0000-4000-8000-0000000000d3",
+          "software_stack_id": 21,
+          "ami_arch": "x86_64",
+          "virtual_desktop_profile_id": 3,
+          "allowed_instance_types": [
+            "g6e.12xlarge",
+            "g6e.2xlarge",
+            "g6e.4xlarge",
+            "g6e.8xlarge",
+            "g7.8xlarge"
+          ],
+          "url": "https://dcv.example.com/",
+          "connection_string": "https://dcv.example.com/?authToken=FAKE-DCV-AUTHTOKEN-0003&username=jdoe#",
+          "sharing_enabled": true,
+          "allow_unsupervised_access": true,
+          "active_grants_count": 0,
+          "broker_session_id": "",
+          "share_scope": "project"
+        }
+      }
+    }
+  }
+}

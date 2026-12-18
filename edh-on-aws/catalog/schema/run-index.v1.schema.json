@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:run-index-v1",
+  "title": "PAI EDH run index record (v1/index/<yyyy-mm>/<entry>/<run-id>.json)",
+  "description": "One small object per run for listings; <yyyy-mm> always comes from the run's created_at, so a run that crosses a month boundary keeps one index object.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "entry", "state", "created_at"],
+  "properties": {
+    "schema": {"const": "pai.edh.run-index/v1"},
+    "run_id": {"$ref": "urn:pai:edh:run-v1#/$defs/runId"},
+    "entry": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+    "owner": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"user": {"type": ["string", "null"]}, "verified": {"type": "boolean"}}
+    },
+    "source": {"enum": ["cli", "portal", "local", "pipeline"]},
+    "state": {"$ref": "urn:pai:edh:run-status-v1#/properties/state"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "ended_at": {"oneOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+    "runtime_s": {"type": ["integer", "null"], "minimum": 0},
+    "result": {"type": ["string", "null"], "maxLength": 300},
+    "outputs_uri": {"type": ["string", "null"]},
+    "cost_estimate": {"type": ["number", "null"], "minimum": 0}
+  }
+}

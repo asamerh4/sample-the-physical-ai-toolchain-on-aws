@@ -1,0 +1,62 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: gr00t-n16-finetune
+version: 1
+title: GR00T N1.6 fine-tune, 1 GPU
+summary: Fine-tunes NVIDIA GR00T N1.6 on a UR3 LeRobot v2 dataset with the image's Batch entrypoint.
+family: gr00t
+category: training
+maturity: experimental
+maturity_note: No Batch run recorded; needs the N1.6 image under a unique tag.
+enabled_by_default: false
+image: {key: gr00t-training-n16, contract: v1}
+entrypoint: {cmd: [batch-train]}            # the N1.6 dispatcher compares the exact string
+resources:
+  gpus: 1
+  gpu_memory_min_gib: 40
+  vcpus: 16
+  memory_mib: 122880
+  shm_mib: 16384
+  scratch_gib: 150
+  ulimits:
+    - {name: memlock, soft: -1, hard: -1}
+    - {name: stack, soft: 67108864, hard: 67108864}
+backends:
+  preferred: [batch, eks]
+  batch: {component: gr00t, retry_on_host_failure: true}
+  eks: {pool: gpu, cpu: 14, memory_gib: 110}
+  local: {supported: true, min_gpu_memory_gib: 40, collect: [/opt/ml/model]}
+settings:
+  max_steps: {env: MAX_STEPS, type: integer, min: 1, max: 200000, default: 5000, unit: steps, help: Optimizer steps.}
+  batch_size: {env: BATCH_SIZE, type: integer, min: 1, max: 512, default: 8, help: Global batch size; divisible by the GPU count.}
+  grad_accum_steps: {env: GRAD_ACCUM_STEPS, type: integer, min: 1, max: 64, default: 4, help: Gradient accumulation steps.}
+inputs:
+  dataset:
+    kinds: [lerobot-dataset]
+    format: s3-prefix
+    env: DATASET_S3_URI
+    scopes: [datasets]
+    required: true
+    flag: --dataset
+    help: UR3 LeRobot v2 dataset (the image always trains its inline UR3 modality), for example s3://<datasets-bucket>/groot-data/ur3/dataset/.
+    local: {mount: /opt/ml/input/data/training, unset: [DATASET_S3_URI]}
+constants:
+  BASE_MODEL: nvidia/GR00T-N1.6-3B
+  AWS_REGION: "{aws.region}"
+  AWS_DEFAULT_REGION: "{aws.region}"
+rules:
+  - {rule: divisible, setting: batch_size, by: gpus, message: "--batch-size must be divisible by the GPU count."}
+presets:
+  smoke: {settings: {max_steps: 10, batch_size: 2, grad_accum_steps: 1}, max_runtime: 1h, expected: {duration: 5m, source: documented}}
+  full: {settings: {max_steps: 5000}, max_runtime: 10h, expected: {duration: 6h, source: documented}}
+default_preset: smoke
+portal_preset: smoke
+limits: {max_runtime: 12h, startup_allowance: 30m}
+outputs:
+  env: {CHECKPOINT_BUCKET: "{outputs.bucket}", CHECKPOINT_PREFIX: "{outputs.prefix}"}
+  local_dir: /opt/ml/model
+  collect_on_failure: [/opt/ml/model]
+  artifacts: [{name: model, glob: "**", kind: gr00t-checkpoint}]
+produces:
+  - {kind: gr00t-checkpoint, attributes: {model: n16, embodiment: ur3}}
+policy: {allow_command_override: false, allow_unlisted_env: false}

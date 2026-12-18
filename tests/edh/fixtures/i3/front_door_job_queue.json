@@ -1,0 +1,68 @@
+{
+  "_comment": "Hand-written from edh-on-aws/infra/batch_front_door.tf for cluster edh-demo and prefix pai-dev- (names, tags, revisions), in the shape EDH 26.11.0 returns (see the live_* fixtures).",
+  "request": {
+    "method": "GET",
+    "path": "/api/containers/batch/job_queue",
+    "params": {}
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": [
+        {
+          "jobQueueName": "pai-dev-gpu",
+          "jobQueueArn": "arn:aws:batch:us-east-1:111122223333:job-queue/pai-dev-gpu",
+          "state": "ENABLED",
+          "status": "VALID",
+          "statusReason": "JobQueue Healthy",
+          "priority": 10,
+          "computeEnvironmentOrder": [
+            {
+              "order": 1,
+              "computeEnvironment": "arn:aws:batch:us-east-1:111122223333:compute-environment/physical-ai-dev-rl-compute"
+            }
+          ],
+          "serviceEnvironmentOrder": [],
+          "jobQueueType": "ECS",
+          "tags": {
+            "Project": "physical-ai",
+            "Environment": "dev",
+            "Component": "edh-batch-front-door",
+            "pai:protected": "true",
+            "edh:visibility:edh-demo": "true",
+            "Name": "pai-dev-gpu"
+          },
+          "jobStateTimeLimitActions": []
+        },
+        {
+          "jobQueueName": "edh-demo-default-queue",
+          "jobQueueArn": "arn:aws:batch:us-east-1:111122223333:job-queue/edh-demo-default-queue",
+          "state": "ENABLED",
+          "status": "VALID",
+          "statusReason": "JobQueue Healthy",
+          "priority": 1,
+          "computeEnvironmentOrder": [
+            {
+              "order": 1,
+              "computeEnvironment": "arn:aws:batch:us-east-1:111122223333:compute-environment/edh-demo-default-fargate-environment"
+            }
+          ],
+          "serviceEnvironmentOrder": [],
+          "jobQueueType": "ECS_FARGATE",
+          "tags": {
+            "aws:cloudformation:stack-name": "edh-demo",
+            "aws:cloudformation:stack-id": "arn:aws:cloudformation:us-east-1:111122223333:stack/edh-demo/00000000-0000-0000-0000-000000000000",
+            "edh:visibility:edh-demo": "true",
+            "edh:ClusterId": "edh-demo",
+            "edh:CreatedOn": "2026-01-01 00:00:00.000000+00:00",
+            "aws:cloudformation:logical-id": "EdhDefaultQueueD97BC514",
+            "edh:Version": "26.11.0"
+          },
+          "jobStateTimeLimitActions": []
+        }
+      ],
+      "success": true
+    }
+  }
+}

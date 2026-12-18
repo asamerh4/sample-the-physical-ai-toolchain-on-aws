@@ -1,0 +1,11 @@
+{
+ "_comment": "DELETE /api/containers/eks/job (job.py, form eks_cluster, job_name, namespace).",
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+   "success": true,
+   "message": "Job gpu-check-jdoe-261218-091205 deleted successfully."
+  }
+ }
+}

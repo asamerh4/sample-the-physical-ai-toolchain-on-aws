@@ -1,0 +1,19 @@
+# An example team overlay (documentation and tests only; nothing deploys it).
+#
+# A team keeps a directory like this one in its own repository and compiles one effective lock:
+#   pai edh catalog compile --overlay <this directory> --out <this directory>/catalog.lock.json
+# then points edh.catalog.lock (CLI) and catalog_lock_path (Terraform) at that lock. Adding a team entry needs no PAI
+# code change and no new one-time setup step: YAML, compile, lock the images, apply.
+#
+# Team values (buckets, archives) are never written here literally: they are {adoption.<name>} placeholders that the
+# deployment resolves from catalog_adoption_values.
+apiVersion: pai.edh/job-catalog-v1
+kind: Overlay
+# requires_base_digest: "sha256:<64 hex>"   # optional: refuse to compile against another built-in catalog
+disable: [gr00t-n17-finetune-4gpu]          # built-ins this team never deploys (it has no 4-GPU capacity)
+images:
+  # Extra or replaced image keys, same shape as catalog.yaml. Accounts deployed with the CDK keep the N1.6
+  # training image in the groot-training repository.
+  gr00t-training-n16: {repository: "{project}/groot-training", tag_pattern: '^n16-[0-9a-f]{12}$', python: /usr/bin/python3}
+scopes:
+  team-datasets: {bucket: "{adoption.team_datasets_bucket}", prefix: "robots/"}

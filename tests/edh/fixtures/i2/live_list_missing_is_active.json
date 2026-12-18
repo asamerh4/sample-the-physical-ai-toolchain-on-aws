@@ -1,0 +1,16 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/virtual_desktops/list",
+    "params": null
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": {
+      "message": "is_active parameter is missing in the request.   (Request ID: 00000000-0000-4000-8000-000000000f01)",
+      "success": false
+    }
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:job-catalog-v1:lock",
+  "title": "PAI EDH job catalog: lock (catalog.lock.json)",
+  "description": "Written by the catalog compiler, never by hand. Every reader (Terraform, the EKS front door, the CLI, the docs) reads only this file. 'compiled' is the normalized entry without its documentation texts; 'digest' is sha256 over its canonical JSON (sorted keys, no spaces, ASCII, <, > and & escaped as Terraform's jsonencode does), so a Terraform precondition can recompute it. 'catalog_digest' is sha256 over the sorted lines '<id>:<digest>' of every entry and pipeline plus '@images:', '@scopes:' and '@kinds:' lines carrying the digests of those parts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated_by", "min_cli_version", "catalog_digest", "base", "sources", "images", "scopes",
+               "kinds", "adoption_values", "disabled", "entries", "pipelines"],
+  "properties": {
+    "schema": {"const": "pai.edh/job-catalog-lock-v1"},
+    "generated_by": {"type": "string", "maxLength": 80},
+    "min_cli_version": {"$ref": "#/$defs/version"},
+    "catalog_digest": {"$ref": "#/$defs/digest"},
+    "base": {"oneOf": [
+      {"type": "null"},
+      {"type": "object", "additionalProperties": false, "required": ["catalog_digest", "requires_base_digest"],
+       "properties": {"catalog_digest": {"$ref": "#/$defs/digest"},
+                      "requires_base_digest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]}}}
+    ]},
+    "sources": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "additionalProperties": false, "required": ["path", "sha256"],
+                "properties": {"path": {"type": "string", "pattern": "^[A-Za-z0-9._/-]+$", "maxLength": 300},
+                               "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}
+    },
+    "images": {"$ref": "urn:pai:edh:job-catalog-v1:catalog#/$defs/images"},
+    "scopes": {"$ref": "urn:pai:edh:job-catalog-v1:catalog#/$defs/scopes"},
+    "kinds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["attributes", "doc", "producers", "consumers"],
+        "properties": {
+          "attributes": {"type": "array", "items": {"type": "string"}},
+          "doc": {"type": ["string", "null"]},
+          "producers": {"type": "array", "uniqueItems": true, "items": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"}},
+          "consumers": {"type": "array", "uniqueItems": true, "items": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"}}
+        }
+      }
+    },
+    "adoption_values": {
+      "type": "object",
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+      "additionalProperties": {"type": "array", "uniqueItems": true,
+                               "items": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"}}
+    },
+    "disabled": {"type": "array", "uniqueItems": true, "items": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"}},
+    "entries": {
+      "type": "object",
+      "propertyNames": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/entry"}
+    },
+    "pipelines": {
+      "type": "object",
+      "propertyNames": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/pipeline"}
+    }
+  },
+  "$defs": {
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "seconds": {"type": "integer", "minimum": 1, "maximum": 86400},
+    "optionalSeconds": {"oneOf": [{"$ref": "#/$defs/seconds"}, {"type": "null"}]},
+    "envItem": {
+      "type": "object", "additionalProperties": false, "required": ["name", "value"],
+      "properties": {"name": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/envName"},
+                     "value": {"type": "string", "maxLength": 2048}}
+    },
+    "envNames": {"type": "array", "uniqueItems": true, "items": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/envName"}},
+    "texts": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
+    "entry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "digest", "marker", "origin", "extends", "docs", "compiled"],
+      "properties": {
+        "version": {"type": "integer", "minimum": 1},
+        "digest": {"$ref": "#/$defs/digest"},
+        "marker": {"type": "string", "pattern": "^v1/[0-9]+/[0-9a-f]{12}$",
+                   "description": "The PAI_CATALOG value of the deployed definition: v1/<version>/<first 12 hex of digest>."},
+        "origin": {"enum": ["builtin", "overlay"]},
+        "extends": {"oneOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"}, {"type": "null"}]},
+        "docs": {"$ref": "#/$defs/docs"},
+        "compiled": {"$ref": "#/$defs/compiledEntry"}
+      }
+    },
+    "docs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "summary", "maturity", "help", "preset_notes"],
+      "properties": {
+        "title": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/title"},
+        "summary": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/summary"},
+        "description": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/description"},
+        "docs": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/docs"},
+        "maturity": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/maturity"},
+        "maturity_note": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/maturity_note"},
+        "help": {
+          "type": "object", "additionalProperties": false, "required": ["settings", "inputs", "secrets"],
+          "properties": {"settings": {"$ref": "#/$defs/texts"}, "inputs": {"$ref": "#/$defs/texts"},
+                         "secrets": {"$ref": "#/$defs/texts"}}
+        },
+        "preset_notes": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "compiledEntry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "category", "enabled_by_default", "image", "entrypoint", "resources", "backends",
+                   "settings", "constants", "constant_groups", "reads_constants", "rules", "presets", "default_preset",
+                   "portal_preset", "limits", "inputs", "outputs", "produces", "secrets", "next", "policy", "order",
+                   "derived"],
+      "properties": {
+        "id": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+        "version": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/version"},
+        "family": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/slug"},
+        "category": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/category"},
+        "replaced_by": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+        "enabled_by_default": {"type": "boolean"},
+        "image": {"allOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/image"},
+                            {"required": ["key", "contract", "requires_contract", "requires_features"]}]},
+        "entrypoint": {"allOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/entrypoint"},
+                                 {"required": ["cmd"]}, {"not": {"required": ["cmd_from"]}}]},
+        "resources": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/resources"},
+        "backends": {"allOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/backends"},
+                               {"required": ["preferred", "batch", "eks", "local"]}]},
+        "settings": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/settings"},
+        "constants": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/constants"},
+        "constant_groups": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/constant_groups"},
+        "reads_constants": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/reads_constants"},
+        "warn_unless": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/warn_unless"},
+        "rules": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/rules"},
+        "presets": {"allOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/presets"},
+                              {"type": "object", "additionalProperties": {"required": ["settings", "max_runtime", "expected"],
+                                                                          "not": {"required": ["note"]}}}]},
+        "default_preset": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/presetName"},
+        "portal_preset": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/presetName"},
+        "limits": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/limits"},
+        "inputs": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/inputs"},
+        "outputs": {"allOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/outputs"},
+                              {"required": ["env", "collect_on_failure", "artifacts"]}]},
+        "produces": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/produces"},
+        "secrets": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/secrets"},
+        "next": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/properties/next"},
+        "policy": {"allOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/policy"},
+                             {"required": ["allow_command_override", "allow_unlisted_env"]}]},
+        "order": {
+          "type": "object", "additionalProperties": false, "required": ["settings", "inputs", "presets", "constants"],
+          "description": "The source order of the maps, which canonical JSON sorts away: help, the request environment and the definition environment follow it.",
+          "properties": {
+            "settings": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "inputs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "presets": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "constants": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+          }
+        },
+        "derived": {"$ref": "#/$defs/derived"}
+      }
+    },
+    "derived": {
+      "type": "object", "additionalProperties": false,
+      "description": "Values computed once by the compiler so that Terraform, the EKS front door and the CLI do not each reimplement them.",
+      "required": ["runtime", "presets", "portal_env", "input_defaults", "env", "adoption", "contract"],
+      "properties": {
+        "runtime": {
+          "type": "object", "additionalProperties": false,
+          "required": ["max_runtime_s", "startup_s", "upload_grace_s", "default_runtime_s"],
+          "properties": {"max_runtime_s": {"$ref": "#/$defs/seconds"}, "startup_s": {"$ref": "#/$defs/seconds"},
+                         "upload_grace_s": {"$ref": "#/$defs/optionalSeconds"},
+                         "default_runtime_s": {"$ref": "#/$defs/seconds"}}
+        },
+        "presets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["max_runtime_s", "expected_s"],
+            "properties": {"max_runtime_s": {"$ref": "#/$defs/seconds"}, "expected_s": {"$ref": "#/$defs/optionalSeconds"}}
+          }
+        },
+        "portal_env": {"type": "array", "items": {"$ref": "#/$defs/envItem"},
+                       "description": "The settings of the portal preset as the definition environment, in catalog order. Settings without a value are left out."},
+        "input_defaults": {"type": "array", "items": {"$ref": "#/$defs/envItem"},
+                           "description": "Input defaults (whole deploy-time placeholders). Terraform drops an unresolved one; the input is then required per run."},
+        "env": {
+          "type": "object", "additionalProperties": false,
+          "required": ["settings", "inputs", "outputs", "constants", "secrets"],
+          "properties": {"settings": {"$ref": "#/$defs/envNames"}, "inputs": {"$ref": "#/$defs/envNames"},
+                         "outputs": {"$ref": "#/$defs/envNames"}, "constants": {"$ref": "#/$defs/envNames"},
+                         "secrets": {"$ref": "#/$defs/envNames"}}
+        },
+        "adoption": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"}},
+        "contract": {"$ref": "#/$defs/contract"}
+      }
+    },
+    "contract": {
+      "type": "object", "additionalProperties": false,
+      "description": "The PAI_RUN_CONTRACT value without its deploy values: '{records.uri}' (s3://<records-bucket>/v1) and '{outputs.bucket}' are whole-value placeholders that the deployment fills in. log_sync_seconds null means the wrapper's default for PAI_BACKEND (Batch 300, EKS 60).",
+      "required": ["v", "entry", "records", "outputs", "collect_on_failure", "observe", "record_env", "entrypoint",
+                   "log_sync_seconds", "sync_interval_seconds", "upload_grace_seconds", "max_runtime_s",
+                   "default_runtime_s", "startup_s"],
+      "properties": {
+        "v": {"const": 1},
+        "entry": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+        "records": {"const": "{records.uri}"},
+        "outputs": {
+          "type": "object", "additionalProperties": false, "required": ["bucket", "base", "env", "local_dir"],
+          "properties": {
+            "bucket": {"const": "{outputs.bucket}"},
+            "base": {"type": "string", "pattern": "^edh-runs/[a-z][a-z0-9-]{1,30}[a-z0-9]$"},
+            "env": {"type": "object", "additionalProperties": {"type": "string"}},
+            "local_dir": {"oneOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/absPath"}, {"type": "null"}]}
+          }
+        },
+        "collect_on_failure": {"type": "array", "items": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/absPath"}},
+        "observe": {
+          "type": "object", "additionalProperties": false, "required": ["progress", "metrics"],
+          "properties": {
+            "progress": {"type": ["string", "null"]},
+            "metrics": {"oneOf": [
+              {"type": "null"},
+              {"type": "object", "additionalProperties": false, "required": ["log_pattern", "file", "format", "result"],
+               "properties": {"log_pattern": {"type": ["string", "null"]}, "file": {"type": ["string", "null"]},
+                              "format": {"enum": ["json", "csv", "json-lines", null]},
+                              "result": {"type": ["string", "null"]}}}
+            ]}
+          }
+        },
+        "record_env": {"$ref": "#/$defs/envNames"},
+        "entrypoint": {"oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "null"}]},
+        "log_sync_seconds": {"oneOf": [{"type": "integer", "minimum": 5}, {"type": "null"}]},
+        "sync_interval_seconds": {"$ref": "#/$defs/optionalSeconds"},
+        "upload_grace_seconds": {"$ref": "#/$defs/optionalSeconds"},
+        "max_runtime_s": {"$ref": "#/$defs/seconds"},
+        "default_runtime_s": {"$ref": "#/$defs/seconds"},
+        "startup_s": {"$ref": "#/$defs/seconds"}
+      }
+    },
+    "pipeline": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "digest", "origin", "enabled_by_default", "docs", "compiled"],
+      "properties": {
+        "version": {"type": "integer", "minimum": 1},
+        "digest": {"$ref": "#/$defs/digest"},
+        "origin": {"enum": ["builtin", "overlay"]},
+        "enabled_by_default": {"type": "boolean",
+                               "description": "True when every step's entry is enabled by default."},
+        "docs": {
+          "type": "object", "additionalProperties": false, "required": ["title", "params"],
+          "properties": {"title": {"type": "string", "maxLength": 80}, "params": {"$ref": "#/$defs/texts"}}
+        },
+        "compiled": {
+          "type": "object", "additionalProperties": false, "required": ["id", "version", "params", "steps", "order"],
+          "properties": {
+            "id": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+            "version": {"type": "integer", "minimum": 1},
+            "params": {"type": "object",
+                       "additionalProperties": {"allOf": [{"$ref": "urn:pai:edh:job-catalog-v1:pipeline#/$defs/param"},
+                                                          {"required": ["type", "required"], "not": {"required": ["help"]}}]}},
+            "steps": {"type": "object",
+                      "additionalProperties": {"allOf": [{"$ref": "urn:pai:edh:job-catalog-v1:pipeline#/$defs/step"},
+                                                         {"required": ["entry", "preset", "backend", "set", "inputs", "after"]}]}},
+            "order": {
+              "type": "object", "additionalProperties": false, "required": ["params", "steps"],
+              "properties": {"params": {"type": "array", "items": {"type": "string"}},
+                             "steps": {"type": "array", "items": {"type": "string"},
+                                       "description": "A topological order of the steps (parents first)."}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

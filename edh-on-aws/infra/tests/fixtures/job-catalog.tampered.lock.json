@@ -1,0 +1,268 @@
+{
+  "adoption_values": {},
+  "base": null,
+  "catalog_digest": "sha256:7d1b0fd6660377ca802932b2b532f6678a0d40141e9141dc793db5760099911b",
+  "disabled": [],
+  "entries": {
+    "gpu-check": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "isaac-lab",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 4,
+            "memory_gib": 16,
+            "pool": "gpu"
+          },
+          "local": {
+            "supported": true
+          },
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "check",
+        "constant_groups": {},
+        "constants": {},
+        "default_preset": "default",
+        "derived": {
+          "adoption": [],
+          "contract": {
+            "collect_on_failure": [],
+            "default_runtime_s": 900,
+            "entry": "gpu-check",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 1800,
+            "observe": {
+              "metrics": {
+                "file": null,
+                "format": null,
+                "log_pattern": "^PAI_GPU_CHECK ok (?P<gpu>.+) (?P<cuda>[0-9.]+)$",
+                "result": "GPU {gpu}, CUDA {cuda}"
+              },
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/gpu-check",
+              "bucket": "{outputs.bucket}",
+              "env": {},
+              "local_dir": null
+            },
+            "record_env": [],
+            "records": "{records.uri}",
+            "startup_s": 900,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [],
+            "inputs": [],
+            "outputs": [],
+            "secrets": [],
+            "settings": []
+          },
+          "input_defaults": [],
+          "portal_env": [],
+          "presets": {
+            "default": {
+              "expected_s": 120,
+              "max_runtime_s": 900
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 900,
+            "max_runtime_s": 1800,
+            "startup_s": 900,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": true,
+        "entrypoint": {
+          "cmd": [
+            "bash",
+            "-c",
+            "nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader && /workspace/isaaclab/isaaclab.sh -p -c \"import torch; assert torch.cuda.is_available(); print('PAI_GPU_CHECK ok', torch.cuda.get_device_name(0), torch.version.cuda)\""
+          ]
+        },
+        "family": "platform",
+        "id": "gpu-check",
+        "image": {
+          "contract": "v1",
+          "key": "isaac-lab",
+          "requires_contract": false,
+          "requires_features": []
+        },
+        "inputs": {},
+        "limits": {
+          "max_runtime": "30m",
+          "startup_allowance": "15m"
+        },
+        "next": [],
+        "order": {
+          "constants": [],
+          "inputs": [],
+          "presets": [
+            "default"
+          ],
+          "settings": []
+        },
+        "outputs": {
+          "artifacts": [],
+          "collect_on_failure": [],
+          "env": {},
+          "metrics": {
+            "log_pattern": "^PAI_GPU_CHECK ok (?P<gpu>.+) (?P<cuda>[0-9.]+)$",
+            "result": "GPU {gpu}, CUDA {cuda}"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "default",
+        "presets": {
+          "default": {
+            "expected": {
+              "duration": "2m",
+              "source": "inferred"
+            },
+            "max_runtime": "15m",
+            "settings": {}
+          }
+        },
+        "produces": [],
+        "reads_constants": [],
+        "resources": {
+          "gpu_memory_min_gib": 16,
+          "gpus": 1,
+          "memory_mib": 16384,
+          "shm_mib": 1024,
+          "vcpus": 8
+        },
+        "rules": [],
+        "secrets": {},
+        "settings": {},
+        "version": 1
+      },
+      "digest": "sha256:2cac12b88d95efe8e5b68fff2d236fce8fc05529b8b0004c430ba9a3260bfc3b",
+      "docs": {
+        "help": {
+          "inputs": {},
+          "secrets": {},
+          "settings": {}
+        },
+        "maturity": "preview",
+        "preset_notes": {},
+        "summary": "Fixture entry for the Terraform tests.",
+        "title": "gpu-check"
+      },
+      "extends": null,
+      "marker": "v1/1/2cac12b88d95",
+      "origin": "builtin",
+      "version": 1
+    }
+  },
+  "generated_by": "pai 0.1.0",
+  "images": {
+    "arena-base": {
+      "python": null,
+      "repository": "{project}/isaac-lab",
+      "tag": "arena-base-0.2.1-torchfix",
+      "tag_pattern": null
+    },
+    "arena-g1-dex3": {
+      "python": "/isaac-sim/kit/python/bin/python3",
+      "repository": "{project}/isaac-lab",
+      "tag": "arena-g1-dex3",
+      "tag_pattern": null
+    },
+    "arena-g1-velocity": {
+      "python": "/isaac-sim/kit/python/bin/python3",
+      "repository": "{project}/isaac-lab",
+      "tag": "arena-g1-velocity",
+      "tag_pattern": null
+    },
+    "cosmos3-job": {
+      "python": "python3",
+      "repository": "{project}/cosmos3-job",
+      "tag": null,
+      "tag_pattern": "^nano-[0-9a-f]{12}$"
+    },
+    "gr00t-training-n16": {
+      "python": "/usr/bin/python3",
+      "repository": "{project}/gr00t-training",
+      "tag": null,
+      "tag_pattern": "^n16-[0-9a-f]{12}$"
+    },
+    "gr00t-training-n17": {
+      "python": "/usr/bin/python3",
+      "repository": "{project}/gr00t-training",
+      "tag": null,
+      "tag_pattern": "^n17-[0-9]{8}$"
+    },
+    "isaac-lab": {
+      "python": "/usr/local/bin/python3",
+      "repository": "{project}/isaac-lab",
+      "tag": "3.0.0-beta2-g1",
+      "tag_pattern": null
+    }
+  },
+  "kinds": {
+    "arena-results": {
+      "attributes": [],
+      "consumers": [],
+      "doc": null,
+      "producers": []
+    },
+    "eval-report": {
+      "attributes": [],
+      "consumers": [],
+      "doc": null,
+      "producers": []
+    },
+    "gr00t-checkpoint": {
+      "attributes": [],
+      "consumers": [],
+      "doc": null,
+      "producers": []
+    },
+    "lerobot-dataset": {
+      "attributes": [],
+      "consumers": [],
+      "doc": null,
+      "producers": []
+    },
+    "rl-checkpoint": {
+      "attributes": [],
+      "consumers": [],
+      "doc": null,
+      "producers": []
+    },
+    "video": {
+      "attributes": [],
+      "consumers": [],
+      "doc": null,
+      "producers": []
+    }
+  },
+  "min_cli_version": "0.1.0",
+  "pipelines": {},
+  "schema": "pai.edh/job-catalog-lock-v1",
+  "scopes": {
+    "datasets": {
+      "bucket": "{foundation.datasets_bucket}",
+      "prefix": "groot-data/"
+    }
+  },
+  "sources": [
+    {
+      "path": "fixture",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

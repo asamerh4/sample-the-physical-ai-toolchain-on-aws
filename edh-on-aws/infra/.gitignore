@@ -1,0 +1,11 @@
+# The rendered one-time setup bundle: account-specific ids, never committed.
+build/
+# Local inputs and state.
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+.terraform/
+*.tfstate
+*.tfstate.*
+# The dependency lock file IS committed (provider pinning), as in isaac-lab-arena-on-aws.
+!.terraform.lock.hcl

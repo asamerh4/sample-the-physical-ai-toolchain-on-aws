@@ -1,0 +1,15 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/virtual_desktops/connection_file",
+    "params": {
+      "session_uuid": "00000000-0000-4000-8000-0000000000d1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "text/plain",
+    "body": "[version]\nformat=1.0\n[connect]\nuser=jdoe\nsessionid=00000000-0000-4000-8000-0000000000b1\nhost=dcv.example.com\nport=443\nwebport=443\nquicport=443\ncertificatevalidationpolicy=accept-untrusted\nauthtoken=FAKE-DCV-AUTHTOKEN-0001\n"
+  }
+}

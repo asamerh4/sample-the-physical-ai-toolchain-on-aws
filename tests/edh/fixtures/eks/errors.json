@@ -1,0 +1,91 @@
+{
+ "_comment": "EDH 26.11.0 error replies of the EKS endpoints, built from the EDH code: job.py and jobs.py wrap SocaEKSClient's errors (k8s_api_wrapper: '<helper> Error: <ApiException>') once more in SocaError.GENERIC_ERROR, so a Kubernetes refusal arrives as HTTP 500 with the Kubernetes Status in the text; 401 and 403 from Kubernetes are retried once by EDH and then reported as 'Unauthorized: Verify if the IAM role can access the cluster'. Placeholder values only.",
+ "feature_denied": {
+  "status": 400,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": "Feature not available for you on this EDH cluster. Please contact your Administrator to enable it."
+  }
+ },
+ "scope_denied": {
+  "status": 401,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": "Not authorized"
+  }
+ },
+ "guard_refused": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": "  Unable to create job. See logs for details. Error: (422)\nReason: Unprocessable Entity\nHTTP response headers: HTTPHeaderDict({'Audit-Id': '00000000-0000-4000-8000-0000000000f1', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Fri, 18 Dec 2026 09:12:06 GMT', 'Content-Length': '412'})\nHTTP response body: {\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"jobs.batch \\\"gpu-check-jdoe-261218-091205\\\" is invalid: : ValidatingAdmissionPolicy 'pai-edh-job-guard' with binding 'pai-edh-job-guard' denied request: Job profile gpu-check needs 1 GPU(s): set the GPU field of the EDH form to 1.\",\"reason\":\"Invalid\",\"details\":{\"name\":\"gpu-check-jdoe-261218-091205\",\"group\":\"batch\",\"kind\":\"jobs\"},\"code\":422}\n  (Request ID: 00000000-0000-4000-8000-0000000000e1)  (Request ID: 00000000-0000-4000-8000-0000000000e2)"
+  }
+ },
+ "quota_exceeded": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": "  Unauthorized: Verify if the IAM role can access the cluster 'pai-dev-gpu'. Error: (403)\nReason: Forbidden\nHTTP response headers: HTTPHeaderDict({'Audit-Id': '00000000-0000-4000-8000-0000000000f1', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Fri, 18 Dec 2026 09:12:06 GMT', 'Content-Length': '412'})\nHTTP response body: {\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"jobs.batch \\\"gpu-check-jdoe-261218-091205\\\" is forbidden: exceeded quota: pai-edh-jobs, requested: count/jobs.batch=1, used: count/jobs.batch=100, limited: count/jobs.batch=100\",\"reason\":\"Forbidden\",\"details\":{\"name\":\"gpu-check-jdoe-261218-091205\",\"group\":\"batch\",\"kind\":\"jobs\"},\"code\":403}\n  (Request ID: 00000000-0000-4000-8000-0000000000e1)  (Request ID: 00000000-0000-4000-8000-0000000000e2)"
+  }
+ },
+ "rbac_denied": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": "  Unauthorized: Verify if the IAM role can access the cluster 'pai-dev-gpu'. Error: (403)\nReason: Forbidden\nHTTP response headers: HTTPHeaderDict({'Audit-Id': '00000000-0000-4000-8000-0000000000f1', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Fri, 18 Dec 2026 09:12:06 GMT', 'Content-Length': '412'})\nHTTP response body: {\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"jobs.batch is forbidden: User \\\"arn:aws:sts::111122223333:assumed-role/edh-example-controller/session\\\" cannot create resource \\\"jobs\\\" in API group \\\"batch\\\" in the namespace \\\"edh-jobs\\\"\",\"reason\":\"Forbidden\",\"details\":{\"group\":\"batch\",\"kind\":\"jobs\"},\"code\":403}\n  (Request ID: 00000000-0000-4000-8000-0000000000e1)  (Request ID: 00000000-0000-4000-8000-0000000000e2)"
+  }
+ },
+ "already_exists": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": "  Unable to create job. See logs for details. Error: (409)\nReason: Conflict\nHTTP response headers: HTTPHeaderDict({'Audit-Id': '00000000-0000-4000-8000-0000000000f1', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Fri, 18 Dec 2026 09:12:06 GMT', 'Content-Length': '412'})\nHTTP response body: {\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"jobs.batch \\\"gpu-check-jdoe-261218-091205\\\" already exists\",\"reason\":\"AlreadyExists\",\"details\":{\"name\":\"gpu-check-jdoe-261218-091205\",\"group\":\"batch\",\"kind\":\"jobs\"},\"code\":409}\n  (Request ID: 00000000-0000-4000-8000-0000000000e1)  (Request ID: 00000000-0000-4000-8000-0000000000e2)"
+  }
+ },
+ "namespace_missing": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": "  Unable to create job. See logs for details. Error: (404)\nReason: Not Found\nHTTP response headers: HTTPHeaderDict({'Audit-Id': '00000000-0000-4000-8000-0000000000f1', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Fri, 18 Dec 2026 09:12:06 GMT', 'Content-Length': '412'})\nHTTP response body: {\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"namespaces \\\"edh-jobs\\\" not found\",\"reason\":\"NotFound\",\"details\":{\"name\":\"edh-jobs\",\"kind\":\"namespaces\"},\"code\":404}\n  (Request ID: 00000000-0000-4000-8000-0000000000e1)  (Request ID: 00000000-0000-4000-8000-0000000000e2)"
+  }
+ },
+ "cluster_unreachable": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": " EKS cluster pai-dev-gpu is unreachable. Check firewall/security group rules.  (Request ID: 00000000-0000-4000-8000-0000000000e1)"
+  }
+ },
+ "listing_unreachable": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": " EKS cluster other-eks is unreachable. Check firewall/security group rules.  (Request ID: 00000000-0000-4000-8000-0000000000e1)"
+  }
+ },
+ "delete_not_found": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "success": false,
+   "message": " Unable to get job gpu-check-jdoe-261218-091205 due to  Unable to read job. See logs for details. Error: (404)\nReason: Not Found\nHTTP response headers: HTTPHeaderDict({'Audit-Id': '00000000-0000-4000-8000-0000000000f1', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Fri, 18 Dec 2026 09:12:06 GMT', 'Content-Length': '412'})\nHTTP response body: {\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"jobs.batch \\\"gpu-check-jdoe-261218-091205\\\" not found\",\"reason\":\"NotFound\",\"details\":{\"name\":\"gpu-check-jdoe-261218-091205\",\"group\":\"batch\",\"kind\":\"jobs\"},\"code\":404}\n  (Request ID: 00000000-0000-4000-8000-0000000000e1)  (Request ID: 00000000-0000-4000-8000-0000000000e2)"
+  }
+ },
+ "delete_not_owner": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "message": "Internal Server Error"
+  },
+  "_comment": "The owner-mismatch branch of DELETE returns a SocaResponse without .as_flask(), which Flask-RESTful cannot serialize: a bare HTTP 500 without EDH's message."
+ }
+}

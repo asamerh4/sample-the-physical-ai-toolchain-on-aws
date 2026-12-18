@@ -1,0 +1,500 @@
+{
+  "mutating_binding": {
+    "apiVersion": "admissionregistration.k8s.io/v1",
+    "kind": "MutatingAdmissionPolicyBinding",
+    "metadata": {
+      "annotations": {
+        "pai.edh/namespace": "edh-jobs"
+      },
+      "labels": {
+        "app.kubernetes.io/managed-by": "terraform",
+        "app.kubernetes.io/part-of": "pai-edh-front-door"
+      },
+      "name": "pai-edh-job-shape"
+    },
+    "spec": {
+      "policyName": "pai-edh-job-shape"
+    }
+  },
+  "mutating_policy": {
+    "apiVersion": "admissionregistration.k8s.io/v1",
+    "kind": "MutatingAdmissionPolicy",
+    "metadata": {
+      "annotations": {
+        "pai.edh/namespace": "edh-jobs"
+      },
+      "labels": {
+        "app.kubernetes.io/managed-by": "terraform",
+        "app.kubernetes.io/part-of": "pai-edh-front-door"
+      },
+      "name": "pai-edh-job-shape"
+    },
+    "spec": {
+      "failurePolicy": "Fail",
+      "matchConditions": [
+        {
+          "expression": "has(request.userInfo.groups) && \"pai-edh-submitters\" in request.userInfo.groups",
+          "name": "created-by-edh"
+        },
+        {
+          "expression": "has(object.metadata.labels) && 'edh_JobOwner' in object.metadata.labels && 'edh_ClusterId' in object.metadata.labels && object.metadata.labels['edh_ClusterId'] in [\"edh-example\"]",
+          "name": "edh-cluster-labels"
+        },
+        {
+          "expression": "has(object.spec.template.spec.containers) && size(object.spec.template.spec.containers) == 1",
+          "name": "one-container"
+        }
+      ],
+      "matchConstraints": {
+        "namespaceSelector": {
+          "matchLabels": {
+            "kubernetes.io/metadata.name": "edh-jobs"
+          }
+        },
+        "resourceRules": [
+          {
+            "apiGroups": [
+              "batch"
+            ],
+            "apiVersions": [
+              "v1"
+            ],
+            "operations": [
+              "CREATE"
+            ],
+            "resources": [
+              "jobs"
+            ]
+          }
+        ]
+      },
+      "mutations": [
+        {
+          "jsonPatch": {
+            "expression": "variables.apply ? [\n  JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/image', value: variables.profile.image},\n  JSONPatch{op: 'add', path: '/spec/template/spec/nodeSelector', value: variables.newSelector},\n  JSONPatch{op: 'add', path: '/spec/template/spec/tolerations', value: variables.tolerations},\n  JSONPatch{op: 'add', path: '/spec/template/spec/serviceAccountName', value: \"pai-edh-job\"},\n  JSONPatch{op: 'add', path: '/spec/template/spec/automountServiceAccountToken', value: false},\n  JSONPatch{op: 'add', path: '/spec/template/spec/priorityClassName', value: \"pai-edh-jobs\"},\n  JSONPatch{op: 'add', path: '/spec/template/spec/volumes', value: variables.volumes},\n  JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/volumeMounts', value: variables.mounts},\n  JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/resources', value: variables.resources},\n  JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/env', value: variables.userEnv + variables.policyEnv},\n  JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/securityContext', value: variables.securityContext},\n  JSONPatch{op: 'add', path: '/spec/activeDeadlineSeconds', value: variables.deadline},\n  JSONPatch{op: 'add', path: '/spec/backoffLimit', value: 1},\n  JSONPatch{op: 'add', path: '/spec/podFailurePolicy', value: variables.podFailurePolicy},\n  JSONPatch{op: 'add', path: '/spec/ttlSecondsAfterFinished', value: 86400}\n] + variables.argPatches + variables.labelPatches : []\n"
+          },
+          "patchType": "JSONPatch"
+        }
+      ],
+      "reinvocationPolicy": "Never",
+      "variables": [
+        {
+          "expression": "{\"cosmos-8gpu\":{\"allow_command\":true,\"allow_unlisted_env\":true,\"allowed_env\":[],\"args\":[],\"command\":[],\"constants\":[],\"cpu\":\"96\",\"default_runtime_s\":7200,\"env_defaults\":[],\"gpus\":8,\"image\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/cosmos3@sha256:3333333333333333333333333333333333333333333333333333333333333333\",\"max_runtime_s\":7200,\"memory\":\"512Gi\",\"outputs\":[{\"name\":\"CHECKPOINT_BUCKET\",\"parts\":[\"physical-ai-dev-checkpoints-111122223333\"]},{\"name\":\"CHECKPOINT_PREFIX\",\"parts\":[\"edh-runs/cosmos-8gpu/\",\"{job.name}\"]}],\"pool\":\"gpu-8x\",\"scratch\":\"400Gi\",\"shm\":\"64Gi\",\"startup_s\":2700,\"tag_uri\":\"\"},\"gpu-check\":{\"allow_command\":false,\"allow_unlisted_env\":false,\"allowed_env\":[],\"args\":[],\"command\":[],\"constants\":[{\"name\":\"PAI_CATALOG\",\"value\":\"{\\\"entry\\\":\\\"gpu-check\\\",\\\"version\\\":1}\"}],\"cpu\":\"4\",\"default_runtime_s\":900,\"env_defaults\":[],\"gpus\":1,\"image\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"max_runtime_s\":1800,\"memory\":\"16Gi\",\"outputs\":[{\"name\":\"CHECKPOINT_BUCKET\",\"parts\":[\"physical-ai-dev-checkpoints-111122223333\"]},{\"name\":\"CHECKPOINT_PREFIX\",\"parts\":[\"edh-runs/gpu-check/\",\"{job.name}\"]}],\"pool\":\"gpu\",\"scratch\":\"\",\"shm\":\"2Gi\",\"startup_s\":900,\"tag_uri\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1\"},\"gr00t-4gpu\":{\"allow_command\":false,\"allow_unlisted_env\":false,\"allowed_env\":[\"BATCH_SIZE\",\"DATASET_S3_URI\",\"MAX_STEPS\"],\"args\":[],\"command\":[],\"constants\":[],\"cpu\":\"40\",\"default_runtime_s\":43200,\"env_defaults\":[{\"name\":\"DATASET_S3_URI\",\"value\":\"s3://physical-ai-dev-datasets-111122223333/lerobot/g1/\"}],\"gpus\":4,\"image\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/gr00t@sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"max_runtime_s\":43200,\"memory\":\"160Gi\",\"outputs\":[{\"name\":\"CHECKPOINT_BUCKET\",\"parts\":[\"physical-ai-dev-checkpoints-111122223333\"]},{\"name\":\"CHECKPOINT_PREFIX\",\"parts\":[\"edh-runs/gr00t-4gpu/\",\"{job.name}\"]}],\"pool\":\"gpu-4x\",\"scratch\":\"\",\"shm\":\"32Gi\",\"startup_s\":1800,\"tag_uri\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/gr00t:n1.7-run1\"},\"isaac-lab-ppo\":{\"allow_command\":false,\"allow_unlisted_env\":false,\"allowed_env\":[\"MAX_ITERATIONS\",\"NUM_ENVS\",\"PAI_RUN_ID\",\"TASK\"],\"args\":[\"--task\",\"Isaac-Velocity-Flat-G1-v0\"],\"command\":[],\"constants\":[],\"cpu\":\"8\",\"default_runtime_s\":1800,\"env_defaults\":[],\"gpus\":1,\"image\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"max_runtime_s\":28800,\"memory\":\"60Gi\",\"outputs\":[{\"name\":\"CHECKPOINT_BUCKET\",\"parts\":[\"physical-ai-dev-checkpoints-111122223333\"]},{\"name\":\"CHECKPOINT_PREFIX\",\"parts\":[\"edh-runs/isaac-lab-ppo/\",\"{job.name}\"]},{\"name\":\"OUTPUT_S3_URI\",\"parts\":[\"s3://physical-ai-dev-checkpoints-111122223333/edh-runs/isaac-lab-ppo/\",\"{job.name}\",\"/\"]}],\"pool\":\"gpu\",\"scratch\":\"100Gi\",\"shm\":\"8Gi\",\"startup_s\":900,\"tag_uri\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1\"}}",
+          "name": "profiles"
+        },
+        {
+          "expression": "[\"cosmos-8gpu\",\"gpu-check\",\"gr00t-4gpu\",\"isaac-lab-ppo\"]",
+          "name": "profileIds"
+        },
+        {
+          "expression": "{\"gpu\":[\"g6e.4xlarge\",\"g7.4xlarge\"],\"gpu-4x\":[\"g6e.12xlarge\"],\"gpu-8x\":[\"g6e.48xlarge\"]}",
+          "name": "pools"
+        },
+        {
+          "expression": "object.spec.template.spec",
+          "name": "pod"
+        },
+        {
+          "expression": "variables.pod.containers[0]",
+          "name": "container"
+        },
+        {
+          "expression": "has(variables.container.env) ? variables.container.env : []",
+          "name": "env"
+        },
+        {
+          "expression": "has(variables.container.image) ? variables.container.image : ''",
+          "name": "image"
+        },
+        {
+          "expression": "variables.env.filter(e, e.name == 'PAI_EDH_PROFILE' && has(e.value)).map(e, e.value)",
+          "name": "named"
+        },
+        {
+          "expression": "variables.image == '' ? [] : variables.profileIds.filter(p, variables.profiles[p].image == variables.image || variables.profiles[p].tag_uri == variables.image)",
+          "name": "byImage"
+        },
+        {
+          "expression": "size(variables.named) > 0 ? variables.named[size(variables.named) - 1] : (size(variables.byImage) == 1 ? variables.byImage[0] : '')",
+          "name": "profileId"
+        },
+        {
+          "expression": "variables.profileId in variables.profiles",
+          "name": "known"
+        },
+        {
+          "expression": "variables.profiles[variables.profileId]",
+          "name": "profile"
+        },
+        {
+          "expression": "has(variables.pod.nodeSelector) ? variables.pod.nodeSelector : {}",
+          "name": "selector"
+        },
+        {
+          "expression": "has(object.metadata.name) ? object.metadata.name : ''",
+          "name": "jobName"
+        },
+        {
+          "expression": "[\"AWS_REGION\",\"AWS_DEFAULT_REGION\",\"PAI_EDH_PROFILE\",\"PAI_BACKEND\",\"PAI_EDH_JOB\",\"PAI_EDH_OWNER\",\"PAI_EDH_JOB_UID\"] + variables.profile.constants.map(c, c.name) + variables.profile.outputs.map(o, o.name)",
+          "name": "managedNames"
+        },
+        {
+          "expression": "[\"PAI_EDH_TIMEOUT_SECONDS\"] + variables.profile.allowed_env",
+          "name": "userAllowed"
+        },
+        {
+          "expression": "'nvidia.com/gpu' in variables.selector ? variables.selector['nvidia.com/gpu'] : '0'",
+          "name": "gpuText"
+        },
+        {
+          "expression": "variables.gpuText.matches('^[0-9]{1,2}$') ? int(variables.gpuText) : -1",
+          "name": "gpus"
+        },
+        {
+          "expression": "variables.known && (variables.image == variables.profile.image || (variables.profile.tag_uri != '' && variables.image == variables.profile.tag_uri))",
+          "name": "imageOk"
+        },
+        {
+          "expression": "variables.imageOk && variables.gpus == variables.profile.gpus",
+          "name": "apply"
+        },
+        {
+          "expression": "object.metadata.labels['edh_JobOwner']",
+          "name": "owner"
+        },
+        {
+          "expression": "object.metadata.labels['edh_ClusterId']",
+          "name": "clusterId"
+        },
+        {
+          "expression": "has(variables.container.resources) && has(variables.container.resources.limits) ? variables.container.resources.limits : {}",
+          "name": "limitsIn"
+        },
+        {
+          "expression": "'cpu' in variables.limitsIn && 'memory' in variables.limitsIn && quantity(string(variables.limitsIn['cpu'])).compareTo(quantity('1')) == 0 && quantity(string(variables.limitsIn['memory'])).compareTo(quantity('1Gi')) == 0",
+          "name": "edhDefault"
+        },
+        {
+          "expression": "variables.edhDefault || !('cpu' in variables.limitsIn) ? variables.profile.cpu : string(variables.limitsIn['cpu'])",
+          "name": "cpu"
+        },
+        {
+          "expression": "variables.edhDefault || !('memory' in variables.limitsIn) ? variables.profile.memory : string(variables.limitsIn['memory'])",
+          "name": "memory"
+        },
+        {
+          "expression": "variables.profile.scratch != '' ? {'cpu': variables.cpu, 'memory': variables.memory, 'nvidia.com/gpu': string(variables.gpus), 'ephemeral-storage': variables.profile.scratch} : {'cpu': variables.cpu, 'memory': variables.memory, 'nvidia.com/gpu': string(variables.gpus)}",
+          "name": "quantities"
+        },
+        {
+          "expression": "{'requests': variables.quantities, 'limits': variables.quantities}",
+          "name": "resources"
+        },
+        {
+          "expression": "'node.kubernetes.io/instance-type' in variables.selector ? {'pai.edh/pool': variables.profile.pool, 'node.kubernetes.io/instance-type': variables.selector['node.kubernetes.io/instance-type']} : {'pai.edh/pool': variables.profile.pool}",
+          "name": "newSelector"
+        },
+        {
+          "expression": "[{'key': 'nvidia.com/gpu', 'operator': 'Exists', 'effect': 'NoSchedule'}, {'key': 'pai.edh/dedicated', 'operator': 'Equal', 'value': 'true', 'effect': 'NoSchedule'}]",
+          "name": "tolerations"
+        },
+        {
+          "expression": "[{'name': 'dshm', 'emptyDir': {'medium': 'Memory', 'sizeLimit': variables.profile.shm}}] + (variables.profile.scratch != '' ? [{'name': 'scratch', 'emptyDir': {'sizeLimit': variables.profile.scratch}}] : [])",
+          "name": "volumes"
+        },
+        {
+          "expression": "[{'name': 'dshm', 'mountPath': '/dev/shm'}] + (variables.profile.scratch != '' ? [{'name': 'scratch', 'mountPath': '/scratch'}] : [])",
+          "name": "mounts"
+        },
+        {
+          "expression": "variables.env.filter(e, e.name == 'PAI_EDH_TIMEOUT_SECONDS' && has(e.value) && e.value.matches('^[0-9]{2,6}$')).map(e, int(e.value))",
+          "name": "timeouts"
+        },
+        {
+          "expression": "size(variables.timeouts) > 0 ? variables.timeouts[size(variables.timeouts) - 1] : variables.profile.default_runtime_s",
+          "name": "runtime"
+        },
+        {
+          "expression": "(variables.runtime < variables.profile.max_runtime_s ? variables.runtime : variables.profile.max_runtime_s) + variables.profile.startup_s",
+          "name": "deadline"
+        },
+        {
+          "expression": "variables.env.filter(e, !(e.name in variables.managedNames) && (e.name in variables.userAllowed || !(e.name.startsWith('AWS_') || e.name.startsWith('NVIDIA_') || e.name.startsWith('PAI_'))))\n  .map(e, has(e.valueFrom) ? {'name': e.name, 'valueFrom': e.valueFrom} : (has(e.value) ? {'name': e.name, 'value': e.value} : {'name': e.name}))\n",
+          "name": "userEnv"
+        },
+        {
+          "expression": "variables.profile.constants.map(c, {'name': c.name, 'value': c.value}) +\nvariables.profile.env_defaults.filter(d, !variables.env.exists(e, e.name == d.name)).map(d, {'name': d.name, 'value': d.value}) + [\n  {'name': 'AWS_REGION', 'value': \"eu-west-1\"},\n  {'name': 'AWS_DEFAULT_REGION', 'value': \"eu-west-1\"},\n  {'name': 'PAI_EDH_PROFILE', 'value': variables.profileId},\n  {'name': 'PAI_BACKEND', 'value': 'eks'},\n  {'name': 'PAI_EDH_JOB', 'value': variables.jobName},\n  {'name': 'PAI_EDH_OWNER', 'value': variables.owner},\n  {'name': 'PAI_EDH_JOB_UID', 'valueFrom': {'fieldRef': {'apiVersion': 'v1', 'fieldPath': \"metadata.labels['batch.kubernetes.io/controller-uid']\"}}}\n] + variables.profile.outputs.map(o, {'name': o.name, 'value': o.parts.map(p, p == '{job.name}' ? variables.jobName : p).join('')})\n",
+          "name": "policyEnv"
+        },
+        {
+          "expression": "{'allowPrivilegeEscalation': false, 'seccompProfile': {'type': 'RuntimeDefault'}}",
+          "name": "securityContext"
+        },
+        {
+          "expression": "{'rules': [{'action': 'Ignore', 'onPodConditions': [{'type': 'DisruptionTarget', 'status': 'True'}]}, {'action': 'FailJob', 'onExitCodes': {'operator': 'NotIn', 'values': [0]}}]}",
+          "name": "podFailurePolicy"
+        },
+        {
+          "expression": "{'edh_JobOwner': variables.owner, 'edh_ClusterId': variables.clusterId, 'pai.edh/profile': variables.profileId}",
+          "name": "templateLabels"
+        },
+        {
+          "expression": "has(object.spec.template.metadata) && has(object.spec.template.metadata.labels) ? [\n  JSONPatch{op: 'add', path: '/spec/template/metadata/labels/edh_JobOwner', value: variables.owner},\n  JSONPatch{op: 'add', path: '/spec/template/metadata/labels/edh_ClusterId', value: variables.clusterId},\n  JSONPatch{op: 'add', path: '/spec/template/metadata/labels/' + jsonpatch.escapeKey('pai.edh/profile'), value: variables.profileId}\n] : (has(object.spec.template.metadata) ? [\n  JSONPatch{op: 'add', path: '/spec/template/metadata/labels', value: variables.templateLabels}\n] : [\n  JSONPatch{op: 'add', path: '/spec/template/metadata', value: {'labels': variables.templateLabels}}\n])\n",
+          "name": "labelPatches"
+        },
+        {
+          "expression": "(!has(variables.container.args) && size(variables.profile.args) > 0 ? [JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/args', value: variables.profile.args}] : []) +\n(!has(variables.container.command) && size(variables.profile.command) > 0 ? [JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/command', value: variables.profile.command}] : [])\n",
+          "name": "argPatches"
+        }
+      ]
+    }
+  },
+  "validating_binding": {
+    "apiVersion": "admissionregistration.k8s.io/v1",
+    "kind": "ValidatingAdmissionPolicyBinding",
+    "metadata": {
+      "annotations": {
+        "pai.edh/namespace": "edh-jobs"
+      },
+      "labels": {
+        "app.kubernetes.io/managed-by": "terraform",
+        "app.kubernetes.io/part-of": "pai-edh-front-door"
+      },
+      "name": "pai-edh-job-guard"
+    },
+    "spec": {
+      "policyName": "pai-edh-job-guard",
+      "validationActions": [
+        "Deny"
+      ]
+    }
+  },
+  "validating_policy": {
+    "apiVersion": "admissionregistration.k8s.io/v1",
+    "kind": "ValidatingAdmissionPolicy",
+    "metadata": {
+      "annotations": {
+        "pai.edh/namespace": "edh-jobs"
+      },
+      "labels": {
+        "app.kubernetes.io/managed-by": "terraform",
+        "app.kubernetes.io/part-of": "pai-edh-front-door"
+      },
+      "name": "pai-edh-job-guard"
+    },
+    "spec": {
+      "failurePolicy": "Fail",
+      "matchConstraints": {
+        "namespaceSelector": {
+          "matchLabels": {
+            "kubernetes.io/metadata.name": "edh-jobs"
+          }
+        },
+        "resourceRules": [
+          {
+            "apiGroups": [
+              "batch"
+            ],
+            "apiVersions": [
+              "v1"
+            ],
+            "operations": [
+              "CREATE"
+            ],
+            "resources": [
+              "jobs"
+            ]
+          }
+        ]
+      },
+      "validations": [
+        {
+          "expression": "has(request.userInfo.groups) && \"pai-edh-submitters\" in request.userInfo.groups",
+          "message": "Only EDH creates Jobs in this namespace (Kubernetes group pai-edh-submitters)."
+        },
+        {
+          "expression": "has(object.metadata.labels) && 'edh_JobOwner' in object.metadata.labels && 'edh_ClusterId' in object.metadata.labels && object.metadata.labels['edh_ClusterId'] in [\"edh-example\"]",
+          "message": "The Job does not carry the labels of an EDH cluster that this namespace serves."
+        },
+        {
+          "expression": "variables.jobName.matches('^[a-z0-9]([a-z0-9-]{0,49}[a-z0-9])?$')",
+          "message": "Job names here have 1 to 51 characters: lowercase letters, digits and '-', starting and ending with a letter or digit (no dots)."
+        },
+        {
+          "expression": "variables.known",
+          "message": "No job profile of this cluster matches the Job. Set PAI_EDH_PROFILE, or choose the image of a profile.",
+          "messageExpression": "size(variables.named) > 0 ? 'PAI_EDH_PROFILE=' + variables.named[size(variables.named) - 1] + ' is not a job profile of this cluster. Profiles: ' + variables.profileIds.join(', ') + '.' : (size(variables.byImage) > 1 ? 'This image serves several job profiles (' + variables.byImage.join(', ') + '): set PAI_EDH_PROFILE to one of them.' : 'The image is not the image of a job profile of this cluster. Profiles: ' + variables.profileIds.join(', ') + '.')"
+        },
+        {
+          "expression": "!variables.known || variables.image == variables.profile.image || (variables.profile.tag_uri != '' && variables.image == variables.profile.tag_uri)",
+          "message": "The image is not the image of the job profile.",
+          "messageExpression": "'Job profile ' + variables.profileId + ' runs only ' + (variables.profile.tag_uri != '' ? variables.profile.tag_uri : variables.profile.image) + '. Choose that image, or set PAI_EDH_PROFILE to the profile of your image.'"
+        },
+        {
+          "expression": "!variables.known || variables.gpuLimit == variables.profile.gpus",
+          "message": "The GPU count does not match the job profile.",
+          "messageExpression": "'Job profile ' + variables.profileId + ' needs ' + string(variables.profile.gpus) + ' GPU(s): set the GPU field of the EDH form to ' + string(variables.profile.gpus) + '.'"
+        },
+        {
+          "expression": "!('nvidia.com/gpu' in variables.selector)",
+          "message": "GPUs must be requested as resource limits, and the job-shape policy did not complete this Job. Ask the PAI administrator."
+        },
+        {
+          "expression": "!variables.known || ('pai.edh/pool' in variables.selector && variables.selector['pai.edh/pool'] == variables.profile.pool && variables.selector.all(k, k in ['pai.edh/pool', 'node.kubernetes.io/instance-type']))",
+          "message": "Jobs run only on the EDH node pool of their profile.",
+          "messageExpression": "'Jobs of profile ' + variables.profileId + ' run only on the EDH node pool ' + variables.profile.pool + '.'"
+        },
+        {
+          "expression": "!variables.known || !('node.kubernetes.io/instance-type' in variables.selector) || variables.selector['node.kubernetes.io/instance-type'] in variables.pools[variables.profile.pool]",
+          "message": "The instance type is not in the EDH node pool. Leave the instance type empty.",
+          "messageExpression": "'Instance type ' + variables.selector['node.kubernetes.io/instance-type'] + ' is not in the EDH node pool ' + variables.profile.pool + ' (' + variables.pools[variables.profile.pool].join(', ') + '). Leave the instance type empty.'"
+        },
+        {
+          "expression": "!has(variables.pod.tolerations) || variables.pod.tolerations.all(t, has(t.key) && t.key in ['nvidia.com/gpu', 'pai.edh/dedicated'])",
+          "message": "Only the tolerations of the EDH node pool are allowed."
+        },
+        {
+          "expression": "has(variables.pod.serviceAccountName) && variables.pod.serviceAccountName == \"pai-edh-job\" && (!has(variables.pod.serviceAccount) || variables.pod.serviceAccount == \"pai-edh-job\")",
+          "message": "Jobs in this namespace run as the service account pai-edh-job only."
+        },
+        {
+          "expression": "has(variables.pod.automountServiceAccountToken) && variables.pod.automountServiceAccountToken == false",
+          "message": "Jobs in this namespace get no Kubernetes API token (automountServiceAccountToken: false)."
+        },
+        {
+          "expression": "has(variables.pod.priorityClassName) && variables.pod.priorityClassName == \"pai-edh-jobs\"",
+          "message": "Jobs in this namespace use the priority class pai-edh-jobs."
+        },
+        {
+          "expression": "size(variables.pod.containers) == 1 && !has(variables.pod.initContainers) && !has(variables.pod.ephemeralContainers)",
+          "message": "Jobs here have exactly one container and no init or ephemeral containers."
+        },
+        {
+          "expression": "!has(variables.pod.nodeName) && (!has(variables.pod.schedulerName) || variables.pod.schedulerName == 'default-scheduler')",
+          "message": "Jobs here are placed by the default scheduler: no nodeName and no other scheduler."
+        },
+        {
+          "expression": "!variables.known || variables.profile.allow_command || ((has(variables.container.command) ? variables.container.command : []) == variables.profile.command && (has(variables.container.args) ? variables.container.args : []) == variables.profile.args)",
+          "message": "Command and arguments are fixed for this job profile. Leave the command and argument overrides empty.",
+          "messageExpression": "'Command and arguments are fixed for job profile ' + variables.profileId + '. Leave the command and argument overrides empty.'"
+        },
+        {
+          "expression": "!has(variables.container.envFrom) && variables.env.all(e, !has(e.valueFrom) || (e.name == 'PAI_EDH_JOB_UID' && has(e.valueFrom.fieldRef) && e.valueFrom.fieldRef.fieldPath == \"metadata.labels['batch.kubernetes.io/controller-uid']\"))",
+          "message": "Environment values must be plain values: references to Secrets, ConfigMaps or fields are not allowed."
+        },
+        {
+          "expression": "!variables.known || variables.profile.allow_unlisted_env || variables.env.all(e, e.name in variables.managedNames || e.name in variables.userAllowed)",
+          "message": "The Job sets environment names that its job profile does not offer.",
+          "messageExpression": "'Unknown environment names for job profile ' + variables.profileId + ': ' + variables.env.filter(e, !(e.name in variables.managedNames) && !(e.name in variables.userAllowed)).map(e, e.name).join(', ') + '. Allowed: ' + variables.userAllowed.join(', ') + '.'"
+        },
+        {
+          "expression": "!variables.known || (variables.managedNames.all(n, size(variables.env.filter(e, e.name == n)) == 1) && variables.userAllowed.all(n, size(variables.env.filter(e, e.name == n)) <= 1))",
+          "message": "The job-shape policy did not complete the environment, or an environment name appears more than once."
+        },
+        {
+          "expression": "variables.env.all(e, e.name != 'PAI_EDH_TIMEOUT_SECONDS' || (has(e.value) && e.value.matches('^[0-9]{2,6}$') && int(e.value) >= 60))",
+          "message": "PAI_EDH_TIMEOUT_SECONDS is a whole number of seconds, at least 60."
+        },
+        {
+          "expression": "variables.env.all(e, e.name != 'PAI_RUN_ID' || (has(e.value) && e.value == variables.jobName))",
+          "message": "PAI_RUN_ID must equal the job name."
+        },
+        {
+          "expression": "!has(variables.pod.volumes) || variables.pod.volumes.all(v, has(v.emptyDir))",
+          "message": "Only the policy's emptyDir volumes are allowed."
+        },
+        {
+          "expression": "!variables.known || (variables.memoryOk && variables.cpuOk)",
+          "message": "CPU or memory is outside the bounds of the job profile.",
+          "messageExpression": "'Job profile ' + variables.profileId + ' needs memory from ' + variables.profile.memory + ' to 1536Gi and at most 192 CPUs. Leave CPUs and memory at the EDH form defaults to get the profile shape.'"
+        },
+        {
+          "expression": "has(object.spec.activeDeadlineSeconds) && object.spec.activeDeadlineSeconds <= 86400",
+          "message": "A deadline of at most 86400 seconds is required."
+        }
+      ],
+      "variables": [
+        {
+          "expression": "{\"cosmos-8gpu\":{\"allow_command\":true,\"allow_unlisted_env\":true,\"allowed_env\":[],\"args\":[],\"command\":[],\"constants\":[],\"cpu\":\"96\",\"default_runtime_s\":7200,\"env_defaults\":[],\"gpus\":8,\"image\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/cosmos3@sha256:3333333333333333333333333333333333333333333333333333333333333333\",\"max_runtime_s\":7200,\"memory\":\"512Gi\",\"outputs\":[{\"name\":\"CHECKPOINT_BUCKET\",\"parts\":[\"physical-ai-dev-checkpoints-111122223333\"]},{\"name\":\"CHECKPOINT_PREFIX\",\"parts\":[\"edh-runs/cosmos-8gpu/\",\"{job.name}\"]}],\"pool\":\"gpu-8x\",\"scratch\":\"400Gi\",\"shm\":\"64Gi\",\"startup_s\":2700,\"tag_uri\":\"\"},\"gpu-check\":{\"allow_command\":false,\"allow_unlisted_env\":false,\"allowed_env\":[],\"args\":[],\"command\":[],\"constants\":[{\"name\":\"PAI_CATALOG\",\"value\":\"{\\\"entry\\\":\\\"gpu-check\\\",\\\"version\\\":1}\"}],\"cpu\":\"4\",\"default_runtime_s\":900,\"env_defaults\":[],\"gpus\":1,\"image\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"max_runtime_s\":1800,\"memory\":\"16Gi\",\"outputs\":[{\"name\":\"CHECKPOINT_BUCKET\",\"parts\":[\"physical-ai-dev-checkpoints-111122223333\"]},{\"name\":\"CHECKPOINT_PREFIX\",\"parts\":[\"edh-runs/gpu-check/\",\"{job.name}\"]}],\"pool\":\"gpu\",\"scratch\":\"\",\"shm\":\"2Gi\",\"startup_s\":900,\"tag_uri\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1\"},\"gr00t-4gpu\":{\"allow_command\":false,\"allow_unlisted_env\":false,\"allowed_env\":[\"BATCH_SIZE\",\"DATASET_S3_URI\",\"MAX_STEPS\"],\"args\":[],\"command\":[],\"constants\":[],\"cpu\":\"40\",\"default_runtime_s\":43200,\"env_defaults\":[{\"name\":\"DATASET_S3_URI\",\"value\":\"s3://physical-ai-dev-datasets-111122223333/lerobot/g1/\"}],\"gpus\":4,\"image\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/gr00t@sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"max_runtime_s\":43200,\"memory\":\"160Gi\",\"outputs\":[{\"name\":\"CHECKPOINT_BUCKET\",\"parts\":[\"physical-ai-dev-checkpoints-111122223333\"]},{\"name\":\"CHECKPOINT_PREFIX\",\"parts\":[\"edh-runs/gr00t-4gpu/\",\"{job.name}\"]}],\"pool\":\"gpu-4x\",\"scratch\":\"\",\"shm\":\"32Gi\",\"startup_s\":1800,\"tag_uri\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/gr00t:n1.7-run1\"},\"isaac-lab-ppo\":{\"allow_command\":false,\"allow_unlisted_env\":false,\"allowed_env\":[\"MAX_ITERATIONS\",\"NUM_ENVS\",\"PAI_RUN_ID\",\"TASK\"],\"args\":[\"--task\",\"Isaac-Velocity-Flat-G1-v0\"],\"command\":[],\"constants\":[],\"cpu\":\"8\",\"default_runtime_s\":1800,\"env_defaults\":[],\"gpus\":1,\"image\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"max_runtime_s\":28800,\"memory\":\"60Gi\",\"outputs\":[{\"name\":\"CHECKPOINT_BUCKET\",\"parts\":[\"physical-ai-dev-checkpoints-111122223333\"]},{\"name\":\"CHECKPOINT_PREFIX\",\"parts\":[\"edh-runs/isaac-lab-ppo/\",\"{job.name}\"]},{\"name\":\"OUTPUT_S3_URI\",\"parts\":[\"s3://physical-ai-dev-checkpoints-111122223333/edh-runs/isaac-lab-ppo/\",\"{job.name}\",\"/\"]}],\"pool\":\"gpu\",\"scratch\":\"100Gi\",\"shm\":\"8Gi\",\"startup_s\":900,\"tag_uri\":\"111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1\"}}",
+          "name": "profiles"
+        },
+        {
+          "expression": "[\"cosmos-8gpu\",\"gpu-check\",\"gr00t-4gpu\",\"isaac-lab-ppo\"]",
+          "name": "profileIds"
+        },
+        {
+          "expression": "{\"gpu\":[\"g6e.4xlarge\",\"g7.4xlarge\"],\"gpu-4x\":[\"g6e.12xlarge\"],\"gpu-8x\":[\"g6e.48xlarge\"]}",
+          "name": "pools"
+        },
+        {
+          "expression": "object.spec.template.spec",
+          "name": "pod"
+        },
+        {
+          "expression": "variables.pod.containers[0]",
+          "name": "container"
+        },
+        {
+          "expression": "has(variables.container.env) ? variables.container.env : []",
+          "name": "env"
+        },
+        {
+          "expression": "has(variables.container.image) ? variables.container.image : ''",
+          "name": "image"
+        },
+        {
+          "expression": "variables.env.filter(e, e.name == 'PAI_EDH_PROFILE' && has(e.value)).map(e, e.value)",
+          "name": "named"
+        },
+        {
+          "expression": "variables.image == '' ? [] : variables.profileIds.filter(p, variables.profiles[p].image == variables.image || variables.profiles[p].tag_uri == variables.image)",
+          "name": "byImage"
+        },
+        {
+          "expression": "size(variables.named) > 0 ? variables.named[size(variables.named) - 1] : (size(variables.byImage) == 1 ? variables.byImage[0] : '')",
+          "name": "profileId"
+        },
+        {
+          "expression": "variables.profileId in variables.profiles",
+          "name": "known"
+        },
+        {
+          "expression": "variables.profiles[variables.profileId]",
+          "name": "profile"
+        },
+        {
+          "expression": "has(variables.pod.nodeSelector) ? variables.pod.nodeSelector : {}",
+          "name": "selector"
+        },
+        {
+          "expression": "has(object.metadata.name) ? object.metadata.name : ''",
+          "name": "jobName"
+        },
+        {
+          "expression": "[\"AWS_REGION\",\"AWS_DEFAULT_REGION\",\"PAI_EDH_PROFILE\",\"PAI_BACKEND\",\"PAI_EDH_JOB\",\"PAI_EDH_OWNER\",\"PAI_EDH_JOB_UID\"] + variables.profile.constants.map(c, c.name) + variables.profile.outputs.map(o, o.name)",
+          "name": "managedNames"
+        },
+        {
+          "expression": "[\"PAI_EDH_TIMEOUT_SECONDS\"] + variables.profile.allowed_env",
+          "name": "userAllowed"
+        },
+        {
+          "expression": "has(variables.container.resources) && has(variables.container.resources.limits) ? variables.container.resources.limits : {}",
+          "name": "limitsOf"
+        },
+        {
+          "expression": "'nvidia.com/gpu' in variables.limitsOf ? (quantity(string(variables.limitsOf['nvidia.com/gpu'])).isInteger() ? quantity(string(variables.limitsOf['nvidia.com/gpu'])).asInteger() : -1) : 0",
+          "name": "gpuLimit"
+        },
+        {
+          "expression": "'memory' in variables.limitsOf && quantity(string(variables.limitsOf['memory'])).compareTo(quantity(variables.profile.memory)) >= 0 && quantity(string(variables.limitsOf['memory'])).compareTo(quantity('1536Gi')) <= 0",
+          "name": "memoryOk"
+        },
+        {
+          "expression": "'cpu' in variables.limitsOf && quantity(string(variables.limitsOf['cpu'])).compareTo(quantity('192')) <= 0",
+          "name": "cpuOk"
+        }
+      ]
+    }
+  }
+}

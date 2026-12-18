@@ -1,0 +1,261 @@
+{
+  "source": "AWS read-only API responses recorded 2026-12-17 next to an EDH 26.11.0 cluster and sanitized (placeholders only)",
+  "region": "us-east-2",
+  "sts_get_caller_identity": {
+    "Account": "111122223333",
+    "Arn": "arn:aws:sts::111122223333:assumed-role/PaiAdmin/jdoe",
+    "UserId": "AROAEXAMPLEEXAMPLE:jdoe"
+  },
+  "ssm_parameters": {
+    "/edh/edh-example/cdk_completed": "true",
+    "/edh/edh-example/configuration/Version": "26.11.0",
+    "/edh/edh-example/configuration/Region": "us-east-2",
+    "/edh/edh-example/configuration/ClusterId": "edh-example",
+    "/edh/edh-example/configuration/AWSAccountId": "111122223333",
+    "/edh/edh-example/configuration/LoadBalancerDNSName": "portal.edh.example.com",
+    "/edh/edh-example/configuration/ControllerIAMRole": "edh-example-ControllerRole-EXAMPLE",
+    "/edh/edh-example/configuration/ControllerIAMRoleArn": "arn:aws:iam::111122223333:role/edh-example-ControllerRole-EXAMPLE",
+    "/edh/edh-example/configuration/VpcId": "vpc-11111111111111111",
+    "/edh/edh-example/configuration/PublicSubnets": "['subnet-11111111111111111', 'subnet-22222222222222222', 'subnet-33333333333333333']",
+    "/edh/edh-example/dcv/high_scale_enabled": "true",
+    "/edh/edh-example/dcv/frontend_nlb_dns": "dcv.edh.example.com",
+    "/edh/edh-example/configuration/PrivateSubnets": "['subnet-44444444444444444', 'subnet-55555555555555555', 'subnet-66666666666666666']"
+  },
+  "controller_attached_policies": [
+    "edh-example-ControllerEC2ReadPolicy-EXAMPLE",
+    "edh-example-ControllerNetworkingPolicy-EXAMPLE",
+    "edh-example-ControllerEC2WritePolicy-EXAMPLE",
+    "edh-example-ControllerServicesPolicy-EXAMPLE",
+    "AmazonSSMManagedInstanceCore"
+  ],
+  "guardrail_policy_name": "pai-edh-guardrail-pai-dev-1a2b3c4d",
+  "simulate_allowed": {
+    "EvaluationResults": [
+      {
+        "EvalActionName": "ec2:StopInstances",
+        "EvalResourceName": "arn:aws:ec2:us-east-2:111122223333:instance/i-00000000000000000",
+        "EvalDecision": "allowed",
+        "MatchedStatements": [
+          {
+            "SourcePolicyId": "edh-example-ControllerEC2WritePolicy-EXAMPLE",
+            "SourcePolicyType": "IAM Policy"
+          }
+        ],
+        "MissingContextValues": [],
+        "OrganizationsDecisionDetail": {
+          "AllowedByOrganizations": true
+        }
+      },
+      {
+        "EvalActionName": "ec2:TerminateInstances",
+        "EvalResourceName": "arn:aws:ec2:us-east-2:111122223333:instance/i-00000000000000000",
+        "EvalDecision": "allowed",
+        "MatchedStatements": [
+          {
+            "SourcePolicyId": "edh-example-ControllerEC2WritePolicy-EXAMPLE",
+            "SourcePolicyType": "IAM Policy"
+          }
+        ],
+        "MissingContextValues": [],
+        "OrganizationsDecisionDetail": {
+          "AllowedByOrganizations": true
+        }
+      }
+    ],
+    "IsTruncated": false
+  },
+  "bpa_options": {
+    "AwsAccountId": "111122223333",
+    "AwsRegion": "us-east-2",
+    "State": "update-complete",
+    "InternetGatewayBlockMode": "block-ingress",
+    "Reason": "Customer Action",
+    "LastUpdateTimestamp": "2026-11-19T21:54:37Z",
+    "ManagedBy": "account",
+    "ExclusionsAllowed": "allowed"
+  },
+  "bpa_exclusions": [
+    {
+      "ExclusionId": "vpcbpa-exclude-11111111111111111",
+      "InternetGatewayExclusionMode": "allow-bidirectional",
+      "ResourceArn": "arn:aws:ec2:us-east-2:111122223333:subnet/subnet-11111111111111111",
+      "State": "create-complete",
+      "Reason": "Customer Action",
+      "CreationTimestamp": "2026-12-17T15:53:34Z",
+      "LastUpdateTimestamp": "2026-12-17T15:55:35Z",
+      "Tags": [
+        {
+          "Key": "Project",
+          "Value": "physical-ai"
+        }
+      ]
+    },
+    {
+      "ExclusionId": "vpcbpa-exclude-11111111111111112",
+      "InternetGatewayExclusionMode": "allow-bidirectional",
+      "ResourceArn": "arn:aws:ec2:us-east-2:111122223333:subnet/subnet-22222222222222222",
+      "State": "create-complete",
+      "Reason": "Customer Action",
+      "CreationTimestamp": "2026-12-17T15:53:34Z",
+      "LastUpdateTimestamp": "2026-12-17T15:55:35Z",
+      "Tags": [
+        {
+          "Key": "Project",
+          "Value": "physical-ai"
+        }
+      ]
+    },
+    {
+      "ExclusionId": "vpcbpa-exclude-11111111111111113",
+      "InternetGatewayExclusionMode": "allow-bidirectional",
+      "ResourceArn": "arn:aws:ec2:us-east-2:111122223333:subnet/subnet-33333333333333333",
+      "State": "create-complete",
+      "Reason": "Customer Action",
+      "CreationTimestamp": "2026-12-17T15:53:34Z",
+      "LastUpdateTimestamp": "2026-12-17T15:55:35Z",
+      "Tags": [
+        {
+          "Key": "Project",
+          "Value": "physical-ai"
+        }
+      ]
+    }
+  ],
+  "load_balancers": [
+    {
+      "LoadBalancerName": "edh-example-nlb",
+      "Type": "network",
+      "Scheme": "internet-facing",
+      "DNSName": "ssh.edh.example.com",
+      "VpcId": "vpc-11111111111111111",
+      "AvailabilityZones": [
+        {
+          "ZoneName": "us-east-2a",
+          "SubnetId": "subnet-11111111111111111"
+        },
+        {
+          "ZoneName": "us-east-2b",
+          "SubnetId": "subnet-22222222222222222"
+        },
+        {
+          "ZoneName": "us-east-2c",
+          "SubnetId": "subnet-33333333333333333"
+        }
+      ]
+    },
+    {
+      "LoadBalancerName": "edh-example-dcv-frontend-nlb",
+      "Type": "network",
+      "Scheme": "internet-facing",
+      "DNSName": "dcv.edh.example.com",
+      "VpcId": "vpc-11111111111111111",
+      "AvailabilityZones": [
+        {
+          "ZoneName": "us-east-2a",
+          "SubnetId": "subnet-11111111111111111"
+        },
+        {
+          "ZoneName": "us-east-2b",
+          "SubnetId": "subnet-22222222222222222"
+        },
+        {
+          "ZoneName": "us-east-2c",
+          "SubnetId": "subnet-33333333333333333"
+        }
+      ]
+    },
+    {
+      "LoadBalancerName": "edh-example-dcv-backend-nlb",
+      "Type": "network",
+      "Scheme": "internal",
+      "DNSName": "dcv-backend.edh.example.com",
+      "VpcId": "vpc-11111111111111111",
+      "AvailabilityZones": [
+        {
+          "ZoneName": "us-east-2a",
+          "SubnetId": "subnet-44444444444444444"
+        },
+        {
+          "ZoneName": "us-east-2b",
+          "SubnetId": "subnet-55555555555555555"
+        },
+        {
+          "ZoneName": "us-east-2c",
+          "SubnetId": "subnet-66666666666666666"
+        }
+      ]
+    },
+    {
+      "LoadBalancerName": "edh-example-viewer",
+      "Type": "application",
+      "Scheme": "internet-facing",
+      "DNSName": "portal.edh.example.com",
+      "VpcId": "vpc-11111111111111111",
+      "AvailabilityZones": [
+        {
+          "ZoneName": "us-east-2a",
+          "SubnetId": "subnet-11111111111111111"
+        },
+        {
+          "ZoneName": "us-east-2b",
+          "SubnetId": "subnet-22222222222222222"
+        },
+        {
+          "ZoneName": "us-east-2c",
+          "SubnetId": "subnet-33333333333333333"
+        }
+      ]
+    }
+  ],
+  "capacity_reservations": [
+    {
+      "CapacityReservationId": "cr-22222222222222222",
+      "InstanceType": "g6e.4xlarge",
+      "AvailabilityZone": "us-east-2a",
+      "InstanceMatchCriteria": "targeted",
+      "State": "active",
+      "EndDate": "2027-06-30T00:00:00Z",
+      "EndDateType": "limited",
+      "TotalInstanceCount": 1,
+      "AvailableInstanceCount": 1,
+      "Tenancy": "default",
+      "InstancePlatform": "Linux/UNIX",
+      "Tags": [
+        {
+          "Key": "Project",
+          "Value": "physical-ai"
+        },
+        {
+          "Key": "pai:protected",
+          "Value": "true"
+        },
+        {
+          "Key": "pai:capacity-use",
+          "Value": "edh-desktops"
+        }
+      ]
+    }
+  ],
+  "subnets": [
+    {
+      "SubnetId": "subnet-55555555555555555",
+      "AvailabilityZone": "us-east-2a",
+      "VpcId": "vpc-11111111111111111",
+      "MapPublicIpOnLaunch": false
+    },
+    {
+      "SubnetId": "subnet-44444444444444444",
+      "AvailabilityZone": "us-east-2b",
+      "VpcId": "vpc-11111111111111111",
+      "MapPublicIpOnLaunch": false
+    }
+  ],
+  "nat_gateways": [
+    {
+      "NatGatewayId": "nat-11111111111111111",
+      "SubnetId": "subnet-11111111111111111",
+      "State": "available",
+      "VpcId": "vpc-11111111111111111"
+    }
+  ]
+}

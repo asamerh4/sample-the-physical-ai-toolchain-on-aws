@@ -1,0 +1,37 @@
+# Copy to <cluster>.tfvars (ignored by Git), replace every <placeholder>, and apply with -var-file. One state per
+# exposed cluster. Nothing here is a default: the plan refuses a placeholder that is left in. Never commit real ids.
+
+aws_region   = "<region>"       # the Region of the EDH cluster and of the PAI cluster (one account, one Region)
+cluster_name = "<cluster name>" # for the Cosmos cluster: <project>-<environment>-cosmos3
+
+# Discovered when left out: the EDH cluster id and its controller role from /<project>/edh/ (edh-on-aws/infra), the
+# job catalog's run-records bucket from /<project>/edh/job-catalog, the outputs bucket and the readable datasets
+# bucket from the Foundation, the EDH pools from the cluster's node groups labeled pai.edh/pool.
+# edh_cluster_ids          = ["<cluster_id>"]
+# edh_controller_role_arns = { "<cluster_id>" = "arn:aws:iam::<account-id>:role/<ControllerIAMRole>" }
+# records_bucket           = "<project>-<environment>-run-records-<account-id>"
+# records_kms_key_arn      = "arn:aws:kms:<region>:<account-id>:key/<key-id>"   # only with a customer managed key
+# outputs_bucket           = "<bucket>"
+# s3_read_prefixes         = [{ bucket = "<datasets bucket>", prefix = "<prefix>/" }]
+# gpu_pools                = { gpu = { instance_types = ["<single-GPU type>"], max_nodes = 2 } }
+
+# Job profiles. Either the training-job catalog's, written by edh-on-aws/infra:
+#   terraform -chdir=../infra output -raw catalog_eks_profiles > /tmp/profiles.json
+#   terraform apply -var-file=<cluster>.tfvars -var "catalog_profiles_json=$(cat /tmp/profiles.json)"
+# or your own, in the module's format (an image pinned by digest; tag_uri is the tag the portal launches):
+profiles = {
+  gpu-check = {
+    image         = "<account-id>.dkr.ecr.<region>.amazonaws.com/<project>/<repository>@sha256:<digest>"
+    tag_uri       = "<account-id>.dkr.ecr.<region>.amazonaws.com/<project>/<repository>:<tag>"
+    gpus          = 1
+    cpu           = 4
+    memory_gib    = 16
+    max_runtime_s = 1800
+  }
+}
+
+# Kill switch: no new EDH job gets a GPU.
+# quota = { gpus = 0 }
+
+# Engineers' read access to the job namespace (kubectl get, describe, logs), through their own access entry.
+# viewer_principal_arns = ["arn:aws:iam::<account-id>:role/<engineers' role>"]

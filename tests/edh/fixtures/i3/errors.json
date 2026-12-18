@@ -1,0 +1,43 @@
+{
+  "_comment": "EDH 26.11.0 error replies for the Batch endpoints, in the envelope the live_job_not_found fixture shows.",
+  "submit_refused": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": {
+      "message": " Unable to submit job: Unable to submit AWS Batch job.  (Request ID: 00000000-0000-4000-8000-0000000000a2)",
+      "success": false
+    }
+  },
+  "cancel_not_owner": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": {
+      "message": " This job does not seem to belong to you. Missing or incorrect edh:jobOwner or edh:ClusterId tag.  (Request ID: 00000000-0000-4000-8000-0000000000a3)",
+      "success": false
+    }
+  },
+  "cancel_ok": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": "Job 6f1c2a3b-0000-4000-8000-0000000000a1 terminated successfully.",
+      "success": true
+    }
+  },
+  "feature_denied": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": {
+      "message": "Feature not available for you on this EDH cluster. Please contact your Administrator to enable it.",
+      "success": false
+    }
+  },
+  "token_expired": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": {
+      "message": "Not authorized",
+      "success": false
+    }
+  }
+}

@@ -1,0 +1,32 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: gpu-check
+version: 1
+title: GPU check (1 GPU)
+summary: Proves the whole path in about ten minutes (token, visibility, submit policy, compute, image pull, GPU) and prints the GPU it got.
+family: platform
+category: check
+maturity: preview
+enabled_by_default: true
+image: {key: isaac-lab, contract: v1}
+entrypoint:
+  cmd:                                     # torch through isaaclab.sh -p, the launcher the Batch entrypoint trains with
+    - bash
+    - -c
+    - >-
+      nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader &&
+      /workspace/isaaclab/isaaclab.sh -p -c "import torch; assert torch.cuda.is_available(); print('PAI_GPU_CHECK ok', torch.cuda.get_device_name(0), torch.version.cuda)"
+resources: {gpus: 1, gpu_memory_min_gib: 16, vcpus: 4, memory_mib: 16384, shm_mib: 1024}
+backends:
+  preferred: [batch, eks]
+  batch: {component: isaac-lab, retry_on_host_failure: true}
+  eks: {pool: gpu, cpu: 4, memory_gib: 16}
+  local: {supported: true}
+presets:
+  default: {max_runtime: 15m, expected: {duration: 2m, source: inferred}}
+default_preset: default
+portal_preset: default
+limits: {max_runtime: 30m, startup_allowance: 15m}
+outputs:
+  metrics: {log_pattern: '^PAI_GPU_CHECK ok (?P<gpu>.+) (?P<cuda>[0-9.]+)$', result: "GPU {gpu}, CUDA {cuda}"}
+policy: {allow_command_override: false, allow_unlisted_env: false}

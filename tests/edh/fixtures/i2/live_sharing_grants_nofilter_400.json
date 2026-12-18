@@ -1,0 +1,16 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/session_sharing/grants",
+    "params": null
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": {
+      "message": " session_id, guest_username, or all=true is required  (Request ID: 00000000-0000-4000-8000-000000000f03)",
+      "success": false
+    }
+  }
+}

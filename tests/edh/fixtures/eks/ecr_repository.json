@@ -1,0 +1,53 @@
+{
+ "_comment": "GET /api/containers/ecr/repository (repository.py, no query parameter): per repository tagged edh:visibility:<cluster_id>=true, every image with its first tag (or its digest URI when untagged).",
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+   "success": true,
+   "message": {
+    "physical-ai/isaac-lab": [
+     {
+      "imageTag": "3.0.0-run1",
+      "imageDigest": "sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+      "imageUri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1",
+      "pushedAt": "2026-12-10 08:00:00",
+      "imageSizeInMB": 15872.43
+     },
+     {
+      "imageTag": "3.0.0-beta2-g1",
+      "imageDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "imageUri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-beta2-g1",
+      "pushedAt": "2026-12-01 08:00:00",
+      "imageSizeInMB": 15790.1
+     },
+     {
+      "imageTag": null,
+      "imageDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "imageUri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "pushedAt": "2026-11-20 08:00:00",
+      "imageSizeInMB": 15001.0
+     }
+    ],
+    "physical-ai/cosmos3": [
+     {
+      "imageTag": "nano-run1",
+      "imageDigest": "sha256:b7e1d2c3a4f5b7e1d2c3a4f5b7e1d2c3a4f5b7e1d2c3a4f5b7e1d2c3a4f5b7e1",
+      "imageUri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/cosmos3:nano-run1",
+      "pushedAt": "2026-12-12 08:00:00",
+      "imageSizeInMB": 21480.0
+     }
+    ],
+    "other-team/tools": [
+     {
+      "imageTag": "v1",
+      "imageDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "imageUri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/other-team/tools:v1",
+      "pushedAt": "2026-12-02 08:00:00",
+      "imageSizeInMB": 512.0
+     }
+    ]
+   }
+  }
+ }
+}

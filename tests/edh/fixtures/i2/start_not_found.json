@@ -1,0 +1,15 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "PUT",
+    "path": "/api/dcv/virtual_desktops/start"
+  },
+  "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": {
+      "success": false,
+      "message": "Unable to Restart Desktop 00000000-0000-4000-8000-0000000000ff (owner: jdoe): Unable to find this session. Please refresh your browser and try again. (Request ID: 00000000-0000-4000-8000-000000000e02)"
+    }
+  }
+}

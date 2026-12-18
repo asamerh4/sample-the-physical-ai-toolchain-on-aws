@@ -1,0 +1,2407 @@
+{
+ "_comment": "EDH 26.11.0 GET /api/containers/eks/jobs?cluster=<any>&namespace=edh-jobs for user jdoe, built from the EDH code (jobs.py: the kubernetes-client to_dict() of each Job of the label selector edh_JobOwner,edh_ClusterId, keyed by metadata.uid, plus pod_ips, images and eks_cluster; json.dumps(default=str)). The Jobs carry the front door's job shape as the admission policies complete it. Placeholder values only.",
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+   "success": true,
+   "message": {
+    "6e1d2c3b-0000-4000-8000-0000000000c1": {
+     "api_version": "batch/v1",
+     "kind": "Job",
+     "metadata": {
+      "annotations": null,
+      "creation_timestamp": "2026-12-18 09:12:05+00:00",
+      "deletion_grace_period_seconds": null,
+      "deletion_timestamp": null,
+      "finalizers": null,
+      "generate_name": null,
+      "generation": 1,
+      "labels": {
+       "edh_ClusterId": "edh-example",
+       "edh_JobOwner": "jdoe"
+      },
+      "managed_fields": [
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:metadata": {
+          "f:labels": {
+           ".": {},
+           "f:edh_ClusterId": {},
+           "f:edh_JobOwner": {}
+          }
+         },
+         "f:spec": {
+          "f:backoffLimit": {},
+          "f:template": {
+           "f:spec": {
+            "f:containers": {}
+           }
+          }
+         }
+        },
+        "manager": "OpenAPI-Generator",
+        "operation": "Update",
+        "subresource": null,
+        "time": "2026-12-18 09:12:05+00:00"
+       },
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:status": {
+          "f:active": {},
+          "f:ready": {},
+          "f:startTime": {}
+         }
+        },
+        "manager": "kube-controller-manager",
+        "operation": "Update",
+        "subresource": "status",
+        "time": "2026-12-18 09:12:05+00:00"
+       }
+      ],
+      "name": "gpu-check-jdoe-261218-091205",
+      "namespace": "edh-jobs",
+      "owner_references": null,
+      "resource_version": "4193",
+      "self_link": null,
+      "uid": "6e1d2c3b-0000-4000-8000-0000000000c1"
+     },
+     "spec": {
+      "active_deadline_seconds": 1800,
+      "backoff_limit": 1,
+      "backoff_limit_per_index": null,
+      "completion_mode": "NonIndexed",
+      "completions": 1,
+      "managed_by": null,
+      "manual_selector": null,
+      "max_failed_indexes": null,
+      "parallelism": 1,
+      "pod_failure_policy": {
+       "rules": [
+        {
+         "action": "Ignore",
+         "on_exit_codes": null,
+         "on_pod_conditions": [
+          {
+           "status": "True",
+           "type": "DisruptionTarget"
+          }
+         ]
+        },
+        {
+         "action": "FailJob",
+         "on_pod_conditions": null,
+         "on_exit_codes": {
+          "container_name": null,
+          "operator": "NotIn",
+          "values": [
+           0
+          ]
+         }
+        }
+       ]
+      },
+      "pod_replacement_policy": "Failed",
+      "selector": {
+       "match_expressions": null,
+       "match_labels": {
+        "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c1"
+       }
+      },
+      "success_policy": null,
+      "suspend": false,
+      "template": {
+       "metadata": {
+        "annotations": null,
+        "creation_timestamp": null,
+        "deletion_grace_period_seconds": null,
+        "deletion_timestamp": null,
+        "finalizers": null,
+        "generate_name": null,
+        "generation": null,
+        "labels": {
+         "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c1",
+         "batch.kubernetes.io/job-name": "gpu-check-jdoe-261218-091205",
+         "controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c1",
+         "job-name": "gpu-check-jdoe-261218-091205",
+         "edh_ClusterId": "edh-example",
+         "edh_JobOwner": "jdoe",
+         "pai.edh/profile": "gpu-check"
+        },
+        "managed_fields": null,
+        "name": null,
+        "namespace": null,
+        "owner_references": null,
+        "resource_version": null,
+        "self_link": null,
+        "uid": null
+       },
+       "spec": {
+        "active_deadline_seconds": null,
+        "affinity": null,
+        "automount_service_account_token": false,
+        "containers": [
+         {
+          "args": null,
+          "command": null,
+          "env": [
+           {
+            "name": "AWS_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "AWS_DEFAULT_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_PROFILE",
+            "value": "gpu-check",
+            "value_from": null
+           },
+           {
+            "name": "PAI_BACKEND",
+            "value": "eks",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB",
+            "value": "gpu-check-jdoe-261218-091205",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_OWNER",
+            "value": "jdoe",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB_UID",
+            "value": null,
+            "value_from": {
+             "config_map_key_ref": null,
+             "field_ref": {
+              "api_version": "v1",
+              "field_path": "metadata.labels['batch.kubernetes.io/controller-uid']"
+             },
+             "resource_field_ref": null,
+             "secret_key_ref": null
+            }
+           },
+           {
+            "name": "CHECKPOINT_BUCKET",
+            "value": "physical-ai-dev-checkpoints-111122223333",
+            "value_from": null
+           },
+           {
+            "name": "CHECKPOINT_PREFIX",
+            "value": "edh-runs/gpu-check/gpu-check-jdoe-261218-091205",
+            "value_from": null
+           }
+          ],
+          "env_from": null,
+          "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+          "image_pull_policy": "IfNotPresent",
+          "lifecycle": null,
+          "liveness_probe": null,
+          "name": "example",
+          "ports": null,
+          "readiness_probe": null,
+          "resize_policy": null,
+          "resources": {
+           "claims": null,
+           "limits": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           },
+           "requests": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           }
+          },
+          "restart_policy": null,
+          "security_context": {
+           "allow_privilege_escalation": false,
+           "app_armor_profile": null,
+           "capabilities": null,
+           "privileged": null,
+           "proc_mount": null,
+           "read_only_root_filesystem": null,
+           "run_as_group": null,
+           "run_as_non_root": null,
+           "run_as_user": null,
+           "se_linux_options": null,
+           "seccomp_profile": {
+            "localhost_profile": null,
+            "type": "RuntimeDefault"
+           },
+           "windows_options": null
+          },
+          "startup_probe": null,
+          "stdin": null,
+          "stdin_once": null,
+          "termination_message_path": "/dev/termination-log",
+          "termination_message_policy": "File",
+          "tty": null,
+          "volume_devices": null,
+          "volume_mounts": [
+           {
+            "mount_path": "/dev/shm",
+            "mount_propagation": null,
+            "name": "dshm",
+            "read_only": null,
+            "recursive_read_only": null,
+            "sub_path": null,
+            "sub_path_expr": null
+           }
+          ],
+          "working_dir": null
+         }
+        ],
+        "dns_config": null,
+        "dns_policy": "ClusterFirst",
+        "enable_service_links": true,
+        "ephemeral_containers": null,
+        "host_aliases": null,
+        "host_ipc": null,
+        "host_network": null,
+        "host_pid": null,
+        "host_users": null,
+        "hostname": null,
+        "image_pull_secrets": null,
+        "init_containers": null,
+        "node_name": null,
+        "node_selector": {
+         "pai.edh/pool": "gpu"
+        },
+        "os": null,
+        "overhead": null,
+        "preemption_policy": "Never",
+        "priority": -5,
+        "priority_class_name": "pai-edh-jobs",
+        "readiness_gates": null,
+        "resource_claims": null,
+        "resources": null,
+        "restart_policy": "Never",
+        "runtime_class_name": null,
+        "scheduler_name": "default-scheduler",
+        "scheduling_gates": null,
+        "security_context": {
+         "app_armor_profile": null,
+         "fs_group": null,
+         "fs_group_change_policy": null,
+         "run_as_group": null,
+         "run_as_non_root": null,
+         "run_as_user": null,
+         "se_linux_change_policy": null,
+         "se_linux_options": null,
+         "seccomp_profile": null,
+         "supplemental_groups": null,
+         "supplemental_groups_policy": null,
+         "sysctls": null,
+         "windows_options": null
+        },
+        "service_account": "pai-edh-job",
+        "service_account_name": "pai-edh-job",
+        "set_hostname_as_fqdn": null,
+        "share_process_namespace": null,
+        "subdomain": null,
+        "termination_grace_period_seconds": 30,
+        "tolerations": [
+         {
+          "effect": "NoSchedule",
+          "key": "nvidia.com/gpu",
+          "operator": "Exists",
+          "toleration_seconds": null,
+          "value": null
+         },
+         {
+          "effect": "NoSchedule",
+          "key": "pai.edh/dedicated",
+          "operator": "Equal",
+          "toleration_seconds": null,
+          "value": "true"
+         }
+        ],
+        "topology_spread_constraints": null,
+        "volumes": [
+         {
+          "aws_elastic_block_store": null,
+          "azure_disk": null,
+          "azure_file": null,
+          "cephfs": null,
+          "cinder": null,
+          "config_map": null,
+          "csi": null,
+          "downward_api": null,
+          "empty_dir": {
+           "medium": "Memory",
+           "size_limit": "2Gi"
+          },
+          "ephemeral": null,
+          "fc": null,
+          "flex_volume": null,
+          "flocker": null,
+          "gce_persistent_disk": null,
+          "git_repo": null,
+          "glusterfs": null,
+          "host_path": null,
+          "image": null,
+          "iscsi": null,
+          "name": "dshm",
+          "nfs": null,
+          "persistent_volume_claim": null,
+          "photon_persistent_disk": null,
+          "portworx_volume": null,
+          "projected": null,
+          "quobyte": null,
+          "rbd": null,
+          "scale_io": null,
+          "secret": null,
+          "storageos": null,
+          "vsphere_volume": null
+         }
+        ]
+       }
+      },
+      "ttl_seconds_after_finished": 86400
+     },
+     "status": {
+      "active": 1,
+      "completed_indexes": null,
+      "completion_time": null,
+      "conditions": null,
+      "failed": null,
+      "failed_indexes": null,
+      "ready": 1,
+      "start_time": "2026-12-18 09:12:06+00:00",
+      "succeeded": null,
+      "terminating": 0,
+      "uncounted_terminated_pods": {
+       "failed": null,
+       "succeeded": null
+      }
+     },
+     "pod_ips": [
+      "192.0.2.21"
+     ],
+     "images": [
+      "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c"
+     ],
+     "eks_cluster": "pai-dev-gpu"
+    },
+    "6e1d2c3b-0000-4000-8000-0000000000c2": {
+     "api_version": "batch/v1",
+     "kind": "Job",
+     "metadata": {
+      "annotations": null,
+      "creation_timestamp": "2026-12-18 08:00:05+00:00",
+      "deletion_grace_period_seconds": null,
+      "deletion_timestamp": null,
+      "finalizers": null,
+      "generate_name": null,
+      "generation": 1,
+      "labels": {
+       "edh_ClusterId": "edh-example",
+       "edh_JobOwner": "jdoe"
+      },
+      "managed_fields": [
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:metadata": {
+          "f:labels": {
+           ".": {},
+           "f:edh_ClusterId": {},
+           "f:edh_JobOwner": {}
+          }
+         },
+         "f:spec": {
+          "f:backoffLimit": {},
+          "f:template": {
+           "f:spec": {
+            "f:containers": {}
+           }
+          }
+         }
+        },
+        "manager": "OpenAPI-Generator",
+        "operation": "Update",
+        "subresource": null,
+        "time": "2026-12-18 08:00:05+00:00"
+       },
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:status": {
+          "f:active": {},
+          "f:ready": {},
+          "f:startTime": {}
+         }
+        },
+        "manager": "kube-controller-manager",
+        "operation": "Update",
+        "subresource": "status",
+        "time": "2026-12-18 08:00:05+00:00"
+       }
+      ],
+      "name": "isaac-lab-ppo-261218-080000-7f3a",
+      "namespace": "edh-jobs",
+      "owner_references": null,
+      "resource_version": "4194",
+      "self_link": null,
+      "uid": "6e1d2c3b-0000-4000-8000-0000000000c2"
+     },
+     "spec": {
+      "active_deadline_seconds": 2700,
+      "backoff_limit": 1,
+      "backoff_limit_per_index": null,
+      "completion_mode": "NonIndexed",
+      "completions": 1,
+      "managed_by": null,
+      "manual_selector": null,
+      "max_failed_indexes": null,
+      "parallelism": 1,
+      "pod_failure_policy": {
+       "rules": [
+        {
+         "action": "Ignore",
+         "on_exit_codes": null,
+         "on_pod_conditions": [
+          {
+           "status": "True",
+           "type": "DisruptionTarget"
+          }
+         ]
+        },
+        {
+         "action": "FailJob",
+         "on_pod_conditions": null,
+         "on_exit_codes": {
+          "container_name": null,
+          "operator": "NotIn",
+          "values": [
+           0
+          ]
+         }
+        }
+       ]
+      },
+      "pod_replacement_policy": "Failed",
+      "selector": {
+       "match_expressions": null,
+       "match_labels": {
+        "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c2"
+       }
+      },
+      "success_policy": null,
+      "suspend": false,
+      "template": {
+       "metadata": {
+        "annotations": null,
+        "creation_timestamp": null,
+        "deletion_grace_period_seconds": null,
+        "deletion_timestamp": null,
+        "finalizers": null,
+        "generate_name": null,
+        "generation": null,
+        "labels": {
+         "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c2",
+         "batch.kubernetes.io/job-name": "isaac-lab-ppo-261218-080000-7f3a",
+         "controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c2",
+         "job-name": "isaac-lab-ppo-261218-080000-7f3a",
+         "edh_ClusterId": "edh-example",
+         "edh_JobOwner": "jdoe",
+         "pai.edh/profile": "isaac-lab-ppo"
+        },
+        "managed_fields": null,
+        "name": null,
+        "namespace": null,
+        "owner_references": null,
+        "resource_version": null,
+        "self_link": null,
+        "uid": null
+       },
+       "spec": {
+        "active_deadline_seconds": null,
+        "affinity": null,
+        "automount_service_account_token": false,
+        "containers": [
+         {
+          "args": [
+           "batch-train"
+          ],
+          "command": null,
+          "env": [
+           {
+            "name": "PAI_RUN_ID",
+            "value": "isaac-lab-ppo-261218-080000-7f3a",
+            "value_from": null
+           },
+           {
+            "name": "NUM_ENVS",
+            "value": "256",
+            "value_from": null
+           },
+           {
+            "name": "AWS_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "AWS_DEFAULT_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_PROFILE",
+            "value": "isaac-lab-ppo",
+            "value_from": null
+           },
+           {
+            "name": "PAI_BACKEND",
+            "value": "eks",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB",
+            "value": "isaac-lab-ppo-261218-080000-7f3a",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_OWNER",
+            "value": "jdoe",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB_UID",
+            "value": null,
+            "value_from": {
+             "config_map_key_ref": null,
+             "field_ref": {
+              "api_version": "v1",
+              "field_path": "metadata.labels['batch.kubernetes.io/controller-uid']"
+             },
+             "resource_field_ref": null,
+             "secret_key_ref": null
+            }
+           },
+           {
+            "name": "CHECKPOINT_BUCKET",
+            "value": "physical-ai-dev-checkpoints-111122223333",
+            "value_from": null
+           },
+           {
+            "name": "CHECKPOINT_PREFIX",
+            "value": "edh-runs/isaac-lab-ppo/isaac-lab-ppo-261218-080000-7f3a",
+            "value_from": null
+           }
+          ],
+          "env_from": null,
+          "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+          "image_pull_policy": "IfNotPresent",
+          "lifecycle": null,
+          "liveness_probe": null,
+          "name": "example",
+          "ports": null,
+          "readiness_probe": null,
+          "resize_policy": null,
+          "resources": {
+           "claims": null,
+           "limits": {
+            "cpu": "14",
+            "memory": "100Gi",
+            "nvidia.com/gpu": "1"
+           },
+           "requests": {
+            "cpu": "14",
+            "memory": "100Gi",
+            "nvidia.com/gpu": "1"
+           }
+          },
+          "restart_policy": null,
+          "security_context": {
+           "allow_privilege_escalation": false,
+           "app_armor_profile": null,
+           "capabilities": null,
+           "privileged": null,
+           "proc_mount": null,
+           "read_only_root_filesystem": null,
+           "run_as_group": null,
+           "run_as_non_root": null,
+           "run_as_user": null,
+           "se_linux_options": null,
+           "seccomp_profile": {
+            "localhost_profile": null,
+            "type": "RuntimeDefault"
+           },
+           "windows_options": null
+          },
+          "startup_probe": null,
+          "stdin": null,
+          "stdin_once": null,
+          "termination_message_path": "/dev/termination-log",
+          "termination_message_policy": "File",
+          "tty": null,
+          "volume_devices": null,
+          "volume_mounts": [
+           {
+            "mount_path": "/dev/shm",
+            "mount_propagation": null,
+            "name": "dshm",
+            "read_only": null,
+            "recursive_read_only": null,
+            "sub_path": null,
+            "sub_path_expr": null
+           }
+          ],
+          "working_dir": null
+         }
+        ],
+        "dns_config": null,
+        "dns_policy": "ClusterFirst",
+        "enable_service_links": true,
+        "ephemeral_containers": null,
+        "host_aliases": null,
+        "host_ipc": null,
+        "host_network": null,
+        "host_pid": null,
+        "host_users": null,
+        "hostname": null,
+        "image_pull_secrets": null,
+        "init_containers": null,
+        "node_name": null,
+        "node_selector": {
+         "pai.edh/pool": "gpu"
+        },
+        "os": null,
+        "overhead": null,
+        "preemption_policy": "Never",
+        "priority": -5,
+        "priority_class_name": "pai-edh-jobs",
+        "readiness_gates": null,
+        "resource_claims": null,
+        "resources": null,
+        "restart_policy": "Never",
+        "runtime_class_name": null,
+        "scheduler_name": "default-scheduler",
+        "scheduling_gates": null,
+        "security_context": {
+         "app_armor_profile": null,
+         "fs_group": null,
+         "fs_group_change_policy": null,
+         "run_as_group": null,
+         "run_as_non_root": null,
+         "run_as_user": null,
+         "se_linux_change_policy": null,
+         "se_linux_options": null,
+         "seccomp_profile": null,
+         "supplemental_groups": null,
+         "supplemental_groups_policy": null,
+         "sysctls": null,
+         "windows_options": null
+        },
+        "service_account": "pai-edh-job",
+        "service_account_name": "pai-edh-job",
+        "set_hostname_as_fqdn": null,
+        "share_process_namespace": null,
+        "subdomain": null,
+        "termination_grace_period_seconds": 30,
+        "tolerations": [
+         {
+          "effect": "NoSchedule",
+          "key": "nvidia.com/gpu",
+          "operator": "Exists",
+          "toleration_seconds": null,
+          "value": null
+         },
+         {
+          "effect": "NoSchedule",
+          "key": "pai.edh/dedicated",
+          "operator": "Equal",
+          "toleration_seconds": null,
+          "value": "true"
+         }
+        ],
+        "topology_spread_constraints": null,
+        "volumes": [
+         {
+          "aws_elastic_block_store": null,
+          "azure_disk": null,
+          "azure_file": null,
+          "cephfs": null,
+          "cinder": null,
+          "config_map": null,
+          "csi": null,
+          "downward_api": null,
+          "empty_dir": {
+           "medium": "Memory",
+           "size_limit": "2Gi"
+          },
+          "ephemeral": null,
+          "fc": null,
+          "flex_volume": null,
+          "flocker": null,
+          "gce_persistent_disk": null,
+          "git_repo": null,
+          "glusterfs": null,
+          "host_path": null,
+          "image": null,
+          "iscsi": null,
+          "name": "dshm",
+          "nfs": null,
+          "persistent_volume_claim": null,
+          "photon_persistent_disk": null,
+          "portworx_volume": null,
+          "projected": null,
+          "quobyte": null,
+          "rbd": null,
+          "scale_io": null,
+          "secret": null,
+          "storageos": null,
+          "vsphere_volume": null
+         }
+        ]
+       }
+      },
+      "ttl_seconds_after_finished": 86400
+     },
+     "status": {
+      "active": null,
+      "completed_indexes": null,
+      "completion_time": "2026-12-18 08:32:05+00:00",
+      "conditions": [
+       {
+        "last_probe_time": "2026-12-18 08:32:05+00:00",
+        "last_transition_time": "2026-12-18 08:32:05+00:00",
+        "message": "Reached expected number of succeeded pods",
+        "reason": "CompletionsReached",
+        "status": "True",
+        "type": "SuccessCriteriaMet"
+       },
+       {
+        "last_probe_time": "2026-12-18 08:32:05+00:00",
+        "last_transition_time": "2026-12-18 08:32:05+00:00",
+        "message": "Reached expected number of succeeded pods",
+        "reason": "CompletionsReached",
+        "status": "True",
+        "type": "Complete"
+       }
+      ],
+      "failed": null,
+      "failed_indexes": null,
+      "ready": null,
+      "start_time": "2026-12-18 08:00:05+00:00",
+      "succeeded": 1,
+      "terminating": 0,
+      "uncounted_terminated_pods": {
+       "failed": null,
+       "succeeded": null
+      }
+     },
+     "pod_ips": [],
+     "images": [
+      "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c"
+     ],
+     "eks_cluster": "pai-dev-gpu"
+    },
+    "6e1d2c3b-0000-4000-8000-0000000000c3": {
+     "api_version": "batch/v1",
+     "kind": "Job",
+     "metadata": {
+      "annotations": null,
+      "creation_timestamp": "2026-12-17 23:12:05+00:00",
+      "deletion_grace_period_seconds": null,
+      "deletion_timestamp": null,
+      "finalizers": null,
+      "generate_name": null,
+      "generation": 1,
+      "labels": {
+       "edh_ClusterId": "edh-example",
+       "edh_JobOwner": "jdoe"
+      },
+      "managed_fields": [
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:metadata": {
+          "f:labels": {
+           ".": {},
+           "f:edh_ClusterId": {},
+           "f:edh_JobOwner": {}
+          }
+         },
+         "f:spec": {
+          "f:backoffLimit": {},
+          "f:template": {
+           "f:spec": {
+            "f:containers": {}
+           }
+          }
+         }
+        },
+        "manager": "OpenAPI-Generator",
+        "operation": "Update",
+        "subresource": null,
+        "time": "2026-12-17 23:12:05+00:00"
+       },
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:status": {
+          "f:active": {},
+          "f:ready": {},
+          "f:startTime": {}
+         }
+        },
+        "manager": "kube-controller-manager",
+        "operation": "Update",
+        "subresource": "status",
+        "time": "2026-12-17 23:12:05+00:00"
+       }
+      ],
+      "name": "gpu-check-jdoe-261217-230000",
+      "namespace": "edh-jobs",
+      "owner_references": null,
+      "resource_version": "4195",
+      "self_link": null,
+      "uid": "6e1d2c3b-0000-4000-8000-0000000000c3"
+     },
+     "spec": {
+      "active_deadline_seconds": 1800,
+      "backoff_limit": 1,
+      "backoff_limit_per_index": null,
+      "completion_mode": "NonIndexed",
+      "completions": 1,
+      "managed_by": null,
+      "manual_selector": null,
+      "max_failed_indexes": null,
+      "parallelism": 1,
+      "pod_failure_policy": {
+       "rules": [
+        {
+         "action": "Ignore",
+         "on_exit_codes": null,
+         "on_pod_conditions": [
+          {
+           "status": "True",
+           "type": "DisruptionTarget"
+          }
+         ]
+        },
+        {
+         "action": "FailJob",
+         "on_pod_conditions": null,
+         "on_exit_codes": {
+          "container_name": null,
+          "operator": "NotIn",
+          "values": [
+           0
+          ]
+         }
+        }
+       ]
+      },
+      "pod_replacement_policy": "Failed",
+      "selector": {
+       "match_expressions": null,
+       "match_labels": {
+        "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c3"
+       }
+      },
+      "success_policy": null,
+      "suspend": false,
+      "template": {
+       "metadata": {
+        "annotations": null,
+        "creation_timestamp": null,
+        "deletion_grace_period_seconds": null,
+        "deletion_timestamp": null,
+        "finalizers": null,
+        "generate_name": null,
+        "generation": null,
+        "labels": {
+         "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c3",
+         "batch.kubernetes.io/job-name": "gpu-check-jdoe-261217-230000",
+         "controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c3",
+         "job-name": "gpu-check-jdoe-261217-230000",
+         "edh_ClusterId": "edh-example",
+         "edh_JobOwner": "jdoe",
+         "pai.edh/profile": "gpu-check"
+        },
+        "managed_fields": null,
+        "name": null,
+        "namespace": null,
+        "owner_references": null,
+        "resource_version": null,
+        "self_link": null,
+        "uid": null
+       },
+       "spec": {
+        "active_deadline_seconds": null,
+        "affinity": null,
+        "automount_service_account_token": false,
+        "containers": [
+         {
+          "args": null,
+          "command": null,
+          "env": [
+           {
+            "name": "AWS_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "AWS_DEFAULT_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_PROFILE",
+            "value": "gpu-check",
+            "value_from": null
+           },
+           {
+            "name": "PAI_BACKEND",
+            "value": "eks",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB",
+            "value": "gpu-check-jdoe-261217-230000",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_OWNER",
+            "value": "jdoe",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB_UID",
+            "value": null,
+            "value_from": {
+             "config_map_key_ref": null,
+             "field_ref": {
+              "api_version": "v1",
+              "field_path": "metadata.labels['batch.kubernetes.io/controller-uid']"
+             },
+             "resource_field_ref": null,
+             "secret_key_ref": null
+            }
+           },
+           {
+            "name": "CHECKPOINT_BUCKET",
+            "value": "physical-ai-dev-checkpoints-111122223333",
+            "value_from": null
+           },
+           {
+            "name": "CHECKPOINT_PREFIX",
+            "value": "edh-runs/gpu-check/gpu-check-jdoe-261217-230000",
+            "value_from": null
+           }
+          ],
+          "env_from": null,
+          "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+          "image_pull_policy": "IfNotPresent",
+          "lifecycle": null,
+          "liveness_probe": null,
+          "name": "example",
+          "ports": null,
+          "readiness_probe": null,
+          "resize_policy": null,
+          "resources": {
+           "claims": null,
+           "limits": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           },
+           "requests": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           }
+          },
+          "restart_policy": null,
+          "security_context": {
+           "allow_privilege_escalation": false,
+           "app_armor_profile": null,
+           "capabilities": null,
+           "privileged": null,
+           "proc_mount": null,
+           "read_only_root_filesystem": null,
+           "run_as_group": null,
+           "run_as_non_root": null,
+           "run_as_user": null,
+           "se_linux_options": null,
+           "seccomp_profile": {
+            "localhost_profile": null,
+            "type": "RuntimeDefault"
+           },
+           "windows_options": null
+          },
+          "startup_probe": null,
+          "stdin": null,
+          "stdin_once": null,
+          "termination_message_path": "/dev/termination-log",
+          "termination_message_policy": "File",
+          "tty": null,
+          "volume_devices": null,
+          "volume_mounts": [
+           {
+            "mount_path": "/dev/shm",
+            "mount_propagation": null,
+            "name": "dshm",
+            "read_only": null,
+            "recursive_read_only": null,
+            "sub_path": null,
+            "sub_path_expr": null
+           }
+          ],
+          "working_dir": null
+         }
+        ],
+        "dns_config": null,
+        "dns_policy": "ClusterFirst",
+        "enable_service_links": true,
+        "ephemeral_containers": null,
+        "host_aliases": null,
+        "host_ipc": null,
+        "host_network": null,
+        "host_pid": null,
+        "host_users": null,
+        "hostname": null,
+        "image_pull_secrets": null,
+        "init_containers": null,
+        "node_name": null,
+        "node_selector": {
+         "pai.edh/pool": "gpu"
+        },
+        "os": null,
+        "overhead": null,
+        "preemption_policy": "Never",
+        "priority": -5,
+        "priority_class_name": "pai-edh-jobs",
+        "readiness_gates": null,
+        "resource_claims": null,
+        "resources": null,
+        "restart_policy": "Never",
+        "runtime_class_name": null,
+        "scheduler_name": "default-scheduler",
+        "scheduling_gates": null,
+        "security_context": {
+         "app_armor_profile": null,
+         "fs_group": null,
+         "fs_group_change_policy": null,
+         "run_as_group": null,
+         "run_as_non_root": null,
+         "run_as_user": null,
+         "se_linux_change_policy": null,
+         "se_linux_options": null,
+         "seccomp_profile": null,
+         "supplemental_groups": null,
+         "supplemental_groups_policy": null,
+         "sysctls": null,
+         "windows_options": null
+        },
+        "service_account": "pai-edh-job",
+        "service_account_name": "pai-edh-job",
+        "set_hostname_as_fqdn": null,
+        "share_process_namespace": null,
+        "subdomain": null,
+        "termination_grace_period_seconds": 30,
+        "tolerations": [
+         {
+          "effect": "NoSchedule",
+          "key": "nvidia.com/gpu",
+          "operator": "Exists",
+          "toleration_seconds": null,
+          "value": null
+         },
+         {
+          "effect": "NoSchedule",
+          "key": "pai.edh/dedicated",
+          "operator": "Equal",
+          "toleration_seconds": null,
+          "value": "true"
+         }
+        ],
+        "topology_spread_constraints": null,
+        "volumes": [
+         {
+          "aws_elastic_block_store": null,
+          "azure_disk": null,
+          "azure_file": null,
+          "cephfs": null,
+          "cinder": null,
+          "config_map": null,
+          "csi": null,
+          "downward_api": null,
+          "empty_dir": {
+           "medium": "Memory",
+           "size_limit": "2Gi"
+          },
+          "ephemeral": null,
+          "fc": null,
+          "flex_volume": null,
+          "flocker": null,
+          "gce_persistent_disk": null,
+          "git_repo": null,
+          "glusterfs": null,
+          "host_path": null,
+          "image": null,
+          "iscsi": null,
+          "name": "dshm",
+          "nfs": null,
+          "persistent_volume_claim": null,
+          "photon_persistent_disk": null,
+          "portworx_volume": null,
+          "projected": null,
+          "quobyte": null,
+          "rbd": null,
+          "scale_io": null,
+          "secret": null,
+          "storageos": null,
+          "vsphere_volume": null
+         }
+        ]
+       }
+      },
+      "ttl_seconds_after_finished": 86400
+     },
+     "status": {
+      "active": null,
+      "completed_indexes": null,
+      "completion_time": null,
+      "conditions": [
+       {
+        "last_probe_time": "2026-12-17 23:42:05+00:00",
+        "last_transition_time": "2026-12-17 23:42:05+00:00",
+        "message": "Job was active longer than specified deadline",
+        "reason": "DeadlineExceeded",
+        "status": "True",
+        "type": "FailureTarget"
+       },
+       {
+        "last_probe_time": "2026-12-17 23:42:05+00:00",
+        "last_transition_time": "2026-12-17 23:42:05+00:00",
+        "message": "Job was active longer than specified deadline",
+        "reason": "DeadlineExceeded",
+        "status": "True",
+        "type": "Failed"
+       }
+      ],
+      "failed": 1,
+      "failed_indexes": null,
+      "ready": null,
+      "start_time": "2026-12-17 23:12:05+00:00",
+      "succeeded": null,
+      "terminating": 0,
+      "uncounted_terminated_pods": {
+       "failed": null,
+       "succeeded": null
+      }
+     },
+     "pod_ips": [],
+     "images": [
+      "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c"
+     ],
+     "eks_cluster": "pai-dev-gpu"
+    },
+    "6e1d2c3b-0000-4000-8000-0000000000c4": {
+     "api_version": "batch/v1",
+     "kind": "Job",
+     "metadata": {
+      "annotations": null,
+      "creation_timestamp": "2026-12-18 07:00:05+00:00",
+      "deletion_grace_period_seconds": null,
+      "deletion_timestamp": null,
+      "finalizers": null,
+      "generate_name": null,
+      "generation": 1,
+      "labels": {
+       "edh_ClusterId": "edh-example",
+       "edh_JobOwner": "jdoe"
+      },
+      "managed_fields": [
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:metadata": {
+          "f:labels": {
+           ".": {},
+           "f:edh_ClusterId": {},
+           "f:edh_JobOwner": {}
+          }
+         },
+         "f:spec": {
+          "f:backoffLimit": {},
+          "f:template": {
+           "f:spec": {
+            "f:containers": {}
+           }
+          }
+         }
+        },
+        "manager": "OpenAPI-Generator",
+        "operation": "Update",
+        "subresource": null,
+        "time": "2026-12-18 07:00:05+00:00"
+       },
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:status": {
+          "f:active": {},
+          "f:ready": {},
+          "f:startTime": {}
+         }
+        },
+        "manager": "kube-controller-manager",
+        "operation": "Update",
+        "subresource": "status",
+        "time": "2026-12-18 07:00:05+00:00"
+       }
+      ],
+      "name": "gpu-check-jdoe-261218-070000",
+      "namespace": "edh-jobs",
+      "owner_references": null,
+      "resource_version": "4196",
+      "self_link": null,
+      "uid": "6e1d2c3b-0000-4000-8000-0000000000c4"
+     },
+     "spec": {
+      "active_deadline_seconds": 1800,
+      "backoff_limit": 1,
+      "backoff_limit_per_index": null,
+      "completion_mode": "NonIndexed",
+      "completions": 1,
+      "managed_by": null,
+      "manual_selector": null,
+      "max_failed_indexes": null,
+      "parallelism": 1,
+      "pod_failure_policy": {
+       "rules": [
+        {
+         "action": "Ignore",
+         "on_exit_codes": null,
+         "on_pod_conditions": [
+          {
+           "status": "True",
+           "type": "DisruptionTarget"
+          }
+         ]
+        },
+        {
+         "action": "FailJob",
+         "on_pod_conditions": null,
+         "on_exit_codes": {
+          "container_name": null,
+          "operator": "NotIn",
+          "values": [
+           0
+          ]
+         }
+        }
+       ]
+      },
+      "pod_replacement_policy": "Failed",
+      "selector": {
+       "match_expressions": null,
+       "match_labels": {
+        "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c4"
+       }
+      },
+      "success_policy": null,
+      "suspend": false,
+      "template": {
+       "metadata": {
+        "annotations": null,
+        "creation_timestamp": null,
+        "deletion_grace_period_seconds": null,
+        "deletion_timestamp": null,
+        "finalizers": null,
+        "generate_name": null,
+        "generation": null,
+        "labels": {
+         "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c4",
+         "batch.kubernetes.io/job-name": "gpu-check-jdoe-261218-070000",
+         "controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c4",
+         "job-name": "gpu-check-jdoe-261218-070000",
+         "edh_ClusterId": "edh-example",
+         "edh_JobOwner": "jdoe",
+         "pai.edh/profile": "gpu-check"
+        },
+        "managed_fields": null,
+        "name": null,
+        "namespace": null,
+        "owner_references": null,
+        "resource_version": null,
+        "self_link": null,
+        "uid": null
+       },
+       "spec": {
+        "active_deadline_seconds": null,
+        "affinity": null,
+        "automount_service_account_token": false,
+        "containers": [
+         {
+          "args": null,
+          "command": null,
+          "env": [
+           {
+            "name": "AWS_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "AWS_DEFAULT_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_PROFILE",
+            "value": "gpu-check",
+            "value_from": null
+           },
+           {
+            "name": "PAI_BACKEND",
+            "value": "eks",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB",
+            "value": "gpu-check-jdoe-261218-070000",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_OWNER",
+            "value": "jdoe",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB_UID",
+            "value": null,
+            "value_from": {
+             "config_map_key_ref": null,
+             "field_ref": {
+              "api_version": "v1",
+              "field_path": "metadata.labels['batch.kubernetes.io/controller-uid']"
+             },
+             "resource_field_ref": null,
+             "secret_key_ref": null
+            }
+           },
+           {
+            "name": "CHECKPOINT_BUCKET",
+            "value": "physical-ai-dev-checkpoints-111122223333",
+            "value_from": null
+           },
+           {
+            "name": "CHECKPOINT_PREFIX",
+            "value": "edh-runs/gpu-check/gpu-check-jdoe-261218-070000",
+            "value_from": null
+           }
+          ],
+          "env_from": null,
+          "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+          "image_pull_policy": "IfNotPresent",
+          "lifecycle": null,
+          "liveness_probe": null,
+          "name": "example",
+          "ports": null,
+          "readiness_probe": null,
+          "resize_policy": null,
+          "resources": {
+           "claims": null,
+           "limits": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           },
+           "requests": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           }
+          },
+          "restart_policy": null,
+          "security_context": {
+           "allow_privilege_escalation": false,
+           "app_armor_profile": null,
+           "capabilities": null,
+           "privileged": null,
+           "proc_mount": null,
+           "read_only_root_filesystem": null,
+           "run_as_group": null,
+           "run_as_non_root": null,
+           "run_as_user": null,
+           "se_linux_options": null,
+           "seccomp_profile": {
+            "localhost_profile": null,
+            "type": "RuntimeDefault"
+           },
+           "windows_options": null
+          },
+          "startup_probe": null,
+          "stdin": null,
+          "stdin_once": null,
+          "termination_message_path": "/dev/termination-log",
+          "termination_message_policy": "File",
+          "tty": null,
+          "volume_devices": null,
+          "volume_mounts": [
+           {
+            "mount_path": "/dev/shm",
+            "mount_propagation": null,
+            "name": "dshm",
+            "read_only": null,
+            "recursive_read_only": null,
+            "sub_path": null,
+            "sub_path_expr": null
+           }
+          ],
+          "working_dir": null
+         }
+        ],
+        "dns_config": null,
+        "dns_policy": "ClusterFirst",
+        "enable_service_links": true,
+        "ephemeral_containers": null,
+        "host_aliases": null,
+        "host_ipc": null,
+        "host_network": null,
+        "host_pid": null,
+        "host_users": null,
+        "hostname": null,
+        "image_pull_secrets": null,
+        "init_containers": null,
+        "node_name": null,
+        "node_selector": {
+         "pai.edh/pool": "gpu"
+        },
+        "os": null,
+        "overhead": null,
+        "preemption_policy": "Never",
+        "priority": -5,
+        "priority_class_name": "pai-edh-jobs",
+        "readiness_gates": null,
+        "resource_claims": null,
+        "resources": null,
+        "restart_policy": "Never",
+        "runtime_class_name": null,
+        "scheduler_name": "default-scheduler",
+        "scheduling_gates": null,
+        "security_context": {
+         "app_armor_profile": null,
+         "fs_group": null,
+         "fs_group_change_policy": null,
+         "run_as_group": null,
+         "run_as_non_root": null,
+         "run_as_user": null,
+         "se_linux_change_policy": null,
+         "se_linux_options": null,
+         "seccomp_profile": null,
+         "supplemental_groups": null,
+         "supplemental_groups_policy": null,
+         "sysctls": null,
+         "windows_options": null
+        },
+        "service_account": "pai-edh-job",
+        "service_account_name": "pai-edh-job",
+        "set_hostname_as_fqdn": null,
+        "share_process_namespace": null,
+        "subdomain": null,
+        "termination_grace_period_seconds": 30,
+        "tolerations": [
+         {
+          "effect": "NoSchedule",
+          "key": "nvidia.com/gpu",
+          "operator": "Exists",
+          "toleration_seconds": null,
+          "value": null
+         },
+         {
+          "effect": "NoSchedule",
+          "key": "pai.edh/dedicated",
+          "operator": "Equal",
+          "toleration_seconds": null,
+          "value": "true"
+         }
+        ],
+        "topology_spread_constraints": null,
+        "volumes": [
+         {
+          "aws_elastic_block_store": null,
+          "azure_disk": null,
+          "azure_file": null,
+          "cephfs": null,
+          "cinder": null,
+          "config_map": null,
+          "csi": null,
+          "downward_api": null,
+          "empty_dir": {
+           "medium": "Memory",
+           "size_limit": "2Gi"
+          },
+          "ephemeral": null,
+          "fc": null,
+          "flex_volume": null,
+          "flocker": null,
+          "gce_persistent_disk": null,
+          "git_repo": null,
+          "glusterfs": null,
+          "host_path": null,
+          "image": null,
+          "iscsi": null,
+          "name": "dshm",
+          "nfs": null,
+          "persistent_volume_claim": null,
+          "photon_persistent_disk": null,
+          "portworx_volume": null,
+          "projected": null,
+          "quobyte": null,
+          "rbd": null,
+          "scale_io": null,
+          "secret": null,
+          "storageos": null,
+          "vsphere_volume": null
+         }
+        ]
+       }
+      },
+      "ttl_seconds_after_finished": 86400
+     },
+     "status": {
+      "active": null,
+      "completed_indexes": null,
+      "completion_time": null,
+      "conditions": [
+       {
+        "last_probe_time": "2026-12-18 07:07:05+00:00",
+        "last_transition_time": "2026-12-18 07:07:05+00:00",
+        "message": "Container example for pod edh-jobs/gpu-check-jdoe-261218-070000-q8x2k failed with exit code 1 matching FailJob rule at index 1",
+        "reason": "PodFailurePolicy",
+        "status": "True",
+        "type": "FailureTarget"
+       },
+       {
+        "last_probe_time": "2026-12-18 07:07:05+00:00",
+        "last_transition_time": "2026-12-18 07:07:05+00:00",
+        "message": "Container example for pod edh-jobs/gpu-check-jdoe-261218-070000-q8x2k failed with exit code 1 matching FailJob rule at index 1",
+        "reason": "PodFailurePolicy",
+        "status": "True",
+        "type": "Failed"
+       }
+      ],
+      "failed": 1,
+      "failed_indexes": null,
+      "ready": null,
+      "start_time": "2026-12-18 07:00:05+00:00",
+      "succeeded": null,
+      "terminating": 0,
+      "uncounted_terminated_pods": {
+       "failed": null,
+       "succeeded": null
+      }
+     },
+     "pod_ips": [],
+     "images": [
+      "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c"
+     ],
+     "eks_cluster": "pai-dev-gpu"
+    },
+    "6e1d2c3b-0000-4000-8000-0000000000c5": {
+     "api_version": "batch/v1",
+     "kind": "Job",
+     "metadata": {
+      "annotations": null,
+      "creation_timestamp": "2026-12-18 08:50:05+00:00",
+      "deletion_grace_period_seconds": null,
+      "deletion_timestamp": null,
+      "finalizers": null,
+      "generate_name": null,
+      "generation": 1,
+      "labels": {
+       "edh_ClusterId": "edh-example",
+       "edh_JobOwner": "jdoe"
+      },
+      "managed_fields": [
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:metadata": {
+          "f:labels": {
+           ".": {},
+           "f:edh_ClusterId": {},
+           "f:edh_JobOwner": {}
+          }
+         },
+         "f:spec": {
+          "f:backoffLimit": {},
+          "f:template": {
+           "f:spec": {
+            "f:containers": {}
+           }
+          }
+         }
+        },
+        "manager": "OpenAPI-Generator",
+        "operation": "Update",
+        "subresource": null,
+        "time": "2026-12-18 08:50:05+00:00"
+       },
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:status": {
+          "f:active": {},
+          "f:ready": {},
+          "f:startTime": {}
+         }
+        },
+        "manager": "kube-controller-manager",
+        "operation": "Update",
+        "subresource": "status",
+        "time": "2026-12-18 08:50:05+00:00"
+       }
+      ],
+      "name": "gpu-check-jdoe-261218-085000",
+      "namespace": "edh-jobs",
+      "owner_references": null,
+      "resource_version": "4197",
+      "self_link": null,
+      "uid": "6e1d2c3b-0000-4000-8000-0000000000c5"
+     },
+     "spec": {
+      "active_deadline_seconds": 1800,
+      "backoff_limit": 1,
+      "backoff_limit_per_index": null,
+      "completion_mode": "NonIndexed",
+      "completions": 1,
+      "managed_by": null,
+      "manual_selector": null,
+      "max_failed_indexes": null,
+      "parallelism": 1,
+      "pod_failure_policy": {
+       "rules": [
+        {
+         "action": "Ignore",
+         "on_exit_codes": null,
+         "on_pod_conditions": [
+          {
+           "status": "True",
+           "type": "DisruptionTarget"
+          }
+         ]
+        },
+        {
+         "action": "FailJob",
+         "on_pod_conditions": null,
+         "on_exit_codes": {
+          "container_name": null,
+          "operator": "NotIn",
+          "values": [
+           0
+          ]
+         }
+        }
+       ]
+      },
+      "pod_replacement_policy": "Failed",
+      "selector": {
+       "match_expressions": null,
+       "match_labels": {
+        "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c5"
+       }
+      },
+      "success_policy": null,
+      "suspend": false,
+      "template": {
+       "metadata": {
+        "annotations": null,
+        "creation_timestamp": null,
+        "deletion_grace_period_seconds": null,
+        "deletion_timestamp": null,
+        "finalizers": null,
+        "generate_name": null,
+        "generation": null,
+        "labels": {
+         "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c5",
+         "batch.kubernetes.io/job-name": "gpu-check-jdoe-261218-085000",
+         "controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c5",
+         "job-name": "gpu-check-jdoe-261218-085000",
+         "edh_ClusterId": "edh-example",
+         "edh_JobOwner": "jdoe",
+         "pai.edh/profile": "gpu-check"
+        },
+        "managed_fields": null,
+        "name": null,
+        "namespace": null,
+        "owner_references": null,
+        "resource_version": null,
+        "self_link": null,
+        "uid": null
+       },
+       "spec": {
+        "active_deadline_seconds": null,
+        "affinity": null,
+        "automount_service_account_token": false,
+        "containers": [
+         {
+          "args": null,
+          "command": null,
+          "env": [
+           {
+            "name": "AWS_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "AWS_DEFAULT_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_PROFILE",
+            "value": "gpu-check",
+            "value_from": null
+           },
+           {
+            "name": "PAI_BACKEND",
+            "value": "eks",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB",
+            "value": "gpu-check-jdoe-261218-085000",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_OWNER",
+            "value": "jdoe",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB_UID",
+            "value": null,
+            "value_from": {
+             "config_map_key_ref": null,
+             "field_ref": {
+              "api_version": "v1",
+              "field_path": "metadata.labels['batch.kubernetes.io/controller-uid']"
+             },
+             "resource_field_ref": null,
+             "secret_key_ref": null
+            }
+           },
+           {
+            "name": "CHECKPOINT_BUCKET",
+            "value": "physical-ai-dev-checkpoints-111122223333",
+            "value_from": null
+           },
+           {
+            "name": "CHECKPOINT_PREFIX",
+            "value": "edh-runs/gpu-check/gpu-check-jdoe-261218-085000",
+            "value_from": null
+           }
+          ],
+          "env_from": null,
+          "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+          "image_pull_policy": "IfNotPresent",
+          "lifecycle": null,
+          "liveness_probe": null,
+          "name": "example",
+          "ports": null,
+          "readiness_probe": null,
+          "resize_policy": null,
+          "resources": {
+           "claims": null,
+           "limits": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           },
+           "requests": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           }
+          },
+          "restart_policy": null,
+          "security_context": {
+           "allow_privilege_escalation": false,
+           "app_armor_profile": null,
+           "capabilities": null,
+           "privileged": null,
+           "proc_mount": null,
+           "read_only_root_filesystem": null,
+           "run_as_group": null,
+           "run_as_non_root": null,
+           "run_as_user": null,
+           "se_linux_options": null,
+           "seccomp_profile": {
+            "localhost_profile": null,
+            "type": "RuntimeDefault"
+           },
+           "windows_options": null
+          },
+          "startup_probe": null,
+          "stdin": null,
+          "stdin_once": null,
+          "termination_message_path": "/dev/termination-log",
+          "termination_message_policy": "File",
+          "tty": null,
+          "volume_devices": null,
+          "volume_mounts": [
+           {
+            "mount_path": "/dev/shm",
+            "mount_propagation": null,
+            "name": "dshm",
+            "read_only": null,
+            "recursive_read_only": null,
+            "sub_path": null,
+            "sub_path_expr": null
+           }
+          ],
+          "working_dir": null
+         }
+        ],
+        "dns_config": null,
+        "dns_policy": "ClusterFirst",
+        "enable_service_links": true,
+        "ephemeral_containers": null,
+        "host_aliases": null,
+        "host_ipc": null,
+        "host_network": null,
+        "host_pid": null,
+        "host_users": null,
+        "hostname": null,
+        "image_pull_secrets": null,
+        "init_containers": null,
+        "node_name": null,
+        "node_selector": {
+         "pai.edh/pool": "gpu"
+        },
+        "os": null,
+        "overhead": null,
+        "preemption_policy": "Never",
+        "priority": -5,
+        "priority_class_name": "pai-edh-jobs",
+        "readiness_gates": null,
+        "resource_claims": null,
+        "resources": null,
+        "restart_policy": "Never",
+        "runtime_class_name": null,
+        "scheduler_name": "default-scheduler",
+        "scheduling_gates": null,
+        "security_context": {
+         "app_armor_profile": null,
+         "fs_group": null,
+         "fs_group_change_policy": null,
+         "run_as_group": null,
+         "run_as_non_root": null,
+         "run_as_user": null,
+         "se_linux_change_policy": null,
+         "se_linux_options": null,
+         "seccomp_profile": null,
+         "supplemental_groups": null,
+         "supplemental_groups_policy": null,
+         "sysctls": null,
+         "windows_options": null
+        },
+        "service_account": "pai-edh-job",
+        "service_account_name": "pai-edh-job",
+        "set_hostname_as_fqdn": null,
+        "share_process_namespace": null,
+        "subdomain": null,
+        "termination_grace_period_seconds": 30,
+        "tolerations": [
+         {
+          "effect": "NoSchedule",
+          "key": "nvidia.com/gpu",
+          "operator": "Exists",
+          "toleration_seconds": null,
+          "value": null
+         },
+         {
+          "effect": "NoSchedule",
+          "key": "pai.edh/dedicated",
+          "operator": "Equal",
+          "toleration_seconds": null,
+          "value": "true"
+         }
+        ],
+        "topology_spread_constraints": null,
+        "volumes": [
+         {
+          "aws_elastic_block_store": null,
+          "azure_disk": null,
+          "azure_file": null,
+          "cephfs": null,
+          "cinder": null,
+          "config_map": null,
+          "csi": null,
+          "downward_api": null,
+          "empty_dir": {
+           "medium": "Memory",
+           "size_limit": "2Gi"
+          },
+          "ephemeral": null,
+          "fc": null,
+          "flex_volume": null,
+          "flocker": null,
+          "gce_persistent_disk": null,
+          "git_repo": null,
+          "glusterfs": null,
+          "host_path": null,
+          "image": null,
+          "iscsi": null,
+          "name": "dshm",
+          "nfs": null,
+          "persistent_volume_claim": null,
+          "photon_persistent_disk": null,
+          "portworx_volume": null,
+          "projected": null,
+          "quobyte": null,
+          "rbd": null,
+          "scale_io": null,
+          "secret": null,
+          "storageos": null,
+          "vsphere_volume": null
+         }
+        ]
+       }
+      },
+      "ttl_seconds_after_finished": 86400
+     },
+     "status": {
+      "active": 1,
+      "completed_indexes": null,
+      "completion_time": null,
+      "conditions": null,
+      "failed": null,
+      "failed_indexes": null,
+      "ready": 0,
+      "start_time": null,
+      "succeeded": null,
+      "terminating": 0,
+      "uncounted_terminated_pods": {
+       "failed": null,
+       "succeeded": null
+      }
+     },
+     "pod_ips": [],
+     "images": [
+      "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c"
+     ],
+     "eks_cluster": "pai-dev-gpu"
+    },
+    "6e1d2c3b-0000-4000-8000-0000000000c6": {
+     "api_version": "batch/v1",
+     "kind": "Job",
+     "metadata": {
+      "annotations": null,
+      "creation_timestamp": "2026-12-18 09:10:05+00:00",
+      "deletion_grace_period_seconds": null,
+      "deletion_timestamp": null,
+      "finalizers": null,
+      "generate_name": null,
+      "generation": 1,
+      "labels": {
+       "edh_ClusterId": "edh-example",
+       "edh_JobOwner": "jdoe"
+      },
+      "managed_fields": [
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:metadata": {
+          "f:labels": {
+           ".": {},
+           "f:edh_ClusterId": {},
+           "f:edh_JobOwner": {}
+          }
+         },
+         "f:spec": {
+          "f:backoffLimit": {},
+          "f:template": {
+           "f:spec": {
+            "f:containers": {}
+           }
+          }
+         }
+        },
+        "manager": "OpenAPI-Generator",
+        "operation": "Update",
+        "subresource": null,
+        "time": "2026-12-18 09:10:05+00:00"
+       },
+       {
+        "api_version": "batch/v1",
+        "fields_type": "FieldsV1",
+        "fields_v1": {
+         "f:status": {
+          "f:active": {},
+          "f:ready": {},
+          "f:startTime": {}
+         }
+        },
+        "manager": "kube-controller-manager",
+        "operation": "Update",
+        "subresource": "status",
+        "time": "2026-12-18 09:10:05+00:00"
+       }
+      ],
+      "name": "gpu-check-jdoe-261218-091000",
+      "namespace": "edh-jobs",
+      "owner_references": null,
+      "resource_version": "4198",
+      "self_link": null,
+      "uid": "6e1d2c3b-0000-4000-8000-0000000000c6"
+     },
+     "spec": {
+      "active_deadline_seconds": 1800,
+      "backoff_limit": 1,
+      "backoff_limit_per_index": null,
+      "completion_mode": "NonIndexed",
+      "completions": 1,
+      "managed_by": null,
+      "manual_selector": null,
+      "max_failed_indexes": null,
+      "parallelism": 1,
+      "pod_failure_policy": {
+       "rules": [
+        {
+         "action": "Ignore",
+         "on_exit_codes": null,
+         "on_pod_conditions": [
+          {
+           "status": "True",
+           "type": "DisruptionTarget"
+          }
+         ]
+        },
+        {
+         "action": "FailJob",
+         "on_pod_conditions": null,
+         "on_exit_codes": {
+          "container_name": null,
+          "operator": "NotIn",
+          "values": [
+           0
+          ]
+         }
+        }
+       ]
+      },
+      "pod_replacement_policy": "Failed",
+      "selector": {
+       "match_expressions": null,
+       "match_labels": {
+        "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c6"
+       }
+      },
+      "success_policy": null,
+      "suspend": false,
+      "template": {
+       "metadata": {
+        "annotations": null,
+        "creation_timestamp": null,
+        "deletion_grace_period_seconds": null,
+        "deletion_timestamp": null,
+        "finalizers": null,
+        "generate_name": null,
+        "generation": null,
+        "labels": {
+         "batch.kubernetes.io/controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c6",
+         "batch.kubernetes.io/job-name": "gpu-check-jdoe-261218-091000",
+         "controller-uid": "6e1d2c3b-0000-4000-8000-0000000000c6",
+         "job-name": "gpu-check-jdoe-261218-091000",
+         "edh_ClusterId": "edh-example",
+         "edh_JobOwner": "jdoe",
+         "pai.edh/profile": "gpu-check"
+        },
+        "managed_fields": null,
+        "name": null,
+        "namespace": null,
+        "owner_references": null,
+        "resource_version": null,
+        "self_link": null,
+        "uid": null
+       },
+       "spec": {
+        "active_deadline_seconds": null,
+        "affinity": null,
+        "automount_service_account_token": false,
+        "containers": [
+         {
+          "args": null,
+          "command": null,
+          "env": [
+           {
+            "name": "AWS_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "AWS_DEFAULT_REGION",
+            "value": "eu-west-1",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_PROFILE",
+            "value": "gpu-check",
+            "value_from": null
+           },
+           {
+            "name": "PAI_BACKEND",
+            "value": "eks",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB",
+            "value": "gpu-check-jdoe-261218-091000",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_OWNER",
+            "value": "jdoe",
+            "value_from": null
+           },
+           {
+            "name": "PAI_EDH_JOB_UID",
+            "value": null,
+            "value_from": {
+             "config_map_key_ref": null,
+             "field_ref": {
+              "api_version": "v1",
+              "field_path": "metadata.labels['batch.kubernetes.io/controller-uid']"
+             },
+             "resource_field_ref": null,
+             "secret_key_ref": null
+            }
+           },
+           {
+            "name": "CHECKPOINT_BUCKET",
+            "value": "physical-ai-dev-checkpoints-111122223333",
+            "value_from": null
+           },
+           {
+            "name": "CHECKPOINT_PREFIX",
+            "value": "edh-runs/gpu-check/gpu-check-jdoe-261218-091000",
+            "value_from": null
+           }
+          ],
+          "env_from": null,
+          "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+          "image_pull_policy": "IfNotPresent",
+          "lifecycle": null,
+          "liveness_probe": null,
+          "name": "example",
+          "ports": null,
+          "readiness_probe": null,
+          "resize_policy": null,
+          "resources": {
+           "claims": null,
+           "limits": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           },
+           "requests": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+           }
+          },
+          "restart_policy": null,
+          "security_context": {
+           "allow_privilege_escalation": false,
+           "app_armor_profile": null,
+           "capabilities": null,
+           "privileged": null,
+           "proc_mount": null,
+           "read_only_root_filesystem": null,
+           "run_as_group": null,
+           "run_as_non_root": null,
+           "run_as_user": null,
+           "se_linux_options": null,
+           "seccomp_profile": {
+            "localhost_profile": null,
+            "type": "RuntimeDefault"
+           },
+           "windows_options": null
+          },
+          "startup_probe": null,
+          "stdin": null,
+          "stdin_once": null,
+          "termination_message_path": "/dev/termination-log",
+          "termination_message_policy": "File",
+          "tty": null,
+          "volume_devices": null,
+          "volume_mounts": [
+           {
+            "mount_path": "/dev/shm",
+            "mount_propagation": null,
+            "name": "dshm",
+            "read_only": null,
+            "recursive_read_only": null,
+            "sub_path": null,
+            "sub_path_expr": null
+           }
+          ],
+          "working_dir": null
+         }
+        ],
+        "dns_config": null,
+        "dns_policy": "ClusterFirst",
+        "enable_service_links": true,
+        "ephemeral_containers": null,
+        "host_aliases": null,
+        "host_ipc": null,
+        "host_network": null,
+        "host_pid": null,
+        "host_users": null,
+        "hostname": null,
+        "image_pull_secrets": null,
+        "init_containers": null,
+        "node_name": null,
+        "node_selector": {
+         "pai.edh/pool": "gpu"
+        },
+        "os": null,
+        "overhead": null,
+        "preemption_policy": "Never",
+        "priority": -5,
+        "priority_class_name": "pai-edh-jobs",
+        "readiness_gates": null,
+        "resource_claims": null,
+        "resources": null,
+        "restart_policy": "Never",
+        "runtime_class_name": null,
+        "scheduler_name": "default-scheduler",
+        "scheduling_gates": null,
+        "security_context": {
+         "app_armor_profile": null,
+         "fs_group": null,
+         "fs_group_change_policy": null,
+         "run_as_group": null,
+         "run_as_non_root": null,
+         "run_as_user": null,
+         "se_linux_change_policy": null,
+         "se_linux_options": null,
+         "seccomp_profile": null,
+         "supplemental_groups": null,
+         "supplemental_groups_policy": null,
+         "sysctls": null,
+         "windows_options": null
+        },
+        "service_account": "pai-edh-job",
+        "service_account_name": "pai-edh-job",
+        "set_hostname_as_fqdn": null,
+        "share_process_namespace": null,
+        "subdomain": null,
+        "termination_grace_period_seconds": 30,
+        "tolerations": [
+         {
+          "effect": "NoSchedule",
+          "key": "nvidia.com/gpu",
+          "operator": "Exists",
+          "toleration_seconds": null,
+          "value": null
+         },
+         {
+          "effect": "NoSchedule",
+          "key": "pai.edh/dedicated",
+          "operator": "Equal",
+          "toleration_seconds": null,
+          "value": "true"
+         }
+        ],
+        "topology_spread_constraints": null,
+        "volumes": [
+         {
+          "aws_elastic_block_store": null,
+          "azure_disk": null,
+          "azure_file": null,
+          "cephfs": null,
+          "cinder": null,
+          "config_map": null,
+          "csi": null,
+          "downward_api": null,
+          "empty_dir": {
+           "medium": "Memory",
+           "size_limit": "2Gi"
+          },
+          "ephemeral": null,
+          "fc": null,
+          "flex_volume": null,
+          "flocker": null,
+          "gce_persistent_disk": null,
+          "git_repo": null,
+          "glusterfs": null,
+          "host_path": null,
+          "image": null,
+          "iscsi": null,
+          "name": "dshm",
+          "nfs": null,
+          "persistent_volume_claim": null,
+          "photon_persistent_disk": null,
+          "portworx_volume": null,
+          "projected": null,
+          "quobyte": null,
+          "rbd": null,
+          "scale_io": null,
+          "secret": null,
+          "storageos": null,
+          "vsphere_volume": null
+         }
+        ]
+       }
+      },
+      "ttl_seconds_after_finished": 86400
+     },
+     "status": {
+      "active": 1,
+      "completed_indexes": null,
+      "completion_time": null,
+      "conditions": null,
+      "failed": null,
+      "failed_indexes": null,
+      "ready": 0,
+      "start_time": "2026-12-18 09:10:05+00:00",
+      "succeeded": null,
+      "terminating": 0,
+      "uncounted_terminated_pods": {
+       "failed": null,
+       "succeeded": null
+      }
+     },
+     "pod_ips": [
+      "192.0.2.22"
+     ],
+     "images": [
+      "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c"
+     ],
+     "eks_cluster": "pai-dev-gpu"
+    }
+   }
+  }
+ }
+}

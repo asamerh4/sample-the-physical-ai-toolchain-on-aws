@@ -1,0 +1,66 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: arena-g1-dex3-eval
+version: 1
+title: Arena G1 Dex3 evaluation of a GR00T checkpoint
+summary: Scores a GR00T N1.7 g1_dex3 checkpoint in the Arena G1 blue-box task through the GR00T policy bridge, offline.
+family: arena
+category: evaluation
+maturity: needs-change
+maturity_note: Needs the explicit-input and results-upload change to arena_g1_eval.sh (image label ai.pai.feature.arena-dex3-io=v2).
+enabled_by_default: false
+image: {key: arena-g1-dex3, contract: v1, requires_features: ["arena-dex3-io=v2"]}
+entrypoint: {cmd: []}                       # the image ENTRYPOINT runs arena_g1_eval.sh
+resources: {gpus: 1, gpu_memory_min_gib: 24, rt_cores: true, vcpus: 16, memory_mib: 122880, shm_mib: 16384, scratch_gib: 50}
+backends:
+  preferred: [batch, eks]
+  batch: {component: isaac-lab, retry_on_host_failure: true}
+  eks: {pool: gpu, cpu: 14, memory_gib: 110}
+  local: {supported: true, requires_aws: true, collect: [/tmp/g1eval]}
+settings:
+  episodes: {env: EPISODES, type: integer, min: 1, max: 100, default: 10, help: Evaluation episodes.}
+  seed: {env: SEED, type: integer, min: 0, max: 2147483647, default: 7, help: Random seed.}
+  samples: {env: SAMPLES, type: integer, min: 1, max: 16, default: 4, help: Diffusion samples averaged per policy query.}
+  mode: {env: MODE, type: enum, choices: [eval, gate0, record], default: eval, help: "gate0 - one episode and two frames; record - one frame per policy query."}
+inputs:
+  checkpoint:
+    kinds: [gr00t-checkpoint]
+    format: s3-prefix
+    env: CHECKPOINT_S3_URI
+    required: true
+    flag: --checkpoint
+    require:
+      - {attribute: embodiment, equals: g1_dex3}
+      - {attribute: model, equals: n17}
+    help: A succeeded run of gr00t-n17-finetune trained with embodiment g1_dex3 (run id or @last:gr00t-n17-finetune).
+  start_pose:
+    format: s3-uri
+    env: START_POSE_S3_URI
+    scopes: [datasets]
+    required: true
+    flag: --start-pose
+    derive: "{producer.checkpoint.inputs.dataset}data/chunk-000/episode_000000.parquet"
+    help: The episode whose first frame sets the start pose (derived from the training run's dataset).
+constants:
+  REASON2_ARCHIVE_S3_URI: "{adoption.cosmos_reason2_archive}"
+  REASON2_SHA256: "{adoption.cosmos_reason2_sha256}"
+  REGION: "{aws.region}"
+  AWS_REGION: "{aws.region}"
+  AWS_DEFAULT_REGION: "{aws.region}"
+constant_groups:
+  reason2: {members: [REASON2_ARCHIVE_S3_URI, REASON2_SHA256], required: true, message: Stage the Cosmos-Reason2-2B archive and set both adoption values.}
+reads_constants: [REASON2_ARCHIVE_S3_URI]
+presets:
+  gate0: {settings: {mode: gate0, episodes: 1}, max_runtime: 30m, expected: {duration: 15m, source: inferred}}
+  eval: {settings: {mode: eval, episodes: 10}, max_runtime: 2h, expected: {duration: null, source: unknown}}
+default_preset: gate0
+portal_preset: gate0
+limits: {max_runtime: 3h, startup_allowance: 25m}
+outputs:
+  env: {RESULTS_S3_URI: "{outputs.uri}/results"}
+  local_dir: /tmp/g1eval
+  collect_on_failure: [/tmp/g1eval]
+  artifacts: [{name: results, glob: "results/**", kind: eval-report}]
+  metrics: {log_pattern: '^G1EVAL_EXIT rc=(?P<rc>[0-9]+) seconds=(?P<seconds>[0-9]+)$', result: "exit {rc} after {seconds} s"}
+produces: [{kind: eval-report}]
+policy: {allow_command_override: false, allow_unlisted_env: false}
