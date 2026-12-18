@@ -344,7 +344,7 @@ class FakeSsm(Checked):
         command = next(c for c in self.commands if c["CommandId"] == cid)
         plugins = []
         for p in current["plugins"]:
-            item = {"Name": p["name"], "Status": p["status"], "StatusDetails": p["details"] or p["status"],
+            item = {"Name": p["name"].replace("-", "_"), "Status": p["status"], "StatusDetails": p["details"] or p["status"],
                     "Output": current["outputs"].get(p["name"], "")[:2500]}
             if p["status"] != "Pending":
                 item["ResponseStartDateTime"] = self.now() - timedelta(seconds=40)
@@ -421,12 +421,12 @@ class FakeSsm(Checked):
         current = self.served.get(params["CommandId"])
         if current is None:
             raise client_error("InvocationDoesNotExist", "", "GetCommandInvocation")
-        names = [p["name"] for p in current["plugins"]]
+        names = [p["name"].replace("-", "_") for p in current["plugins"]]  # Run Command plugin names
         name = params.get("PluginName") or (names[0] if names else "")
         if names and name not in names:
             raise client_error("InvalidPluginName", "", "GetCommandInvocation")
         return {"CommandId": params["CommandId"], "InstanceId": params["InstanceId"], "PluginName": name,
-                "Status": current["Status"], "StandardOutputContent": current["outputs"].get(name, "")}
+                "Status": current["Status"], "StandardOutputContent": current["outputs"].get(name.replace("_", "-"), "")}
 
     def list_commands(self, **params):
         self._record("list_commands", params)

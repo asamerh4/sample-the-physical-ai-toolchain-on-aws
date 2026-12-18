@@ -267,19 +267,20 @@ class _Ssm(_Client):
         steps = STEPS.get(key, ["s00-prepare", "s99-finish"])
         if not final:
             return "InProgress", "InProgress", [
-                {"Name": n, "Status": "InProgress" if i == 0 else "Pending", "ResponseCode": -1} for i, n in enumerate(steps)]
+                {"Name": n.replace("-", "_"), "Status": "InProgress" if i == 0 else "Pending", "ResponseCode": -1}
+                for i, n in enumerate(steps)]
         status = outcome.get("status", "Success")
         fail, rc = outcome.get("fail_step"), outcome.get("rc", 1)
         plugins, failed = [], False
         for name in steps:
             if name == fail:
-                plugins.append({"Name": name, "Status": status if status != "Success" else "Failed", "ResponseCode": rc,
+                plugins.append({"Name": name.replace("-", "_"), "Status": status if status != "Success" else "Failed", "ResponseCode": rc,
                                 "StatusDetails": outcome.get("details", status)})
                 failed = True
             elif failed and name != steps[-1]:
-                plugins.append({"Name": name, "Status": "Cancelled", "ResponseCode": -1})
+                plugins.append({"Name": name.replace("-", "_"), "Status": "Cancelled", "ResponseCode": -1})
             else:
-                plugins.append({"Name": name, "Status": "Success", "ResponseCode": 0})
+                plugins.append({"Name": name.replace("-", "_"), "Status": "Success", "ResponseCode": 0})
         return status, outcome.get("details", status), plugins
 
     def list_command_invocations(self, **kw):
@@ -298,10 +299,11 @@ class _Ssm(_Client):
         self._r("get_command_invocation", kw)
         command = self.s.commands[kw["CommandId"]]
         outcome = self.s.outcomes.get(command["key"], {})
-        if kw.get("PluginName") == outcome.get("fail_step"):
+        step = str(kw.get("PluginName") or "").replace("_", "-")  # Run Command plugin s20_base is step s20-base
+        if step == outcome.get("fail_step"):
             text = outcome.get("output", "")
         else:
-            text = self.s.outputs.get((command["key"], kw.get("PluginName")), "ok\n")
+            text = self.s.outputs.get((command["key"], step), "ok\n")
         return {"CommandId": kw["CommandId"], "InstanceId": kw["InstanceId"], "Status": "Success",
                 "StandardOutputContent": text, "StandardErrorContent": ""}
 

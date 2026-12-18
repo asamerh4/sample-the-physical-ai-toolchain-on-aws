@@ -74,6 +74,16 @@ HELPER_DELIM = "PAI_PY_EOF"
 EMBED_DELIM = "PAI_EMBED_EOF"
 EMBED_RE = re.compile(r"^image/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 STEP_NAME_RE = re.compile(r"^(s[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*|[a-z]{3,12})$")
+# Run Command accepts only letters, digits and underscores in a step name: step s20-base is plugin s20_base.
+SSM_STEP_NAME_RE = re.compile(r"^[A-Za-z0-9_]{1,64}$")
+
+
+def ssm_step_name(name: str) -> str:
+    """The name of a PAI step inside the SSM document (and in Run Command's plugin list)."""
+    plugin = name.replace("-", "_")
+    if not SSM_STEP_NAME_RE.match(plugin):
+        raise RenderError(f"step {name}: not a valid Run Command step name")
+    return plugin
 KEY_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")
 DOC_NAME_RE = re.compile(r"^[a-zA-Z0-9_.-]{3,128}$")
 KINDS = ("always", "revision", "addon", "finally", "op")
@@ -482,7 +492,7 @@ def render(site_data: dict, root: Path = HERE) -> Rendered:
             elif step.get("onFailure"):
                 inputs["onFailure"] = step["onFailure"]
             inputs["runCommand"] = [script]
-            main_steps.append({"action": "aws:runShellScript", "name": step["name"],
+            main_steps.append({"action": "aws:runShellScript", "name": ssm_step_name(step["name"]),
                                "precondition": {"StringEquals": ["platformType", "Linux"]}, "inputs": inputs})
         description = (f"PAI desktop {key} {doc_rev} (release {release}) for EDH cluster {site['cluster_id']}: "
                        f"{doc['summary']}. Never installs a GPU driver or changes the kernel.")
@@ -494,7 +504,8 @@ def render(site_data: dict, root: Path = HERE) -> Rendered:
             "name": names[key], "kind": doc["kind"], "target": doc["target"], "doc_rev": doc_rev,
             "runtime": doc["runtime"], "block_rev": sha16(block),
             "parameters": {n: {k: v for k, v in p.items() if k != "description"} for n, p in params.items()},
-            "steps": [{"name": s["name"], "kind": s["kind"], "stage": s.get("stage", ""), "rev": revs[s["name"]],
+            "steps": [{"name": s["name"], "plugin": ssm_step_name(s["name"]), "kind": s["kind"],
+                       "stage": s.get("stage", ""), "rev": revs[s["name"]],
                        "timeout": s["timeout"], "on_failure": s.get("onFailure", ""),
                        "finally": s["kind"] == "finally"} for s in doc["steps"]],
         })

@@ -1002,7 +1002,7 @@ def watch_command(inv, ssm, command_id: str, instance_id: str, label: str, deadl
             status, details = item.get("Status"), item.get("StatusDetails")
             plugins = [p for p in item.get("CommandPlugins") or [] if isinstance(p, dict)]
             for plugin in plugins:
-                name, state = clean_remote(plugin.get("Name"), 64), plugin.get("Status")
+                name, state = clean_remote(step_name(plugin.get("Name")), 64), plugin.get("Status")
                 if name and state and state != "Pending" and seen.get(name) != state:
                     seen[name] = state
                     rc = plugin.get("ResponseCode")
@@ -1010,7 +1010,7 @@ def watch_command(inv, ssm, command_id: str, instance_id: str, label: str, deadl
                     inv.note(f"  {label:<16} {name:<22} {state}{code}  [{_minutes(_monotonic() - started)}]")
             if status in TERMINAL_COMMAND_STATES:
                 return {"command_id": command_id, "status": status, "status_details": details,
-                        "plugins": [{"name": clean_remote(p.get("Name"), 64), "status": p.get("Status"),
+                        "plugins": [{"name": clean_remote(step_name(p.get("Name")), 64), "status": p.get("Status"),
                                      "status_details": p.get("StatusDetails"), "rc": p.get("ResponseCode")}
                                     for p in plugins]}
         now = _monotonic()
@@ -1024,10 +1024,16 @@ def watch_command(inv, ssm, command_id: str, instance_id: str, label: str, deadl
         _sleep(max(1, min(WATCH_POLL_SECONDS, deadline - now)))
 
 
+def step_name(plugin) -> str:
+    """The PAI step of a Run Command plugin: SSM step names use underscores (plugin s20_base is step s20-base)."""
+    return str(plugin or "").replace("_", "-")
+
+
 def plugin_output(ssm, command_id: str, instance_id: str, plugin: str) -> str:
     """Standard output and error of one step (SSM keeps the first 24,000 characters), without escapes."""
     try:
-        reply = ssm.get_command_invocation(CommandId=command_id, InstanceId=instance_id, PluginName=plugin)
+        reply = ssm.get_command_invocation(CommandId=command_id, InstanceId=instance_id,
+                                           PluginName=str(plugin).replace("-", "_"))
     except Exception as exc:  # noqa: BLE001
         if client_error_code(exc) in ("InvocationDoesNotExist", "InvalidPluginName"):
             return ""

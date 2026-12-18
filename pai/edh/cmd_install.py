@@ -1195,6 +1195,16 @@ PLUGIN_LABELS = {"Pending": "waiting", "InProgress": "running", "Success": "ok",
 THROTTLED = object()  # Desk.invocation: AWS throttled the read
 
 
+def step_name(plugin) -> str:
+    """The PAI step of a Run Command plugin: SSM step names use underscores (plugin s20_base is step s20-base)."""
+    return str(plugin or "").replace("_", "-")
+
+
+def plugin_name(step: str) -> str:
+    """The Run Command plugin (SSM step name) of a PAI step."""
+    return str(step).replace("-", "_")
+
+
 def plugin_label(step) -> str:
     if str(step.get("status_details") or "").lower() == "skipped":
         return "skipped"
@@ -1344,7 +1354,7 @@ class Desk:
         for plugin in item.get("CommandPlugins") or []:
             start, end = plugin.get("ResponseStartDateTime"), plugin.get("ResponseFinishDateTime")
             rc = plugin.get("ResponseCode")
-            steps.append({"name": sanitize(plugin.get("Name"), 60), "status": sanitize(plugin.get("Status"), 30),
+            steps.append({"name": sanitize(step_name(plugin.get("Name")), 60), "status": sanitize(plugin.get("Status"), 30),
                           "status_details": sanitize(plugin.get("StatusDetails"), 60),
                           "rc": rc if isinstance(rc, int) and not isinstance(rc, bool) else None,
                           "started_at": _iso(start) if plugin.get("Status") != "Pending" else None,
@@ -1360,7 +1370,7 @@ class Desk:
         if self.reads:
             kwargs = {"CommandId": command_id, "InstanceId": self.iid}
             if step:
-                kwargs["PluginName"] = step
+                kwargs["PluginName"] = plugin_name(step)
             try:
                 return str(self.aws.call("ssm", "get_command_invocation", **kwargs).get("StandardOutputContent")
                            or "")

@@ -100,14 +100,14 @@ def test_every_document_renders_as_a_schema_2_2_command_document(rendered):
 
 def test_the_setup_document_has_the_designed_steps_order_and_timeouts(rendered):
     steps = json.loads(rendered.content["setup"])["mainSteps"]
-    assert [s["name"] for s in steps] == ["s00-prepare", "s10-preflight", "s20-base", "s25-owner", "s30-isaacsim",
+    assert [s["name"].replace("_", "-") for s in steps] == ["s00-prepare", "s10-preflight", "s20-base", "s25-owner", "s30-isaacsim",
                                           "s40-isaaclab", "s50-containers", "s60-pai", "s90-verify", "s99-finish"]
-    timeouts = {s["name"]: int(s["inputs"]["timeoutSeconds"]) for s in steps}
+    timeouts = {s["name"].replace("_", "-"): int(s["inputs"]["timeoutSeconds"]) for s in steps}
     assert timeouts["s00-prepare"] == 2100 and timeouts["s10-preflight"] == 3600 and timeouts["s99-finish"] == 300
-    exit_on_failure = {s["name"] for s in steps if s["inputs"].get("onFailure") == "exit"}
+    exit_on_failure = {s["name"].replace("_", "-") for s in steps if s["inputs"].get("onFailure") == "exit"}
     assert exit_on_failure == {"s00-prepare", "s10-preflight", "s20-base", "s25-owner"}
     for key in ("addon-ros2", "addon-docker", "addon-isaaclab-image"):
-        names = [s["name"] for s in json.loads(rendered.content[key])["mainSteps"]]
+        names = [s["name"].replace("_", "-") for s in json.loads(rendered.content[key])["mainSteps"]]
         assert names[0] == "s00-prepare" and names[1] == "s10-check" and names[-1] == "s99-finish" and len(names) == 4
 
 
