@@ -1,0 +1,53 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: cosmos3-nano-generate
+version: 1
+title: Cosmos 3 Nano video-to-video generation, 1 GPU
+summary: Restores the Cosmos 3 Nano weights offline, serves them with vLLM-Omni inside the job, generates one clip from a reference video and a prompt, and uploads both.
+family: cosmos
+category: generation
+maturity: needs-change
+maturity_note: Needs the environment-driven cosmos3-job image; Nano is not runtime-tested on EKS.
+enabled_by_default: false
+image: {key: cosmos3-job, contract: v1}
+entrypoint: {cmd: []}
+resources: {gpus: 1, gpu_memory_min_gib: 44, shm_mib: 16384, scratch_gib: 200}
+backends:
+  preferred: [eks]
+  batch: false                               # no Batch compute environment for Cosmos
+  eks: {pool: gpu, cpu: 14, memory_gib: 100}
+  local: {supported: true, requires_aws: true, min_gpu_memory_gib: 44}
+settings:
+  prompt: {env: PROMPT, type: string, max_length: 2000, required: true, help: "Text prompt. It is visible in EDH's logs and in the run record, so never confidential text."}
+  seed: {env: SEED, type: integer, min: 0, max: 2147483647, default: 100, help: Random seed.}
+inputs:
+  input_clip:
+    kinds: [video]
+    format: s3-uri
+    env: INPUT_S3_URI
+    scopes: [datasets]
+    required: true
+    default: "{adoption.cosmos_default_input_clip}"
+    flag: --input-clip
+    help: Reference clip, for example a wrist-camera episode of a LeRobot dataset.
+constants:
+  COSMOS_MODEL: nano
+  REQUIRE_LOCAL_WEIGHTS: "true"
+  COSMOS_ARCHIVE_S3_URI: "{adoption.cosmos3_nano_archive}"
+  COSMOS_ARCHIVE_SHA256: "{adoption.cosmos3_nano_sha256}"
+  HF_HUB_OFFLINE: "1"
+  AWS_REGION: "{aws.region}"
+  AWS_DEFAULT_REGION: "{aws.region}"
+constant_groups:
+  weights: {members: [COSMOS_ARCHIVE_S3_URI, COSMOS_ARCHIVE_SHA256], required: true, message: Stage the Nano weights archive and set both adoption values.}
+reads_constants: [COSMOS_ARCHIVE_S3_URI]
+presets:
+  default: {max_runtime: 45m, expected: {duration: 30m, source: documented}}
+default_preset: default
+portal_preset: default
+limits: {max_runtime: 1h, startup_allowance: 40m}
+outputs:
+  env: {OUTPUT_S3_PREFIX: "{outputs.uri}"}
+  artifacts: [{name: video, glob: "*.mp4", kind: video}]
+produces: [{kind: video, attributes: {model: cosmos3-nano}}]
+policy: {allow_command_override: false, allow_unlisted_env: false}

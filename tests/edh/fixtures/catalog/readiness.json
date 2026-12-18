@@ -1,0 +1,361 @@
+{
+  "arena-g1-dex3-eval": {
+    "batch": {
+      "backend": "batch",
+      "detail": "no visible definition",
+      "fix": "arena-g1-dex3-eval has no visible definition. The PAI admin deploys it: add it to catalog_enabled (if it is off by default), lock its image (pai edh admin catalog images --build --write-lock), then terraform -chdir=edh-on-aws/infra apply. Docs: edh-on-aws/docs/training-jobs.md#deploy-an-entry",
+      "reason": null,
+      "state": "not-deployed"
+    },
+    "eks": {
+      "backend": "eks",
+      "data": {
+        "clusters": [
+          "pai-cosmos",
+          "pai-other"
+        ]
+      },
+      "detail": "no profile for arena-g1-dex3-eval on pai-cosmos, pai-other",
+      "fix": "arena-g1-dex3-eval has no EKS profile on a visible cluster: the PAI admin enables it and re-applies edh-on-aws/eks for that cluster; then pai edh init --refresh",
+      "reason": "no-profile",
+      "state": "not-deployed"
+    },
+    "local": {
+      "backend": "local",
+      "data": {
+        "gpus": 1,
+        "runtime": "podman"
+      },
+      "detail": "podman, 1 GPU(s)",
+      "fix": null,
+      "reason": null,
+      "state": "ready"
+    }
+  },
+  "arena-g1-velocity-eval": {
+    "batch": {
+      "backend": "batch",
+      "data": {
+        "arn": "arn:aws:batch:eu-west-1:111122223333:job-definition/pai-dev-arena-g1-velocity-eval:4",
+        "contract": "v1",
+        "definition": "pai-dev-arena-g1-velocity-eval",
+        "deployed": "v1/1/000000000000",
+        "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "instance_type": "g6e.4xlarge",
+        "queue": "pai-dev-isaac-lab",
+        "revision": 4
+      },
+      "detail": "pai-dev-arena-g1-velocity-eval:4 on pai-dev-isaac-lab",
+      "fix": "deployed arena-g1-velocity-eval is v1/1/000000000000, your checkout is v1/1/c1f9bcaa0a9c: the PAI admin applies edh-on-aws/infra, or your checkout is older",
+      "reason": "drift",
+      "state": "ready (drift)"
+    },
+    "eks": {
+      "backend": "eks",
+      "data": {
+        "clusters": [
+          "pai-cosmos",
+          "pai-other"
+        ]
+      },
+      "detail": "no profile for arena-g1-velocity-eval on pai-cosmos, pai-other",
+      "fix": "arena-g1-velocity-eval has no EKS profile on a visible cluster: the PAI admin enables it and re-applies edh-on-aws/eks for that cluster; then pai edh init --refresh",
+      "reason": "no-profile",
+      "state": "not-deployed"
+    },
+    "local": {
+      "backend": "local",
+      "detail": "this entry cannot run on this machine yet",
+      "fix": "66 episodes in 191 s on a workstation; no Batch run recorded yet.",
+      "reason": "unsupported",
+      "state": "-"
+    }
+  },
+  "arena-smoke": {
+    "batch": {
+      "backend": "batch",
+      "data": {
+        "arn": "arn:aws:batch:eu-west-1:111122223333:job-definition/pai-dev-arena-smoke:4",
+        "contract": "none",
+        "definition": "pai-dev-arena-smoke",
+        "deployed": "v1/1/2b04ddb3fb19",
+        "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "instance_type": "g6e.4xlarge",
+        "queue": "pai-dev-isaac-lab",
+        "revision": 4
+      },
+      "detail": "pai-dev-arena-smoke:4 on pai-dev-isaac-lab",
+      "fix": null,
+      "reason": null,
+      "state": "ready"
+    },
+    "eks": {
+      "backend": "eks",
+      "data": {
+        "clusters": [
+          "pai-cosmos",
+          "pai-other"
+        ]
+      },
+      "detail": "no profile for arena-smoke on pai-cosmos, pai-other",
+      "fix": "arena-smoke has no EKS profile on a visible cluster: the PAI admin enables it and re-applies edh-on-aws/eks for that cluster; then pai edh init --refresh",
+      "reason": "no-profile",
+      "state": "not-deployed"
+    },
+    "local": {
+      "backend": "local",
+      "data": {
+        "gpus": 1,
+        "runtime": "podman"
+      },
+      "detail": "podman, 1 GPU(s)",
+      "fix": null,
+      "reason": null,
+      "state": "ready"
+    }
+  },
+  "cosmos3-nano-generate": {
+    "batch": {
+      "backend": "batch",
+      "detail": "the entry has no Batch backend",
+      "fix": null,
+      "reason": null,
+      "state": "-"
+    },
+    "eks": {
+      "backend": "eks",
+      "data": {
+        "checked": true,
+        "clusters": [
+          "pai-cosmos"
+        ]
+      },
+      "detail": "pai-cosmos",
+      "fix": "the EKS profile was deployed from another version of this entry: the PAI admin re-applies edh-on-aws/eks, then pai edh init --refresh",
+      "reason": "drift",
+      "state": "ready (drift)"
+    },
+    "local": {
+      "backend": "local",
+      "detail": "24 GiB of GPU memory, 44 GiB needed",
+      "fix": "cosmos3-nano-generate needs at least 44 GiB of GPU memory; this machine has 24 GiB.",
+      "reason": "gpu-too-small",
+      "state": "needs-gpu"
+    }
+  },
+  "gpu-check": {
+    "batch": {
+      "backend": "batch",
+      "data": {
+        "arn": "arn:aws:batch:eu-west-1:111122223333:job-definition/pai-dev-gpu-check:4",
+        "contract": "v1",
+        "definition": "pai-dev-gpu-check",
+        "deployed": "v1/1/b94ddd8a32b7",
+        "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "instance_type": "g6e.4xlarge",
+        "queue": "pai-dev-isaac-lab",
+        "revision": 4
+      },
+      "detail": "pai-dev-gpu-check:4 on pai-dev-isaac-lab",
+      "fix": null,
+      "reason": null,
+      "state": "ready"
+    },
+    "eks": {
+      "backend": "eks",
+      "data": {
+        "checked": true,
+        "clusters": [
+          "pai-cosmos"
+        ]
+      },
+      "detail": "pai-cosmos",
+      "fix": null,
+      "reason": null,
+      "state": "ready"
+    },
+    "local": {
+      "backend": "local",
+      "data": {
+        "gpus": 1,
+        "runtime": "podman"
+      },
+      "detail": "podman, 1 GPU(s)",
+      "fix": null,
+      "reason": null,
+      "state": "ready"
+    }
+  },
+  "gpu-check-gr00t": {
+    "batch": {
+      "backend": "batch",
+      "data": {
+        "arn": "arn:aws:batch:eu-west-1:111122223333:job-definition/pai-dev-gpu-check-gr00t:4",
+        "contract": "none",
+        "definition": "pai-dev-gpu-check-gr00t",
+        "deployed": "v1/1/326eda73d408",
+        "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "instance_type": "g6e.4xlarge",
+        "queue": "pai-dev-gr00t",
+        "revision": 4
+      },
+      "detail": "it needs the run contract and the locked image has none: the PAI admin runs pai edh admin catalog images --build --write-lock, then applies",
+      "fix": "gpu-check-gr00t needs the run contract on Batch, and the deployed image has none: the PAI admin runs pai edh admin catalog images --build --write-lock, then applies.",
+      "reason": "needs-contract",
+      "state": "not-deployed"
+    },
+    "eks": {
+      "backend": "eks",
+      "detail": "the entry has no EKS backend",
+      "fix": null,
+      "reason": null,
+      "state": "-"
+    },
+    "local": {
+      "backend": "local",
+      "data": {
+        "gpus": 1,
+        "runtime": "podman"
+      },
+      "detail": "podman, 1 GPU(s)",
+      "fix": null,
+      "reason": null,
+      "state": "ready"
+    }
+  },
+  "gr00t-n16-finetune": {
+    "batch": {
+      "backend": "batch",
+      "detail": "it is off by default: the PAI admin adds it to catalog_enabled",
+      "fix": "gr00t-n16-finetune is not deployed on batch: it is off by default: the PAI admin adds it to catalog_enabled. Docs: edh-on-aws/docs/training-jobs.md#deploy-an-entry",
+      "reason": "off",
+      "state": "not-deployed"
+    },
+    "eks": {
+      "backend": "eks",
+      "data": {
+        "clusters": [
+          "pai-cosmos",
+          "pai-other"
+        ]
+      },
+      "detail": "no profile for gr00t-n16-finetune on pai-cosmos, pai-other",
+      "fix": "gr00t-n16-finetune has no EKS profile on a visible cluster: the PAI admin enables it and re-applies edh-on-aws/eks for that cluster; then pai edh init --refresh",
+      "reason": "no-profile",
+      "state": "not-deployed"
+    },
+    "local": {
+      "backend": "local",
+      "detail": "24 GiB of GPU memory, 40 GiB needed",
+      "fix": "gr00t-n16-finetune needs at least 40 GiB of GPU memory; this machine has 24 GiB.",
+      "reason": "gpu-too-small",
+      "state": "needs-gpu"
+    }
+  },
+  "gr00t-n17-finetune": {
+    "batch": {
+      "backend": "batch",
+      "data": {
+        "arn": "arn:aws:batch:eu-west-1:111122223333:job-definition/pai-dev-gr00t-n17-finetune:4",
+        "contract": "v1",
+        "definition": "pai-dev-gr00t-n17-finetune",
+        "deployed": "v1/1/ac95f6cc89e0",
+        "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "instance_type": "g6e.4xlarge",
+        "queue": "pai-dev-gr00t",
+        "revision": 4
+      },
+      "detail": "queue pai-dev-gr00t is DISABLED",
+      "fix": "the PAI admin switched the queue off; ask them when it comes back",
+      "reason": "queue-disabled",
+      "state": "disabled"
+    },
+    "eks": {
+      "backend": "eks",
+      "data": {
+        "clusters": [
+          "pai-cosmos",
+          "pai-other"
+        ]
+      },
+      "detail": "no profile for gr00t-n17-finetune on pai-cosmos, pai-other",
+      "fix": "gr00t-n17-finetune has no EKS profile on a visible cluster: the PAI admin enables it and re-applies edh-on-aws/eks for that cluster; then pai edh init --refresh",
+      "reason": "no-profile",
+      "state": "not-deployed"
+    },
+    "local": {
+      "backend": "local",
+      "detail": "24 GiB of GPU memory, 32 GiB needed",
+      "fix": "gr00t-n17-finetune needs at least 32 GiB of GPU memory; this machine has 24 GiB.",
+      "reason": "gpu-too-small",
+      "state": "needs-gpu"
+    }
+  },
+  "gr00t-n17-finetune-4gpu": {
+    "batch": {
+      "backend": "batch",
+      "detail": "no visible definition",
+      "fix": "gr00t-n17-finetune-4gpu has no visible definition. The PAI admin deploys it: add it to catalog_enabled (if it is off by default), lock its image (pai edh admin catalog images --build --write-lock), then terraform -chdir=edh-on-aws/infra apply. Docs: edh-on-aws/docs/training-jobs.md#deploy-an-entry",
+      "reason": null,
+      "state": "not-deployed"
+    },
+    "eks": {
+      "backend": "eks",
+      "data": {
+        "clusters": [
+          "pai-cosmos",
+          "pai-other"
+        ]
+      },
+      "detail": "no profile for gr00t-n17-finetune-4gpu on pai-cosmos, pai-other",
+      "fix": "gr00t-n17-finetune-4gpu has no EKS profile on a visible cluster: the PAI admin enables it and re-applies edh-on-aws/eks for that cluster; then pai edh init --refresh",
+      "reason": "no-profile",
+      "state": "not-deployed"
+    },
+    "local": {
+      "backend": "local",
+      "detail": "the entry has no local backend",
+      "fix": null,
+      "reason": null,
+      "state": "-"
+    }
+  },
+  "isaac-lab-ppo": {
+    "batch": {
+      "backend": "batch",
+      "data": {
+        "arn": "arn:aws:batch:eu-west-1:111122223333:job-definition/pai-dev-isaac-lab-ppo:4",
+        "contract": "none",
+        "definition": "pai-dev-isaac-lab-ppo",
+        "deployed": "v1/1/e0692de28f35",
+        "drift": false,
+        "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "instance_type": "g6e.4xlarge",
+        "queue": "pai-dev-isaac-lab",
+        "revision": 4
+      },
+      "detail": "pai-dev-isaac-lab-ppo:4 on pai-dev-isaac-lab",
+      "fix": "the deployed isaac-lab-ppo image has no run contract: outputs are kept for CLI runs only, and logs need AWS credentials. The PAI admin layers it: pai edh admin catalog images --build isaac-lab-ppo --write-lock, then applies.",
+      "reason": "legacy",
+      "state": "ready (legacy)"
+    },
+    "eks": {
+      "backend": "eks",
+      "detail": "the GPU quota is 0 on pai-other",
+      "fix": "the PAI admin raises the namespace quota in edh-on-aws/eks",
+      "reason": "quota-zero",
+      "state": "disabled"
+    },
+    "local": {
+      "backend": "local",
+      "data": {
+        "gpus": 1,
+        "runtime": "podman"
+      },
+      "detail": "podman, 1 GPU(s)",
+      "fix": null,
+      "reason": null,
+      "state": "ready"
+    }
+  }
+}

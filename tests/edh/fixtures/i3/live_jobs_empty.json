@@ -1,0 +1,18 @@
+{
+  "_comment": "Captured from an EDH 26.11.0 cluster with a scoped token (GET only) and sanitized: account, cluster, stack, role and request identifiers are placeholders.",
+  "request": {
+    "method": "GET",
+    "path": "/api/containers/batch/jobs",
+    "params": {
+      "time_range": "48"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": [],
+      "success": true
+    }
+  }
+}

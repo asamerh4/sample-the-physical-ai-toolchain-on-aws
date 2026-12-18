@@ -1,0 +1,45 @@
+version: 0.2
+
+# Appends the PAI run-contract layer (pai-run) to catalog images that are already in Amazon ECR, in AWS CodeBuild,
+# and writes the image lock. It runs `pai edh admin catalog images --build --write-lock` from this repository.
+#
+# Optional: the PAI administrator can run the same command on any machine with AWS credentials; with the default
+# registry builder it takes seconds and pulls nothing. This buildspec runs it next to the registry, for example
+# right after an image build, or with the docker builder, which pulls the base image (16 to 30 GB).
+#
+# Source: this repository (the command reads edh-on-aws/catalog/catalog.lock.json and this folder).
+# Environment variables:
+#   AWS_DEFAULT_REGION   the Region of the ECR repositories (CodeBuild sets it)
+#   PAI_PROJECT_NAME     the PAI project name, {project} in the catalog's repositories (default physical-ai)
+#   PAI_LAYER_ENTRIES    space-separated catalog entry ids or image keys (default: the entries on by default)
+#   PAI_LAYER_BUILDER    registry (default), or docker (the project then needs privileged mode)
+#   PAI_LAYER_OPTIONS    more options, for example --repository gr00t-training-n16=physical-ai/groot-training
+# The project's role needs read and push on the catalog repositories only: ecr:GetAuthorizationToken (no
+# resource-level form), and on the repositories ecr:DescribeRepositories, ecr:DescribeImages, ecr:BatchGetImage,
+# ecr:GetDownloadUrlForLayer, ecr:BatchCheckLayerAvailability, ecr:GetLifecyclePolicy, ecr:InitiateLayerUpload,
+# ecr:UploadLayerPart, ecr:CompleteLayerUpload and ecr:PutImage. It never deletes an image or moves a tag.
+# Output: the image lock catalog-images.auto.tfvars.json as the build artifact. Copy it to edh-on-aws/infra/ of the
+# checkout you apply from; never commit it, because it names your account's registry.
+
+env:
+  variables:
+    PAI_PROJECT_NAME: physical-ai
+    PAI_LAYER_BUILDER: registry
+    PAI_LAYER_ENTRIES: ""
+    PAI_LAYER_OPTIONS: ""
+
+phases:
+  install:
+    commands:
+      - python3 -m venv /tmp/pai-venv
+      - /tmp/pai-venv/bin/python -m pip install --quiet "click>=8.1" "boto3>=1.34"
+      - /tmp/pai-venv/bin/python -m pip install --quiet --no-deps -e .
+  build:
+    commands:
+      # The two lists are split into words on purpose: ids, keys and these options never contain spaces.
+      - /tmp/pai-venv/bin/pai edh admin catalog images $PAI_LAYER_ENTRIES --build --builder "$PAI_LAYER_BUILDER" --project-name "$PAI_PROJECT_NAME" --region "$AWS_DEFAULT_REGION" --write-lock "$CODEBUILD_SRC_DIR/catalog-images.auto.tfvars.json" $PAI_LAYER_OPTIONS
+
+artifacts:
+  files:
+    - catalog-images.auto.tfvars.json
+  discard-paths: yes

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:job-catalog-v1:catalog",
+  "title": "PAI EDH job catalog: Catalog (catalog.yaml)",
+  "description": "Image keys (resolved per adopter into the image lock), named S3 read scopes and artifact kinds. Image repositories may start with {project}; scope buckets are deploy-time placeholders.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "images"],
+  "properties": {
+    "apiVersion": {"const": "pai.edh/job-catalog-v1"},
+    "kind": {"const": "Catalog"},
+    "images": {"$ref": "#/$defs/images"},
+    "scopes": {"$ref": "#/$defs/scopes"},
+    "kinds": {
+      "type": "object", "maxProperties": 32,
+      "propertyNames": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/slug"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "attributes": {"type": "array", "maxItems": 8, "uniqueItems": true,
+                         "items": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/settingKey"}},
+          "doc": {"type": "string", "maxLength": 300}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "image": {
+      "type": "object", "additionalProperties": false, "required": ["repository"],
+      "oneOf": [{"required": ["tag"]}, {"required": ["tag_pattern"]}],
+      "properties": {
+        "repository": {"type": "string", "maxLength": 200,
+                       "pattern": "^(\\{project\\}|[a-z0-9][a-z0-9._-]*)(/[a-z0-9][a-z0-9._-]*)+$"},
+        "tag": {"type": "string", "pattern": "^(?!latest$)[A-Za-z0-9_][A-Za-z0-9_.-]{0,96}$"},
+        "tag_pattern": {"type": "string", "maxLength": 200, "pattern": "^\\^.*\\$$"},
+        "python": {"type": "string", "maxLength": 200, "pattern": "^(/[A-Za-z0-9._/-]+|python3?)$"},
+        "platform": {"const": "linux/amd64"}
+      }
+    },
+    "images": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/slug"},
+      "additionalProperties": {"$ref": "#/$defs/image"}
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false, "required": ["bucket", "prefix"],
+      "properties": {
+        "bucket": {"type": "string", "maxLength": 100},
+        "prefix": {"type": "string", "maxLength": 512, "pattern": "^([A-Za-z0-9._-]+/)*$"}
+      }
+    },
+    "scopes": {
+      "type": "object", "maxProperties": 32,
+      "propertyNames": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/slug"},
+      "additionalProperties": {"$ref": "#/$defs/scope"}
+    }
+  }
+}

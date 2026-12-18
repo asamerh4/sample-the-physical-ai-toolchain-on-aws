@@ -1,0 +1,12 @@
+# Offered once arena-g1-dex3-eval is deployed (it is off by default until its image has the explicit-input change).
+apiVersion: pai.edh/job-catalog-v1
+kind: Pipeline
+id: gr00t-n17-g1-train-eval
+version: 1
+title: Fine-tune GR00T N1.7 on G1 Dex3 data, then gate it in Arena
+params:
+  dataset: {type: s3-prefix, required: true, help: The G1 Dex3 LeRobot v2 dataset prefix.}
+  steps: {type: integer, min: 1, max: 200000, default: 5000, help: Optimizer steps of the training step.}
+steps:
+  train: {entry: gr00t-n17-finetune, preset: full, set: {embodiment: g1_dex3, max_steps: "{params.steps}"}, inputs: {dataset: "{params.dataset}"}}
+  gate: {entry: arena-g1-dex3-eval, preset: gate0, after: [train], inputs: {checkpoint: "{steps.train.outputs}"}}

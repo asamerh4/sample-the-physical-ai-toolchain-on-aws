@@ -1,0 +1,28 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: arena-smoke
+version: 1
+title: Arena smoke (zero-action rollout)
+summary: One zero-action Arena episode with cameras; proves Isaac Sim rendering works on the compute.
+family: arena
+category: check
+maturity: preview
+enabled_by_default: true
+image: {key: arena-base, contract: none}    # logs only; the command relies on the base image's own entrypoint
+# The command and its environment come from PAI's own job definition, imported at compile time (no second copy).
+entrypoint: {cmd_from: "isaac-lab-arena-on-aws/arena-test/arena-smoke-a-jobdef.json#/containerProperties/command"}
+constants_from: "isaac-lab-arena-on-aws/arena-test/arena-smoke-a-jobdef.json#/containerProperties/environment"
+resources: {gpus: 1, gpu_memory_min_gib: 24, rt_cores: true, vcpus: 16, memory_mib: 122880, shm_mib: 16384}
+backends:
+  preferred: [batch, eks]
+  batch: {component: isaac-lab, retry_on_host_failure: true}
+  eks: {pool: gpu, cpu: 14, memory_gib: 110}
+  local: {supported: true}
+presets:
+  default: {max_runtime: 1h, expected: {duration: 10m, source: inferred}}
+default_preset: default
+portal_preset: default
+limits: {max_runtime: 1h, startup_allowance: 20m}
+outputs:
+  metrics: {log_pattern: '^SMOKE_A_EXIT rc=(?P<rc>[0-9]+) seconds=(?P<seconds>[0-9]+)$', result: "exit {rc} after {seconds} s"}
+policy: {allow_command_override: false, allow_unlisted_env: false}

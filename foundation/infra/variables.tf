@@ -21,3 +21,14 @@ variable "dlc_account_id" {
   type        = string
   default     = "763104351884"
 }
+
+variable "edh_cluster_ids" {
+  description = "Optional (EDH integration, edh-on-aws/): EDH cluster ids whose portal may list the PAI ECR repositories (EDH's tag edh:visibility:<cluster_id>=true). Needed only for EKS jobs launched from the EDH portal; the pai CLI does not need it. Default: none."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for id in var.edh_cluster_ids : can(regex("^edh-[A-Za-z0-9]{1,32}$", id))])
+    error_message = "edh_cluster_ids are EDH cluster ids such as edh-<name>."
+  }
+}

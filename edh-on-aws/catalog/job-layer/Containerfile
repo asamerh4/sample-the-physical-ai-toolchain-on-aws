@@ -1,0 +1,17 @@
+# The PAI run-contract layer, built with Podman or Docker: the fallback of
+# `pai edh admin catalog images --build --builder podman|docker`.
+#
+# The command renders this template into a temporary build folder next to the rendered pai-run shim, pai_run.py
+# and entrypoint.json, builds it for linux/amd64 and pushes it under the layered tag. Do not build the template
+# itself: its three markers are the base image (pinned by digest), the labels and the base image's CMD.
+#
+# This builder pulls the base image (16 to 30 GB for PAI's images). The default registry builder appends the same
+# three files as one layer inside Amazon ECR and pulls nothing.
+FROM @@BASE@@
+COPY pai-run /usr/local/lib/pai/pai-run
+COPY pai_run.py /usr/local/lib/pai/pai_run.py
+COPY entrypoint.json /etc/pai/entrypoint.json
+LABEL @@LABELS@@
+ENTRYPOINT ["/usr/local/lib/pai/pai-run"]
+# An ENTRYPOINT instruction resets the CMD that the base image set, so the base image's CMD is declared again.
+@@CMD@@

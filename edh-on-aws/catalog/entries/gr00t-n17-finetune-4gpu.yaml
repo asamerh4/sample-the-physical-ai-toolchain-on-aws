@@ -1,0 +1,19 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: gr00t-n17-finetune-4gpu
+extends: gr00t-n17-finetune
+version: 1
+title: GR00T N1.7 fine-tune, 4 GPUs
+summary: The N1.7 fine-tune on one 4-GPU instance; allows training the vision tower.
+maturity: experimental
+maturity_note: Not validated; PAI's own test could not obtain 4-GPU capacity.
+enabled_by_default: false
+# The N1.7 entrypoint counts the GPUs itself (torch.cuda.device_count()), so no extra variable is needed.
+resources: {gpus: 4, vcpus: 48, memory_mib: 180000}
+backends:
+  batch: {component: gr00t}                 # deployed only where the component's instance has 4 or more GPUs (fit check)
+  eks: {pool: gpu-4x, cpu: 44, memory_gib: 170}   # an adopter-defined pool; without it the EKS profile is skipped
+  local: false
+presets:                                    # maps merge, so every preset value that differs from the parent is set here
+  smoke: {settings: {max_steps: 15, batch_size: 8, grad_accum_steps: 2}, max_runtime: 1h, expected: {duration: null, source: unknown}, note: "Not run yet on 4 GPUs."}
+  full: {settings: {max_steps: 10000, batch_size: 8}, max_runtime: 16h, expected: {duration: null, source: unknown}, note: "Not run yet on 4 GPUs."}

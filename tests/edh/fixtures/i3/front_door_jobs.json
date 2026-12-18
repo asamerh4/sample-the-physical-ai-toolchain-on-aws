@@ -1,0 +1,218 @@
+{
+  "_comment": "Hand-written from edh-on-aws/infra/batch_front_door.tf for cluster edh-demo and prefix pai-dev- (names, tags, revisions), in the shape EDH 26.11.0 returns (see the live_* fixtures).",
+  "request": {
+    "method": "GET",
+    "path": "/api/containers/batch/jobs",
+    "params": {
+      "time_range": "48"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": [
+        {
+          "jobArn": "arn:aws:batch:us-east-1:111122223333:job/6f1c2a3b-0000-4000-8000-0000000000a1",
+          "jobName": "pai-dev-isaac-lab-smoke-jdoe-20260101120000",
+          "jobId": "6f1c2a3b-0000-4000-8000-0000000000a1",
+          "jobQueue": "arn:aws:batch:us-east-1:111122223333:job-queue/pai-dev-gpu",
+          "status": "RUNNING",
+          "attempts": [],
+          "createdAt": 1767268800000,
+          "dependsOn": [],
+          "jobDefinition": "arn:aws:batch:us-east-1:111122223333:job-definition/pai-dev-isaac-lab-smoke:2",
+          "parameters": {},
+          "container": {
+            "image": "registry.example.com/physical-ai/isaac-lab@sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "command": [
+              "batch-train"
+            ],
+            "environment": [
+              {
+                "name": "DATASET_S3_URI",
+                "value": "s3://example-datasets/private/run-7/"
+              },
+              {
+                "name": "MAX_ITERATIONS",
+                "value": "20"
+              },
+              {
+                "name": "TASK",
+                "value": "Isaac-Velocity-Flat-G1-v0"
+              }
+            ],
+            "resourceRequirements": [
+              {
+                "value": "1",
+                "type": "GPU"
+              }
+            ],
+            "logConfiguration": {
+              "logDriver": "awslogs",
+              "options": {
+                "awslogs-group": "/aws/batch/pai-dev-front-door",
+                "awslogs-region": "us-east-1",
+                "awslogs-stream-prefix": "isaac-lab"
+              },
+              "secretOptions": []
+            },
+            "networkInterfaces": [],
+            "secrets": [],
+            "logStreamName": "isaac-lab/default/0123456789abcdef0123456789abcdef"
+          },
+          "timeout": {
+            "attemptDurationSeconds": 3600
+          },
+          "tags": {
+            "Project": "physical-ai",
+            "Environment": "dev",
+            "Component": "edh-batch-front-door",
+            "pai:protected": "true",
+            "edh:visibility:edh-demo": "true",
+            "edh:JobOwner": "jdoe",
+            "edh:ClusterId": "edh-demo",
+            "pai:workload": "isaac-lab"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "eksAttempts": [],
+          "jobQueueName": "pai-dev-gpu",
+          "startedAt": 1767269100000
+        },
+        {
+          "jobArn": "arn:aws:batch:us-east-1:111122223333:job/6f1c2a3b-0000-4000-8000-0000000000a2",
+          "jobName": "pai-dev-gr00t-smoke-jdoe-20260101100000",
+          "jobId": "6f1c2a3b-0000-4000-8000-0000000000a2",
+          "jobQueue": "arn:aws:batch:us-east-1:111122223333:job-queue/pai-dev-gpu",
+          "status": "SUCCEEDED",
+          "attempts": [
+            {
+              "container": {
+                "exitCode": 0,
+                "logStreamName": "gr00t/default/abc"
+              },
+              "startedAt": 1767261800000,
+              "stoppedAt": 1767262700000,
+              "statusReason": "Essential container in task exited"
+            }
+          ],
+          "statusReason": "Essential container in task exited",
+          "createdAt": 1767261600000,
+          "dependsOn": [],
+          "jobDefinition": "arn:aws:batch:us-east-1:111122223333:job-definition/pai-dev-gr00t-smoke:1",
+          "parameters": {},
+          "container": {
+            "image": "registry.example.com/physical-ai/gr00t@sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "command": [
+              "batch-train"
+            ],
+            "environment": [
+              {
+                "name": "MAX_STEPS",
+                "value": "10"
+              }
+            ],
+            "resourceRequirements": [
+              {
+                "value": "1",
+                "type": "GPU"
+              }
+            ],
+            "logConfiguration": {
+              "logDriver": "awslogs",
+              "options": {
+                "awslogs-group": "/aws/batch/pai-dev-front-door",
+                "awslogs-region": "us-east-1",
+                "awslogs-stream-prefix": "gr00t"
+              },
+              "secretOptions": []
+            },
+            "networkInterfaces": [],
+            "secrets": [],
+            "logStreamName": "gr00t/default/fedcba9876543210fedcba9876543210"
+          },
+          "timeout": {
+            "attemptDurationSeconds": 3600
+          },
+          "tags": {
+            "Project": "physical-ai",
+            "Environment": "dev",
+            "Component": "edh-batch-front-door",
+            "pai:protected": "true",
+            "edh:visibility:edh-demo": "true",
+            "edh:JobOwner": "jdoe",
+            "edh:ClusterId": "edh-demo",
+            "pai:workload": "gr00t"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "eksAttempts": [],
+          "jobQueueName": "pai-dev-gpu",
+          "startedAt": 1767261800000,
+          "stoppedAt": 1767262700000
+        },
+        {
+          "jobArn": "arn:aws:batch:us-east-1:111122223333:job/6f1c2a3b-0000-4000-8000-0000000000a3",
+          "jobName": "pai-dev-isaac-lab-smoke-jdoe-20260101110000",
+          "jobId": "6f1c2a3b-0000-4000-8000-0000000000a3",
+          "jobQueue": "arn:aws:batch:us-east-1:111122223333:job-queue/pai-dev-gpu",
+          "status": "RUNNABLE",
+          "attempts": [],
+          "createdAt": 1767265200000,
+          "dependsOn": [],
+          "jobDefinition": "arn:aws:batch:us-east-1:111122223333:job-definition/pai-dev-isaac-lab-smoke:2",
+          "parameters": {},
+          "container": {
+            "image": "registry.example.com/physical-ai/isaac-lab@sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "command": [
+              "batch-train"
+            ],
+            "environment": [],
+            "resourceRequirements": [
+              {
+                "value": "1",
+                "type": "GPU"
+              }
+            ],
+            "logConfiguration": {
+              "logDriver": "awslogs",
+              "options": {
+                "awslogs-group": "/aws/batch/pai-dev-front-door",
+                "awslogs-region": "us-east-1",
+                "awslogs-stream-prefix": "isaac-lab"
+              },
+              "secretOptions": []
+            },
+            "networkInterfaces": [],
+            "secrets": []
+          },
+          "timeout": {
+            "attemptDurationSeconds": 3600
+          },
+          "tags": {
+            "Project": "physical-ai",
+            "Environment": "dev",
+            "Component": "edh-batch-front-door",
+            "pai:protected": "true",
+            "edh:visibility:edh-demo": "true",
+            "edh:JobOwner": "jdoe",
+            "edh:ClusterId": "edh-demo",
+            "pai:workload": "isaac-lab"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "eksAttempts": [],
+          "jobQueueName": "pai-dev-gpu"
+        }
+      ],
+      "success": true
+    }
+  }
+}

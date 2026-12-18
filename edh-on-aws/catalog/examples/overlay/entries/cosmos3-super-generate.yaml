@@ -1,0 +1,26 @@
+# A derived entry for an expensive shape: Cosmos 3 Super on 8 GPUs in an adopter-defined EKS pool on a
+# Capacity Block (gpu-8x-cb). It shows how a team adds such a shape without touching PAI code; it stays off by default.
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: cosmos3-super-generate
+extends: cosmos3-nano-generate
+version: 1
+title: Cosmos 3 Super video-to-video generation, 8 GPUs
+summary: The Cosmos 3 generation entry with the Super weights, on an 8-GPU node of an adopter pool on a Capacity Block.
+maturity: experimental
+maturity_note: An example of a team overlay entry; not run.
+enabled_by_default: false
+resources: {gpus: 8, gpu_memory_min_gib: 80, shm_mib: 65536, scratch_gib: 1000}
+backends:
+  eks: {pool: gpu-8x-cb, cpu: 180, memory_gib: 1900}
+  local: false
+inputs:
+  input_clip: {scopes: [datasets, team-datasets]}   # lists replace: the team's clips are readable too
+constants:
+  COSMOS_MODEL: super
+  COSMOS_ARCHIVE_S3_URI: "{adoption.cosmos3_super_archive}"
+  COSMOS_ARCHIVE_SHA256: "{adoption.cosmos3_super_sha256}"
+presets:
+  default: {max_runtime: 45m, expected: {duration: null, source: unknown}}
+limits: {max_runtime: 45m, startup_allowance: 1h}
+produces: [{kind: video, attributes: {model: cosmos3-super}}]
