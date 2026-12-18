@@ -32,3 +32,20 @@ variable "edh_cluster_ids" {
     error_message = "edh_cluster_ids are EDH cluster ids such as edh-<name>."
   }
 }
+
+variable "network_mode" {
+  description = "create (default): the Foundation builds its own VPC (10.1.0.0/16, one NAT gateway). existing: it builds no network and publishes the VPC and private subnets named by existing_network_release_parameter, for example the PAI subnets in an EDH cluster's VPC (edh-on-aws/). Choose it before the first apply: switching a deployed Foundation from create to existing removes its own VPC."
+  type        = string
+  default     = "create"
+
+  validation {
+    condition     = contains(["create", "existing"], var.network_mode)
+    error_message = "network_mode is create or existing."
+  }
+}
+
+variable "existing_network_release_parameter" {
+  description = "With network_mode = existing: the SSM parameter holding {vpc_id, private_subnet_ids} as JSON. edh-on-aws/ writes /<project_name>/edh/network-release."
+  type        = string
+  default     = null
+}
