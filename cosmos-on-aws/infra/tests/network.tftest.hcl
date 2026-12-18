@@ -66,6 +66,8 @@ override_module {
 
 variables {
   aws_region = "us-east-2"
+  # Required with enable_eks_cluster; [] is a private-only endpoint (tests/eks_edh.tftest.hcl covers the input).
+  eks_endpoint_public_access_cidrs = []
 }
 
 # Standalone defaults: every SSM lookup and image-build resource exists, exactly as

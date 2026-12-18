@@ -1,0 +1,315 @@
+{
+  "_comment": "EDH 26.11.0 EKS launch forms and what the front door's policies must make of them, for the reference inputs (reference-inputs.json). 'form' holds the fields EDH's POST /api/containers/eks/job receives; the Job is built from it as EDH 26.11.0 builds it. 'expect.fields' are exact values of the result's policy fields (see projection() in tests/edh/fixtures/eks_admission/admission.py), 'expect.env' exact values of named environment entries, 'expect.env_names' the complete ordered list of names; 'expect.message' is a part of the refusal. Expectations are written by hand from the policy specification, not recorded from a run.",
+  "edh_release": "26.11.0",
+  "cluster_id": "edh-example",
+  "edh_user": "jdoe",
+  "caller": {"user": "edh-controller", "groups": ["pai-edh-submitters", "system:authenticated"]},
+  "registry": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai",
+  "cases": [
+    {
+      "name": "gpu-check-named-by-tag",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-01", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {
+        "allowed": true,
+        "fields": {
+          "image": "{registry}/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "command": null,
+          "args": null,
+          "resources": {"requests": {"cpu": "4", "memory": "16Gi", "nvidia.com/gpu": "1"},
+                        "limits": {"cpu": "4", "memory": "16Gi", "nvidia.com/gpu": "1"}},
+          "volumeMounts": [{"name": "dshm", "mountPath": "/dev/shm"}],
+          "securityContext": {"allowPrivilegeEscalation": false, "seccompProfile": {"type": "RuntimeDefault"}},
+          "nodeSelector": {"pai.edh/pool": "gpu"},
+          "tolerations": [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"},
+                          {"key": "pai.edh/dedicated", "operator": "Equal", "value": "true", "effect": "NoSchedule"}],
+          "serviceAccountName": "pai-edh-job",
+          "automountServiceAccountToken": false,
+          "priorityClassName": "pai-edh-jobs",
+          "volumes": [{"name": "dshm", "emptyDir": {"medium": "Memory", "sizeLimit": "2Gi"}}],
+          "activeDeadlineSeconds": 1800,
+          "backoffLimit": 1,
+          "podFailurePolicy": {"rules": [
+            {"action": "Ignore", "onPodConditions": [{"type": "DisruptionTarget", "status": "True"}]},
+            {"action": "FailJob", "onExitCodes": {"operator": "NotIn", "values": [0]}}]},
+          "ttlSecondsAfterFinished": 86400,
+          "templateLabels": {"edh_ClusterId": "edh-example", "edh_JobOwner": "jdoe", "pai.edh/profile": "gpu-check"}
+        },
+        "env_names": ["PAI_CATALOG", "AWS_REGION", "AWS_DEFAULT_REGION", "PAI_EDH_PROFILE", "PAI_BACKEND", "PAI_EDH_JOB",
+                      "PAI_EDH_OWNER", "PAI_EDH_JOB_UID", "CHECKPOINT_BUCKET", "CHECKPOINT_PREFIX"],
+        "env": {
+          "PAI_CATALOG": "{\"entry\":\"gpu-check\",\"version\":1}",
+          "AWS_REGION": "eu-west-1",
+          "AWS_DEFAULT_REGION": "eu-west-1",
+          "PAI_EDH_PROFILE": "gpu-check",
+          "PAI_BACKEND": "eks",
+          "PAI_EDH_JOB": "jdoe-smoke-01",
+          "PAI_EDH_OWNER": "jdoe",
+          "PAI_EDH_JOB_UID": {"valueFrom": {"fieldRef": {"apiVersion": "v1", "fieldPath": "metadata.labels['batch.kubernetes.io/controller-uid']"}}},
+          "CHECKPOINT_BUCKET": "physical-ai-dev-checkpoints-111122223333",
+          "CHECKPOINT_PREFIX": "edh-runs/gpu-check/jdoe-smoke-01"
+        }
+      }
+    },
+    {
+      "name": "gpu-check-named-by-digest",
+      "form": {"image_uri": "{registry}/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+               "job_name": "jdoe-smoke-02", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": true,
+                 "fields": {"image": "{registry}/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                            "nodeSelector": {"pai.edh/pool": "gpu"}}}
+    },
+    {
+      "name": "isaac-lab-ppo-with-settings-timeout-and-instance-type",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-ppo-0001", "gpu": "1",
+               "instance_type": "g7.4xlarge",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"isaac-lab-ppo\"}, {\"name\": \"TASK\", \"value\": \"Isaac-Velocity-Rough-G1-v0\"}, {\"name\": \"NUM_ENVS\", \"value\": \"4096\"}, {\"name\": \"PAI_EDH_TIMEOUT_SECONDS\", \"value\": \"7200\"}]"},
+      "expect": {
+        "allowed": true,
+        "fields": {
+          "args": ["--task", "Isaac-Velocity-Flat-G1-v0"],
+          "nodeSelector": {"pai.edh/pool": "gpu", "node.kubernetes.io/instance-type": "g7.4xlarge"},
+          "resources": {"requests": {"cpu": "8", "memory": "60Gi", "nvidia.com/gpu": "1", "ephemeral-storage": "100Gi"},
+                        "limits": {"cpu": "8", "memory": "60Gi", "nvidia.com/gpu": "1", "ephemeral-storage": "100Gi"}},
+          "volumes": [{"name": "dshm", "emptyDir": {"medium": "Memory", "sizeLimit": "8Gi"}},
+                      {"name": "scratch", "emptyDir": {"sizeLimit": "100Gi"}}],
+          "volumeMounts": [{"name": "dshm", "mountPath": "/dev/shm"}, {"name": "scratch", "mountPath": "/scratch"}],
+          "activeDeadlineSeconds": 8100,
+          "templateLabels": {"edh_ClusterId": "edh-example", "edh_JobOwner": "jdoe", "pai.edh/profile": "isaac-lab-ppo"}
+        },
+        "env_names": ["TASK", "NUM_ENVS", "PAI_EDH_TIMEOUT_SECONDS", "AWS_REGION", "AWS_DEFAULT_REGION", "PAI_EDH_PROFILE",
+                      "PAI_BACKEND", "PAI_EDH_JOB", "PAI_EDH_OWNER", "PAI_EDH_JOB_UID", "CHECKPOINT_BUCKET",
+                      "CHECKPOINT_PREFIX", "OUTPUT_S3_URI"],
+        "env": {
+          "TASK": "Isaac-Velocity-Rough-G1-v0",
+          "PAI_EDH_TIMEOUT_SECONDS": "7200",
+          "CHECKPOINT_PREFIX": "edh-runs/isaac-lab-ppo/jdoe-ppo-0001",
+          "OUTPUT_S3_URI": "s3://physical-ai-dev-checkpoints-111122223333/edh-runs/isaac-lab-ppo/jdoe-ppo-0001/"
+        }
+      }
+    },
+    {
+      "name": "gr00t-four-gpus-resolved-by-image",
+      "form": {"image_uri": "{registry}/gr00t:n1.7-run1", "job_name": "jdoe-gr00t-01", "gpu": "4",
+               "envVars": "[{\"name\": \"MAX_STEPS\", \"value\": \"2000\"}]"},
+      "expect": {
+        "allowed": true,
+        "fields": {
+          "image": "{registry}/gr00t@sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "nodeSelector": {"pai.edh/pool": "gpu-4x"},
+          "resources": {"requests": {"cpu": "40", "memory": "160Gi", "nvidia.com/gpu": "4"},
+                        "limits": {"cpu": "40", "memory": "160Gi", "nvidia.com/gpu": "4"}},
+          "volumes": [{"name": "dshm", "emptyDir": {"medium": "Memory", "sizeLimit": "32Gi"}}],
+          "activeDeadlineSeconds": 45000
+        },
+        "env_names": ["MAX_STEPS", "DATASET_S3_URI", "AWS_REGION", "AWS_DEFAULT_REGION", "PAI_EDH_PROFILE", "PAI_BACKEND",
+                      "PAI_EDH_JOB", "PAI_EDH_OWNER", "PAI_EDH_JOB_UID", "CHECKPOINT_BUCKET", "CHECKPOINT_PREFIX"],
+        "env": {"MAX_STEPS": "2000", "DATASET_S3_URI": "s3://physical-ai-dev-datasets-111122223333/lerobot/g1/",
+                "PAI_EDH_PROFILE": "gr00t-4gpu", "CHECKPOINT_PREFIX": "edh-runs/gr00t-4gpu/jdoe-gr00t-01"}
+      }
+    },
+    {
+      "name": "user-value-replaces-a-profile-default",
+      "form": {"image_uri": "{registry}/gr00t:n1.7-run1", "job_name": "jdoe-gr00t-04", "gpu": "4",
+               "envVars": "[{\"name\": \"DATASET_S3_URI\", \"value\": \"s3://physical-ai-dev-datasets-111122223333/lerobot/h1/\"}]"},
+      "expect": {
+        "allowed": true,
+        "env_names": ["DATASET_S3_URI", "AWS_REGION", "AWS_DEFAULT_REGION", "PAI_EDH_PROFILE", "PAI_BACKEND", "PAI_EDH_JOB",
+                      "PAI_EDH_OWNER", "PAI_EDH_JOB_UID", "CHECKPOINT_BUCKET", "CHECKPOINT_PREFIX"],
+        "env": {"DATASET_S3_URI": "s3://physical-ai-dev-datasets-111122223333/lerobot/h1/"}
+      }
+    },
+    {
+      "name": "gr00t-four-gpus-with-pool-instance-type",
+      "form": {"image_uri": "{registry}/gr00t:n1.7-run1", "job_name": "jdoe-gr00t-02", "gpu": "4", "instance_type": "g6e.12xlarge"},
+      "expect": {"allowed": true,
+                 "fields": {"nodeSelector": {"pai.edh/pool": "gpu-4x", "node.kubernetes.io/instance-type": "g6e.12xlarge"}}}
+    },
+    {
+      "name": "cosmos-eight-gpus-with-command-and-free-environment",
+      "form": {"image_uri": "{registry}/cosmos3@sha256:3333333333333333333333333333333333333333333333333333333333333333",
+               "job_name": "jdoe-cosmos-01", "gpu": "8",
+               "overrideCommands": "[\"python3\", \"-m\", \"cosmos3.generate\"]", "overrideArgs": "[\"--seed\", \"7\"]",
+               "envVars": "[{\"name\": \"PROMPT\", \"value\": \"a robot arm stacks blocks\"}]"},
+      "expect": {
+        "allowed": true,
+        "fields": {
+          "command": ["python3", "-m", "cosmos3.generate"],
+          "args": ["--seed", "7"],
+          "nodeSelector": {"pai.edh/pool": "gpu-8x"},
+          "resources": {"requests": {"cpu": "96", "memory": "512Gi", "nvidia.com/gpu": "8", "ephemeral-storage": "400Gi"},
+                        "limits": {"cpu": "96", "memory": "512Gi", "nvidia.com/gpu": "8", "ephemeral-storage": "400Gi"}},
+          "activeDeadlineSeconds": 9900
+        },
+        "env": {"PROMPT": "a robot arm stacks blocks", "PAI_EDH_PROFILE": "cosmos-8gpu"}
+      }
+    },
+    {
+      "name": "cosmos-eight-gpus-with-pool-instance-type",
+      "form": {"image_uri": "{registry}/cosmos3@sha256:3333333333333333333333333333333333333333333333333333333333333333",
+               "job_name": "jdoe-cosmos-02", "gpu": "8", "instance_type": "g6e.48xlarge"},
+      "expect": {"allowed": true,
+                 "fields": {"nodeSelector": {"pai.edh/pool": "gpu-8x", "node.kubernetes.io/instance-type": "g6e.48xlarge"}}}
+    },
+    {
+      "name": "explicit-cpu-and-memory-are-kept",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-03", "gpu": "1", "cpu": "8", "memory": "64",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": true,
+                 "fields": {"resources": {"requests": {"cpu": "8", "memory": "64Gi", "nvidia.com/gpu": "1"},
+                                          "limits": {"cpu": "8", "memory": "64Gi", "nvidia.com/gpu": "1"}}}}
+    },
+    {
+      "name": "reserved-environment-names-are-dropped",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-04", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}, {\"name\": \"AWS_REGION\", \"value\": \"us-east-1\"}, {\"name\": \"AWS_ROLE_ARN\", \"value\": \"arn:aws:iam::111122223333:role/other\"}, {\"name\": \"NVIDIA_VISIBLE_DEVICES\", \"value\": \"all\"}, {\"name\": \"PAI_EDH_JOB\", \"value\": \"someone-else\"}, {\"name\": \"PAI_BACKEND\", \"value\": \"batch\"}, {\"name\": \"CHECKPOINT_PREFIX\", \"value\": \"elsewhere/\"}]"},
+      "expect": {
+        "allowed": true,
+        "env_names": ["PAI_CATALOG", "AWS_REGION", "AWS_DEFAULT_REGION", "PAI_EDH_PROFILE", "PAI_BACKEND", "PAI_EDH_JOB",
+                      "PAI_EDH_OWNER", "PAI_EDH_JOB_UID", "CHECKPOINT_BUCKET", "CHECKPOINT_PREFIX"],
+        "env": {"AWS_REGION": "eu-west-1", "PAI_EDH_JOB": "jdoe-smoke-04", "PAI_BACKEND": "eks",
+                "CHECKPOINT_PREFIX": "edh-runs/gpu-check/jdoe-smoke-04"}
+      }
+    },
+    {
+      "name": "run-id-equal-to-the-job-name",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "isaac-lab-ppo-261218-101500-ab12", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"isaac-lab-ppo\"}, {\"name\": \"PAI_RUN_ID\", \"value\": \"isaac-lab-ppo-261218-101500-ab12\"}]"},
+      "expect": {"allowed": true, "env": {"PAI_RUN_ID": "isaac-lab-ppo-261218-101500-ab12"}}
+    },
+    {
+      "name": "portal-default-gpu-zero",
+      "form": {"image_uri": "{registry}/gr00t:n1.7-run1", "job_name": "jdoe-gr00t-03"},
+      "expect": {"allowed": false, "message": "Job profile gr00t-4gpu needs 4 GPU(s): set the GPU field of the EDH form to 4."}
+    },
+    {
+      "name": "gpu-count-other-than-the-profile",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-05", "gpu": "2",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "message": "Job profile gpu-check needs 1 GPU(s)"}
+    },
+    {
+      "name": "negative-gpu-count",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-06", "gpu": "-1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "message": "Job profile gpu-check needs 1 GPU(s)"}
+    },
+    {
+      "name": "image-shared-by-two-profiles-without-a-profile-name",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-07", "gpu": "1"},
+      "expect": {"allowed": false, "message": "This image serves several job profiles (gpu-check, isaac-lab-ppo): set PAI_EDH_PROFILE to one of them."}
+    },
+    {
+      "name": "image-of-no-profile",
+      "form": {"image_uri": "{registry}/other:1.0", "job_name": "jdoe-other-01", "gpu": "1"},
+      "expect": {"allowed": false, "message": "The image is not the image of a job profile of this cluster. Profiles: cosmos-8gpu, gpu-check, gr00t-4gpu, isaac-lab-ppo."}
+    },
+    {
+      "name": "unknown-profile-name",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-08", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"no-such-profile\"}]"},
+      "expect": {"allowed": false, "message": "PAI_EDH_PROFILE=no-such-profile is not a job profile of this cluster."}
+    },
+    {
+      "name": "other-tag-of-the-profile-repository",
+      "form": {"image_uri": "{registry}/isaac-lab:latest", "job_name": "jdoe-ppo-0002", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"isaac-lab-ppo\"}]"},
+      "expect": {"allowed": false, "message": "Job profile isaac-lab-ppo runs only {registry}/isaac-lab:3.0.0-run1."}
+    },
+    {
+      "name": "instance-type-outside-the-pool",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-09", "gpu": "1", "instance_type": "p5.48xlarge",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "message": "Instance type p5.48xlarge is not in the EDH node pool gpu (g6e.4xlarge, g7.4xlarge). Leave the instance type empty."}
+    },
+    {
+      "name": "secret-reference-in-the-environment",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-ppo-0003", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"isaac-lab-ppo\"}, {\"name\": \"TASK\", \"valueFrom\": {\"secretKeyRef\": {\"name\": \"hf-token\", \"key\": \"token\"}}}]"},
+      "expect": {"allowed": false, "message": "Environment values must be plain values"}
+    },
+    {
+      "name": "configmap-reference-in-the-environment",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-10", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}, {\"name\": \"CA\", \"valueFrom\": {\"configMapKeyRef\": {\"name\": \"kube-root-ca.crt\", \"key\": \"ca.crt\"}}}]"},
+      "expect": {"allowed": false, "message": "Environment values must be plain values"}
+    },
+    {
+      "name": "environment-name-the-profile-does-not-offer",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-ppo-0004", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"isaac-lab-ppo\"}, {\"name\": \"FOO\", \"value\": \"bar\"}]"},
+      "expect": {"allowed": false, "message": "Unknown environment names for job profile isaac-lab-ppo: FOO. Allowed: PAI_EDH_TIMEOUT_SECONDS, MAX_ITERATIONS, NUM_ENVS, PAI_RUN_ID, TASK."}
+    },
+    {
+      "name": "command-override-on-a-fixed-profile",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-11", "gpu": "1",
+               "overrideCommands": "[\"sh\", \"-c\", \"id\"]",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "message": "Command and arguments are fixed for job profile gpu-check."}
+    },
+    {
+      "name": "argument-override-on-a-fixed-profile",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-ppo-0005", "gpu": "1",
+               "overrideArgs": "[\"--task\", \"Isaac-Other-v0\"]",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"isaac-lab-ppo\"}]"},
+      "expect": {"allowed": false, "message": "Command and arguments are fixed for job profile isaac-lab-ppo."}
+    },
+    {
+      "name": "timeout-that-is-not-a-number",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-12", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}, {\"name\": \"PAI_EDH_TIMEOUT_SECONDS\", \"value\": \"1h\"}]"},
+      "expect": {"allowed": false, "message": "PAI_EDH_TIMEOUT_SECONDS is a whole number of seconds, at least 60."}
+    },
+    {
+      "name": "timeout-below-one-minute",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-13", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}, {\"name\": \"PAI_EDH_TIMEOUT_SECONDS\", \"value\": \"30\"}]"},
+      "expect": {"allowed": false, "message": "PAI_EDH_TIMEOUT_SECONDS is a whole number of seconds, at least 60."}
+    },
+    {
+      "name": "run-id-other-than-the-job-name",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-ppo-0006", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"isaac-lab-ppo\"}, {\"name\": \"PAI_RUN_ID\", \"value\": \"another-run\"}]"},
+      "expect": {"allowed": false, "message": "PAI_RUN_ID must equal the job name."}
+    },
+    {
+      "name": "job-name-with-dots",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe.smoke.14", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "message": "Job names here have 1 to 51 characters"}
+    },
+    {
+      "name": "job-name-of-52-characters",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "message": "Job names here have 1 to 51 characters"}
+    },
+    {
+      "name": "memory-above-the-bound",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-15", "gpu": "1", "memory": "2048",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "message": "Job profile gpu-check needs memory from 16Gi to 1536Gi and at most 192 CPUs."}
+    },
+    {
+      "name": "fractional-cpu-keeps-the-form-memory",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-16", "gpu": "1", "cpu": "0.5",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "message": "Job profile gpu-check needs memory from 16Gi"}
+    },
+    {
+      "name": "job-of-another-edh-cluster",
+      "cluster_id": "edh-other",
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-17", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "mutated": false, "message": "The Job does not carry the labels of an EDH cluster that this namespace serves."}
+    },
+    {
+      "name": "creator-outside-the-edh-group",
+      "caller": {"user": "someone", "groups": ["system:authenticated"]},
+      "form": {"image_uri": "{registry}/isaac-lab:3.0.0-run1", "job_name": "jdoe-smoke-18", "gpu": "1",
+               "envVars": "[{\"name\": \"PAI_EDH_PROFILE\", \"value\": \"gpu-check\"}]"},
+      "expect": {"allowed": false, "mutated": false, "message": "Only EDH creates Jobs in this namespace (Kubernetes group pai-edh-submitters)."}
+    }
+  ]
+}

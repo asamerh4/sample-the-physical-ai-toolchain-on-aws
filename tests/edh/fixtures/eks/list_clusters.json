@@ -1,0 +1,14 @@
+{
+ "_comment": "GET /api/containers/eks/list_clusters (list_clusters.py, no query parameter): the names of the EKS clusters tagged edh:visibility:<cluster_id>=true.",
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+   "success": true,
+   "message": [
+    "other-eks",
+    "pai-dev-gpu"
+   ]
+  }
+ }
+}

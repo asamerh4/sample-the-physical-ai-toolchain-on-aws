@@ -1,0 +1,9 @@
+# Local inputs and state: one state per exposed cluster, kept outside the repository.
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+.terraform/
+*.tfstate
+*.tfstate.*
+# The dependency lock file IS committed (provider pinning), as in edh-on-aws/infra.
+!.terraform.lock.hcl

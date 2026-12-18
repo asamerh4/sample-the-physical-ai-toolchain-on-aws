@@ -63,6 +63,10 @@
 #   EKS_API_INGRESS_SG_IDS  Comma-separated security group IDs allowed to reach the
 #                       cluster's private API endpoint on 443 (for example the
 #                       workstation's). Empty = no extra rule.
+#   EKS_PUBLIC_ACCESS_CIDRS  Comma-separated CIDRs that may reach the cluster API's public
+#                       endpoint (for example the provisioning network's). Empty (default) =
+#                       private endpoint only: then this script, kubectl and Helm must run
+#                       inside the VPC. 0.0.0.0/0 and ::/0 are refused.
 #   ENABLE_IMAGE_BUILDS true or false, default false. true keeps the Cosmos Transfer /
 #                       Cosmos 3 image-build CodeBuild projects, which need the Foundation
 #                       ECR SSM parameters. Set it when you run this script by hand in a
@@ -94,6 +98,7 @@ VPC_ID="${VPC_ID:-}"
 EKS_NODE_SUBNET_IDS="${EKS_NODE_SUBNET_IDS:-}"
 EKS_CONTROL_PLANE_SUBNET_IDS="${EKS_CONTROL_PLANE_SUBNET_IDS:-}"
 EKS_API_INGRESS_SG_IDS="${EKS_API_INGRESS_SG_IDS:-}"
+EKS_PUBLIC_ACCESS_CIDRS="${EKS_PUBLIC_ACCESS_CIDRS:-}"
 DATA_BUCKET="${DATA_BUCKET:-}"
 # Resolved in section 2 when either weight source is set. Empty keeps the staging Job
 # heredoc safe under set -u when only COSMOS_IMAGE_URI is set.
@@ -420,6 +425,11 @@ CP_SUBNETS_HCL="$(to_hcl_list EKS_CONTROL_PLANE_SUBNET_IDS "$EKS_CONTROL_PLANE_S
   '^subnet-[0-9a-f]{8,17}$')" || exit 1
 API_SG_HCL="$(to_hcl_list EKS_API_INGRESS_SG_IDS "$EKS_API_INGRESS_SG_IDS" \
   '^sg-[0-9a-f]{8,17}$')" || exit 1
+PUBLIC_CIDRS_HCL="$(to_hcl_list EKS_PUBLIC_ACCESS_CIDRS "$EKS_PUBLIC_ACCESS_CIDRS" \
+  '^[0-9a-fA-F.:]+/[0-9]{1,3}$')" || exit 1
+case ",${EKS_PUBLIC_ACCESS_CIDRS// /}," in
+  *,0.0.0.0/0,*|*,::/0,*) die "EKS_PUBLIC_ACCESS_CIDRS must not open the cluster API to every address" ;;
+esac
 
 cat > terraform.tfvars <<EOF
 aws_region                      = "${AWS_REGION_NAME}"
@@ -448,6 +458,8 @@ vpc_id                                      = "${VPC_ID}"
 private_subnet_ids                          = ${NODE_SUBNETS_HCL}
 eks_control_plane_subnet_ids                = ${CP_SUBNETS_HCL}
 eks_cluster_api_ingress_security_group_ids  = ${API_SG_HCL}
+# The cluster API's public endpoint: only these CIDRs; [] = private endpoint only.
+eks_endpoint_public_access_cidrs            = ${PUBLIC_CIDRS_HCL}
 EOF
 log "Wrote terraform.tfvars"
 cat terraform.tfvars
