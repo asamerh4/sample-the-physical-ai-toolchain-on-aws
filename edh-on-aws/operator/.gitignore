@@ -1,0 +1,10 @@
+# Inputs rendered from the PAI bundle (account-specific ids) and the operator's backend configuration.
+*.auto.tfvars.json
+*.tfvars
+*.tfvars.json
+backend.tf
+.terraform/
+*.tfstate
+*.tfstate.*
+# The dependency lock file IS committed (provider pinning).
+!.terraform.lock.hcl

@@ -1,0 +1,174 @@
+# One-time setup of EDH cluster ${doc.edh.cluster_id} for PAI ${doc.pai.prefix}
+
+Revision **${doc.revision}**, digest `${doc.digest}` (format `${doc.schema}`).
+
+| | |
+|---|---|
+| PAI deployment | `${doc.pai.prefix}` (project `${doc.pai.project_name}`, environment `${doc.pai.environment}`) |
+| AWS account and Region | `${doc.pai.account_id}`, `${doc.pai.region}` |
+| EDH cluster | `${doc.edh.cluster_id}`, version `${coalesce(doc.edh.version, "unknown")}` |
+| EDH VPC | `${coalesce(doc.edh.vpc_id, "unknown")}`${doc.edh.vpc_created_by_edh ? " (created by the EDH installer)" : ""} |
+| Topology | `${doc.edh.topology}` |
+%{ if doc.inputs.pai_secondary_cidr != null ~}
+| PAI secondary CIDR | `${doc.inputs.pai_secondary_cidr}` |
+%{ endif ~}
+| Guardrail policy | `${guardrail_arn}` |
+
+PAI's Terraform never changes anything that EDH owns. This runbook lists every change PAI needs on the EDH side, in
+order, with the exact commands, how to check each one and how to undo it. Whoever installs EDH and PAI in this account
+applies it once, with admin rights: the steps owned by the EDH administrator need admin rights on the EDH cluster or
+on its AWS resources, the steps owned by the PAI administrator run PAI's own Terraform. There is no ongoing operator
+role: after the setup, users create and run their desktops themselves with `pai edh`, on EDH's default Ubuntu 24.04
+stack; PAI desktop images and stacks are optional. The file holds no secrets, but it does hold account-specific ids:
+keep it out of version control.
+
+Status of this revision: ${required_count} required, ${optional_count} optional and ${pending_count} pending steps. A
+*pending* step waits for inputs that a later revision fills in; an optional step may stay undone.
+
+## How to apply
+
+**AWS resource steps** (OP-N1, OP-N8, OP-I1, OP-I2) go either through the Terraform root `edh-on-aws/operator`, which
+needs only the file `${tfvars_file}` from this bundle:
+
+```bash
+# in a checkout of the PAI repository, with AWS credentials that may change EDH's VPC and roles
+cp ${tfvars_file} edh-on-aws/operator/bundle.auto.tfvars.json
+terraform -chdir=edh-on-aws/operator init
+terraform -chdir=edh-on-aws/operator apply
+```
+
+or through the AWS CLI commands of each step. Use one way per step, not both.
+
+**EDH configuration steps** (OP-C*) use the EDH admin portal, or `pai edh` commands run with an EDH administrator's
+own short-lived token (`pai edh login --user <admin user> --role operator`).
+
+**Account steps** (OP-A*) are for the account administrator.
+
+**Check the setup:** `pai edh admin bundle verify --aws <bundle json>` names every AWS step that is still missing
+(read only). A later PAI or EDH upgrade renders a new revision; apply only the steps it changes.
+
+## Steps
+%{ for s in applicable_steps ~}
+
+### ${s.id}: ${s.title}
+
+**${s.required ? "Required" : (s.optional ? "Optional" : (length(s.pending_inputs) > 0 ? "Pending" : "Recommended"))}.** Owner: ${s.owner}.%{ if length(s.requires) > 0 } After ${join(", ", s.requires)}.%{ endif }%{ if length(s.pending_inputs) > 0 } Waits for ${join("; ", s.pending_inputs)}.%{ endif }
+%{ if s.why != "" ~}
+
+${s.why}
+%{ endif ~}
+%{ if length(s.ui) > 0 ~}
+
+%{ for u in s.ui ~}
+- ${u}
+%{ endfor ~}
+%{ endif ~}
+%{ if length(s.cli) > 0 ~}
+
+```bash
+%{ for c in s.cli ~}
+${c}
+%{ endfor ~}
+```
+%{ endif ~}
+%{ if length(s.rest) > 0 ~}
+
+REST: ${join(" ", s.rest)}
+%{ endif ~}
+%{ if s.operator_root_address != null ~}
+
+In `edh-on-aws/operator`: `${s.operator_root_address}`.
+%{ endif ~}
+%{ if length(s.notes) > 0 ~}
+
+%{ for n in s.notes ~}
+- ${n}
+%{ endfor ~}
+%{ endif ~}
+%{ if length(s.verify.commands) > 0 ~}
+
+Check:
+
+```bash
+%{ for c in s.verify.commands ~}
+${c}
+%{ endfor ~}
+```
+%{ endif ~}
+%{ if length(s.rollback) > 0 ~}
+
+Undo:
+%{ if length([for r in s.rollback : r if can(regex("^(aws|terraform|pai) ", r))]) > 0 ~}
+
+```bash
+%{ for r in s.rollback ~}
+%{ if can(regex("^(aws|terraform|pai) ", r)) ~}
+${r}
+%{ endif ~}
+%{ endfor ~}
+```
+%{ endif ~}
+%{ if length([for r in s.rollback : r if !can(regex("^(aws|terraform|pai) ", r))]) > 0 ~}
+
+%{ for r in s.rollback ~}
+%{ if !can(regex("^(aws|terraform|pai) ", r)) ~}
+- ${r}
+%{ endif ~}
+%{ endfor ~}
+%{ endif ~}
+%{ endif ~}
+%{ endfor ~}
+%{ if length(skipped_steps) > 0 ~}
+
+Not applicable to this configuration: ${join(", ", skipped_steps)}.
+%{ endif ~}
+
+## Teardown (reverse order)
+
+Remove PAI before EDH is ever uninstalled.
+%{ for s in teardown_steps ~}
+
+### ${s.id}: ${s.title}
+
+Owner: ${s.owner}.%{ if length(s.requires_pai_state) > 0 } First: ${join(" ", s.requires_pai_state)}%{ endif }
+%{ if s.why != "" ~}
+
+${s.why}
+%{ endif ~}
+%{ if length(s.ui) > 0 ~}
+
+%{ for u in s.ui ~}
+- ${u}
+%{ endfor ~}
+%{ endif ~}
+%{ if length(s.cli) > 0 ~}
+
+```bash
+%{ for c in s.cli ~}
+${c}
+%{ endfor ~}
+```
+%{ endif ~}
+%{ if length(s.notes) > 0 ~}
+
+%{ for n in s.notes ~}
+- ${n}
+%{ endfor ~}
+%{ endif ~}
+%{ endfor ~}
+
+## EDH upgrades (blue/green)
+%{ for s in upgrade_steps ~}
+
+### ${s.id}: ${s.title}
+
+Owner: ${s.owner}. ${s.why}
+%{ if length(s.cli) > 0 ~}
+
+```bash
+%{ for c in s.cli ~}
+${c}
+%{ endfor ~}
+```
+%{ endif ~}
+%{ endfor ~}
