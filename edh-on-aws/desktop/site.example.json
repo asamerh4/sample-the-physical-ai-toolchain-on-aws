@@ -1,0 +1,30 @@
+{
+  "schema": "pai.edh.desktop-site/1",
+  "_comment": "Adopter values for one EDH cluster (non-secret). Copy this file outside the repository, fill it in, and render with: python3 -I edh-on-aws/desktop/render.py --site <file>. Every value here is a neutral placeholder. Location values (the mirror) never change a revision; pai_cli and isaac_lab_image do; the edh block becomes /etc/pai/config.json on every run. See README.md for each key.",
+  "cluster_id": "edh-example",
+  "document_prefix": "physical-ai-dev-edh-edh-example-desktop-",
+  "settings_parameter": "/physical-ai/edh/desktop-software",
+  "pai_cli": {
+    "repository": "https://github.com/example-org/sample-the-physical-ai-toolchain-on-aws.git",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "artifact_s3_uri": "",
+    "artifact_sha256": ""
+  },
+  "isaac_lab_image": {
+    "repository": "",
+    "tag": ""
+  },
+  "isaacsim_archive_mirror_s3_uri": "",
+  "edh": {
+    "endpoint": "https://edh.example.com",
+    "tls_pin_sha256": "",
+    "ca_bundle_b64": "",
+    "region": ""
+  },
+  "subordinate_ids": {
+    "base": 1048576,
+    "uid_offset": 5001,
+    "directory_max_id": 65533
+  },
+  "image_bake_project": "pai-image-bake"
+}

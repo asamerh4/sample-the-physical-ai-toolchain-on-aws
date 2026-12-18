@@ -1,0 +1,6 @@
+# Input of pai-cli.requirements.txt, the hashed lock that stage s60-pai installs on desktops (with --require-hashes).
+# The pai CLI's own dependencies come from the repository's pyproject.toml; setuptools builds its editable install.
+# Regenerate both together from the repository root (see README.md):
+#   uv pip compile pyproject.toml edh-on-aws/desktop/pai-cli.requirements.in --generate-hashes --python-version 3.12 \
+#     --python-platform x86_64-manylinux_2_39 -o edh-on-aws/desktop/pai-cli.requirements.txt
+setuptools>=68

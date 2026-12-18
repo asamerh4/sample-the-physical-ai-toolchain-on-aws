@@ -1,0 +1,14 @@
+[Unit]
+Description=PAI desktop image: match the X configuration to this instance's NVIDIA GPUs
+After=systemd-modules-load.service local-fs.target
+Before=display-manager.service dcvserver.service
+ConditionPathExists=/usr/bin/nvidia-smi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pai-xconfig-busid
+RemainAfterExit=yes
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target
