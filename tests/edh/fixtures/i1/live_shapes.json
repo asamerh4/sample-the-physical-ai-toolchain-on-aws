@@ -1,0 +1,105 @@
+{
+  "_comment": "Envelope and error shapes of EDH 26.11.0, recorded with read-only GET requests and sanitized: user names, token names and hints, IP addresses, ids, request ids and times are placeholders. expect is what pai.edh.client must raise (or ok).",
+  "edh_version": "26.11.0",
+  "cases": [
+    {
+      "name": "tokens_list_ok",
+      "request": {"method": "GET", "path": "/api/user/tokens"},
+      "response": {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "success": true,
+          "message": [
+            {
+              "id": 7,
+              "name": "pai-cli-laptop1",
+              "hint": "edh_TEST...000",
+              "permissions": {"allow": {"/api/user/tokens": ["GET"], "/api/user/tokens/*": ["POST", "DELETE"]}, "deny": {"/api/admin/*": ["*"]}},
+              "expires_at": "2027-01-01T00:00:00.000000Z",
+              "renewable": true,
+              "renewal_count": 0,
+              "max_renewals": 1000,
+              "last_used_at": "2026-12-01T00:00:00.000000Z",
+              "last_used_ip": "192.0.2.10",
+              "created_at": "2026-12-01T00:00:00.000000Z",
+              "created_by": "jdoe"
+            }
+          ]
+        }
+      },
+      "expect": {"ok": true}
+    },
+    {
+      "name": "desktop_list_ok_empty",
+      "request": {"method": "GET", "path": "/api/dcv/virtual_desktops/list", "params": {"is_active": "true"}},
+      "response": {"status": 200, "content_type": "application/json", "body": {"success": true, "message": {}}},
+      "expect": {"ok": true}
+    },
+    {
+      "name": "session_state_unknown_uuid",
+      "request": {"method": "GET", "path": "/api/dcv/virtual_desktops/session_state", "params": {"session_uuid": "00000000-0000-0000-0000-000000000000"}},
+      "response": {"status": 200, "content_type": "application/json", "body": {"success": true, "message": {}}},
+      "expect": {"ok": true}
+    },
+    {
+      "name": "pricing_ok_with_vcpus",
+      "request": {"method": "GET", "path": "/api/cost_management/pricing", "params": {"instance_type": "g6e.4xlarge", "vcpus": "1", "wall_time": "01:00:00"}},
+      "response": {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "success": true,
+          "message": {
+            "compute": {"estimated_on_demand_cost": 3.004, "estimated_reserved_cost": 1.893, "instance_type": "g6e.4xlarge", "nodes": 1, "on_demand_hourly_rate": 3.004, "ondemand": 3.00424, "reserved": 1.89267, "reserved_hourly_rate": 1.893, "reserved_price_is_fallback": false, "vcpus": 1, "walltime": 1.0},
+            "compute_pct": "99.867", "estimated_hourly_cost": 3.008, "estimated_storage_cost": 0.004, "estimated_total_cost": 3.008,
+            "fsx_capacity": "0.000", "root_size": "0.004", "scratch_size": "0.000", "storage_pct": 0.133
+          }
+        }
+      },
+      "expect": {"ok": true}
+    },
+    {
+      "name": "list_missing_is_active",
+      "request": {"method": "GET", "path": "/api/dcv/virtual_desktops/list"},
+      "response": {"status": 400, "content_type": "application/json", "body": {"message": "is_active parameter is missing in the request.   (Request ID: 00000000-0000-0000-0000-000000000000)", "success": false}},
+      "expect": {"exception": "EdhValidationError", "exit": 2, "request_id": "00000000-0000-0000-0000-000000000000"}
+    },
+    {
+      "name": "budget_missing_project",
+      "request": {"method": "GET", "path": "/api/cost_management/budget"},
+      "response": {"status": 400, "content_type": "application/json", "body": {"message": "project_name parameter is missing in the request.   (Request ID: 00000000-0000-0000-0000-000000000000)", "success": false}},
+      "expect": {"exception": "EdhValidationError", "exit": 2, "request_id": "00000000-0000-0000-0000-000000000000"}
+    },
+    {
+      "name": "out_of_scope_401",
+      "request": {"method": "GET", "path": "/api/user/tokens/policy"},
+      "response": {"status": 401, "content_type": "application/json", "body": {"success": false, "message": "Not authorized"}},
+      "expect": {"exception": "EdhAuthError", "exit": 3}
+    },
+    {
+      "name": "unknown_path_plain_404",
+      "request": {"method": "GET", "path": "/api/does-not-exist"},
+      "response": {"status": 404, "content_type": "text/html; charset=utf-8", "body": "Not Found"},
+      "expect": {"exception": "EdhNotFound", "exit": 5}
+    },
+    {
+      "name": "connection_file_not_owned_404",
+      "request": {"method": "GET", "path": "/api/dcv/virtual_desktops/connection_file", "params": {"session_uuid": "00000000-0000-0000-0000-000000000000"}},
+      "response": {"status": 404, "content_type": "application/json", "body": {"success": false, "message": "Session not found or not owned by user"}},
+      "expect": {"exception": "EdhNotFound", "exit": 4}
+    },
+    {
+      "name": "pricing_without_vcpus_unhandled_500",
+      "request": {"method": "GET", "path": "/api/cost_management/pricing", "params": {"instance_type": "g6e.4xlarge"}},
+      "response": {"status": 500, "content_type": "application/json", "body": {"message": "Internal Server Error"}},
+      "expect": {"exception": "EdhServerError", "exit": 5}
+    },
+    {
+      "name": "list_invalid_is_active_unhandled_500",
+      "request": {"method": "GET", "path": "/api/dcv/virtual_desktops/list", "params": {"is_active": "maybe"}},
+      "response": {"status": 500, "content_type": "application/json", "body": {"message": "Internal Server Error"}},
+      "expect": {"exception": "EdhServerError", "exit": 5}
+    }
+  ]
+}

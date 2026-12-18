@@ -1,0 +1,22 @@
+{
+  "allow": {
+    "/api/user/tokens": ["GET"],
+    "/api/user/tokens/*": ["POST", "DELETE"],
+    "/api/user/tokens/policy": ["GET"],
+    "/api/ldap/sudo": ["GET"],
+    "/api/ldap/user": ["GET", "POST", "DELETE"],
+    "/api/ldap/users": ["GET"],
+    "/api/ldap/group": ["PUT"],
+    "/api/user/reset_password": ["POST"],
+    "/api/admin/tokens": ["GET"],
+    "/api/admin/tokens/*": ["DELETE"],
+    "/api/dcv/virtual_desktops/software_stacks": ["GET", "POST", "PUT", "DELETE"],
+    "/api/dcv/virtual_desktops/profiles": ["GET", "POST", "PUT", "DELETE"]
+  },
+  "deny": {
+    "/api/user/tokens": ["POST"],
+    "/api/admin/tokens/*": ["POST", "PUT"],
+    "/api/user/api_key": ["*"],
+    "/api/user/run_command": ["*"]
+  }
+}
