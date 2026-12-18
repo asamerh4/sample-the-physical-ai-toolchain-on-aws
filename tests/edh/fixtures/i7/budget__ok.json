@@ -1,0 +1,26 @@
+{
+  "source": "Written from the EDH 26.11.0 handler code (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/cost_management/budget",
+    "params": {
+      "project_name": "pai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": {
+        "budget_exist": true,
+        "current_spend": 312.5,
+        "forecast_spend": 700.0,
+        "forecast_available": true,
+        "total_budget": 1000.0,
+        "usage_pct": 31.25,
+        "forecast_pct": 70.0
+      }
+    }
+  }
+}

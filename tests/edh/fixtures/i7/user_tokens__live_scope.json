@@ -1,0 +1,151 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/user/tokens",
+    "params": {}
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": [
+        {
+          "id": 42,
+          "name": "pai-cli-jdoe",
+          "hint": "edh_TEST...000",
+          "permissions": {
+            "allow": {
+              "/api/user/tokens": [
+                "GET"
+              ],
+              "/api/user/tokens/*": [
+                "POST",
+                "DELETE"
+              ],
+              "/api/user/resources_permissions": [
+                "GET"
+              ],
+              "/api/projects": [
+                "GET"
+              ],
+              "/api/cost_management/budget": [
+                "GET"
+              ],
+              "/api/cost_management/budgets": [
+                "GET"
+              ],
+              "/api/cost_management/pricing": [
+                "GET"
+              ],
+              "/api/dcv/virtual_desktops/list": [
+                "GET"
+              ],
+              "/api/dcv/virtual_desktops/session_state": [
+                "GET"
+              ],
+              "/api/dcv/virtual_desktops/instance_types": [
+                "GET"
+              ],
+              "/api/dcv/virtual_desktops/instance_type_specs": [
+                "GET"
+              ],
+              "/api/dcv/virtual_desktops/software_stacks": [
+                "GET"
+              ],
+              "/api/dcv/virtual_desktops/profiles": [
+                "GET"
+              ],
+              "/api/dcv/virtual_desktops/connection_file": [
+                "GET"
+              ],
+              "/api/dcv/virtual_desktops/create": [
+                "POST"
+              ],
+              "/api/dcv/virtual_desktops/start": [
+                "PUT"
+              ],
+              "/api/dcv/virtual_desktops/stop": [
+                "PUT"
+              ],
+              "/api/dcv/virtual_desktops/schedule": [
+                "PUT"
+              ],
+              "/api/dcv/virtual_desktops/resize": [
+                "PUT"
+              ],
+              "/api/dcv/virtual_desktops/delete": [
+                "DELETE"
+              ],
+              "/api/dcv/session_sharing/grants": [
+                "GET",
+                "POST"
+              ],
+              "/api/dcv/session_sharing/grants/*": [
+                "DELETE"
+              ],
+              "/api/dcv/session_sharing/profiles": [
+                "GET"
+              ],
+              "/api/dcv/session_sharing/sessions": [
+                "GET"
+              ],
+              "/api/dcv/session_sharing/shared_to_me": [
+                "GET"
+              ],
+              "/api/dcv/session_sharing/users/search": [
+                "GET"
+              ],
+              "/api/dcv/session_sharing/link": [
+                "POST"
+              ],
+              "/api/dcv/session_sharing/connect": [
+                "POST"
+              ],
+              "/api/dcv/session_sharing/connect/*": [
+                "GET"
+              ],
+              "/api/containers/batch/job_queue": [
+                "GET"
+              ],
+              "/api/containers/batch/job_definition": [
+                "GET"
+              ],
+              "/api/containers/batch/jobs": [
+                "GET"
+              ],
+              "/api/containers/batch/job": [
+                "GET",
+                "POST",
+                "DELETE"
+              ]
+            },
+            "deny": {
+              "/api/admin/*": [
+                "*"
+              ],
+              "/api/user/tokens": [
+                "POST"
+              ],
+              "/api/user/api_key": [
+                "*"
+              ],
+              "/api/user/run_command": [
+                "*"
+              ]
+            }
+          },
+          "expires_at": "2027-01-19T10:00:00.000000Z",
+          "renewable": true,
+          "renewal_count": 0,
+          "max_renewals": 1000,
+          "last_used_at": "2026-12-20T10:30:00.000000Z",
+          "last_used_ip": "192.0.2.10",
+          "created_at": "2026-12-20T10:00:00.000000Z",
+          "created_by": "jdoe"
+        }
+      ]
+    }
+  }
+}

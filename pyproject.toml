@@ -16,6 +16,9 @@ dependencies = [
     "opencv-python>=4.8",
     "pandas>=2.0",
     "pyarrow>=14.0",
+    # The job catalog compiler (pai edh catalog compile/validate) and pipeline files; reading the lock needs only
+    # the standard library.
+    "pyyaml>=6",
 ]
 
 [project.optional-dependencies]
@@ -28,6 +31,10 @@ pai = "pai.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["pai*"]
+
+[tool.setuptools.package-data]
+# The EDH token scope documents that `pai edh login` sends (also needed by non-editable installs).
+"pai.edh" = ["scopes/*.json"]
 
 [build-system]
 requires = ["setuptools>=68"]

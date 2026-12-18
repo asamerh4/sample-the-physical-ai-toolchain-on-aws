@@ -23,5 +23,25 @@
     "instanceType": "g6.12xlarge",
     "numNodes": 2,
     "maxvCpus": 96
+  },
+  "edh": {
+    "_comment": "Optional EDH integration (edh-on-aws/README.md). Committed, non-identifying defaults only. Leave clusterId, endpoint, user, caBundle, tlsPinSha256, awsProfile, tokenSecretId, softwareStackId and the reserved block empty in this file: `pai edh login` remembers your cluster, portal and user outside the repository, `pai edh desktop create` picks a stack your EDH projects allow (the one PAI GPU stack, else EDH's default Ubuntu 24.04 x86_64 stack), and PAI_EDH_CLUSTER, PAI_EDH_ENDPOINT, PAI_EDH_USER and PAI_EDH_TLS_PIN_SHA256 override them. Check everything with `pai edh doctor`. `pai edh init` writes a team's own values into this block in the team's fork; never commit them to a public repository.",
+    "clusterId": "",
+    "endpoint": "",
+    "user": "",
+    "caBundle": "",
+    "tlsPinSha256": "",
+    "region": "",
+    "awsProfile": "",
+    "tokenSecretId": "",
+    "availabilityDefault": "workday",
+    "workdayWindow": "08:00-19:00",
+    "scheduleTimezone": "UTC",
+    "softwareStackId": "",
+    "instanceType": "g6e.4xlarge",
+    "fallbackInstanceTypes": ["g6e.8xlarge"],
+    "project": "pai",
+    "reserved": {},
+    "batch": {}
   }
 }
