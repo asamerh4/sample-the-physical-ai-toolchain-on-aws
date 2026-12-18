@@ -1,0 +1,212 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/virtual_desktops/software_stacks",
+    "params": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": {
+        "8": {
+          "id": 8,
+          "stack_name": "Ubuntu 24.04",
+          "ami_id": "ami-00000000000000001",
+          "ami_arch": "arm64",
+          "ami_base_os": "ubuntu2404",
+          "ami_root_disk_size": 0,
+          "created_on": "2026-12-17T13:45:41.963653",
+          "created_by": "SOCA_DEFAULT_INSTALLER",
+          "is_active": true,
+          "deactivated_by": null,
+          "deactivated_on": null,
+          "thumbnail": "",
+          "description": "Default Ubuntu 24.04 (Noble Numbat) image with no additional software installed.",
+          "virtual_desktop_profile_id": 1,
+          "launch_tenancy": "default",
+          "launch_host": "false",
+          "os_family": "linux",
+          "share_scope": "cluster",
+          "hardware_profile_id": null,
+          "volume_acceleration": null,
+          "updated_by": "UNKNOWN",
+          "updated_on": "2026-12-17T13:45:42.979000",
+          "projects": [
+            {
+              "id": 1,
+              "created_on": "2026-12-17T13:45:42.996074",
+              "created_by": "SOCA_DEFAULT_INSTALLER",
+              "deactivated_on": null,
+              "deactivated_by": null,
+              "project_name": "default",
+              "is_active": true,
+              "description": "Default Project, cannot be deleted",
+              "aws_budget": null,
+              "hardware_profile_id": null,
+              "updated_by": null,
+              "updated_on": "2026-12-17T13:45:42.979000"
+            }
+          ],
+          "allowed_aws_budgets": [
+            null
+          ],
+          "allowed_projects": [
+            "default"
+          ],
+          "profile": {
+            "id": 1,
+            "profile_name": "default",
+            "created_on": "2026-12-17T13:45:41.863656",
+            "created_by": "SOCA_DEFAULT_INSTALLER",
+            "deactivated_on": null,
+            "deactivated_by": null,
+            "is_active": true,
+            "description": "Default Virtual Desktop profile, cannot be deleted",
+            "pattern_allowed_instance_types": "m8i-flex.*,m8i.*,m7i-flex.*,m7i.*,c8i.*,c7i.*,c6i.*,r7i.*,c7g.*,c8g.*,m8g.*,r8g.*,g7e.*,g7.*,g6.*,g6f.*,g6e.*,gr6.*,gr6f.*,g5.*,g5g.*,g4dn.*,g4ad.*",
+            "allowed_instance_types": "{\"x86_64\": [\"c6i.large\", \"c6i.8xlarge\", \"c6i.16xlarge\", \"c6i.metal\", \"c6i.xlarge\", \"c6i.2xlarge\", \"c6i.32xlarge\", \"c6i.12xlarge\", \"c6i.4xlarge\", \"c6i.24xlarge\", \"c7i.48xlarge\", \"c7i.metal-48xl\", \"c7i.large\", \"c7i.24xlarge\", \"c7i.8xlarge\", \"c7i.2xlarge\", \"c7i.16xlarge\", \"c7i.metal-24xl\", \"c7i.12xlarge\", \"c7i.xlarge\", \"c7i.4xlarge\", \"c8i.12xlarge\", \"c8i.4xlarge\", \"c8i.large\", \"c8i.xlarge\", \"c8i.metal-96xl\", \"c8i.32xlarge\", \"c8i.24xlarge\", \"c8i.2xlarge\", \"c8i.8xlarge\", \"c8i.48xlarge\", \"c8i.16xlarge\", \"c8i.96xlarge\", \"c8i.metal-48xl\", \"g4dn.4xlarge\", \"g7.2xlarge\", \"g6f.4xlarge\", \"g6f.large\", \"g5.xlarge\", \"g6e.8xlarge\", \"g4dn.16xlarge\", \"g7.48xlarge\", \"g5.16xlarge\", \"gr6.8xlarge\", \"g4dn.8xlarge\", \"g5.48xlarge\", \"g7e.48xlarge\", \"g6e.2xlarge\", \"g6e.xlarge\", \"g4dn.2xlarge\", \"g7.12xlarge\", \"g7e.2xlarge\", \"g4dn.12xlarge\", \"g6.24xlarge\", \"g5.4xlarge\", \"gr6f.4xlarge\", \"g6f.xlarge\", \"g5.12xlarge\", \"g7.24xlarge\", \"g6e.48xlarge\", \"g6e.24xlarge\", \"g4dn.metal\", \"gr6.4xlarge\", \"g7e.12xlarge\", \"g4dn.xlarge\", \"g6.12xlarge\", \"g6.4xlarge\", \"g5.24xlarge\", \"g7.4xlarge\", \"g7e.24xlarge\", \"g6.16xlarge\", \"g7e.4xlarge\", \"g7e.8xlarge\", \"g6e.4xlarge\", \"g6.2xlarge\", \"g5.2xlarge\", \"g6e.16xlarge\", \"g5.8xlarge\", \"g6.48xlarge\", \"g7.8xlarge\", \"g6e.12xlarge\", \"g6f.2xlarge\", \"g6.xlarge\", \"g6.8xlarge\", \"m7i-flex.12xlarge\", \"m7i-flex.large\", \"m7i-flex.2xlarge\", \"m7i.16xlarge\", \"m7i-flex.8xlarge\", \"m7i-flex.16xlarge\", \"m7i-flex.xlarge\", \"m7i-flex.4xlarge\", \"m7i.12xlarge\", \"m7i.4xlarge\", \"m8i.4xlarge\", \"m8i.8xlarge\", \"m7i.2xlarge\", \"m8i-flex.4xlarge\", \"m7i.metal-48xl\", \"m8i.large\", \"m7i.xlarge\", \"m7i.large\", \"m8i-flex.large\", \"m7i.24xlarge\", \"m8i.metal-96xl\", \"m8i.xlarge\", \"m8i.32xlarge\", \"m8i.48xlarge\", \"m8i-flex.12xlarge\", \"m7i.48xlarge\", \"m8i-flex.2xlarge\", \"m7i.8xlarge\", \"m8i-flex.8xlarge\", \"m8i.12xlarge\", \"m8i-flex.xlarge\", \"m8i-flex.16xlarge\", \"m7i.metal-24xl\", \"m8i.24xlarge\", \"m8i.2xlarge\", \"m8i.96xlarge\", \"m8i.metal-48xl\", \"m8i.16xlarge\", \"r7i.4xlarge\", \"r7i.metal-48xl\", \"r7i.24xlarge\", \"r7i.8xlarge\", \"r7i.metal-24xl\", \"r7i.large\", \"r7i.48xlarge\", \"r7i.2xlarge\", \"r7i.xlarge\", \"r7i.16xlarge\", \"r7i.12xlarge\"], \"arm64\": [\"c7g.4xlarge\", \"c8g.2xlarge\", \"c7g.medium\", \"c8g.metal-24xl\", \"c8g.4xlarge\", \"c8g.medium\", \"c7g.xlarge\", \"c8g.48xlarge\", \"c7g.8xlarge\", \"c7g.2xlarge\", \"c7g.large\", \"c8g.24xlarge\", \"c7g.12xlarge\", \"c8g.8xlarge\", \"c8g.16xlarge\", \"c7g.metal\", \"c7g.16xlarge\", \"c8g.12xlarge\", \"c8g.large\", \"c8g.metal-48xl\", \"c8g.xlarge\", \"g5g.4xlarge\", \"g5g.2xlarge\", \"g5g.8xlarge\", \"g5g.xlarge\", \"g5g.metal\", \"g5g.16xlarge\", \"m8g.xlarge\", \"m8g.24xlarge\", \"m8g.metal-48xl\", \"m8g.4xlarge\", \"m8g.large\", \"m8g.8xlarge\", \"m8g.12xlarge\", \"m8g.medium\", \"m8g.metal-24xl\", \"m8g.48xlarge\", \"m8g.16xlarge\", \"m8g.2xlarge\", \"r8g.metal-24xl\", \"r8g.4xlarge\", \"r8g.metal-48xl\", \"r8g.2xlarge\", \"r8g.8xlarge\", \"r8g.large\", \"r8g.48xlarge\", \"r8g.medium\", \"r8g.24xlarge\", \"r8g.16xlarge\", \"r8g.12xlarge\", \"r8g.xlarge\"], \"i386\": []}",
+            "allowed_subnet_ids": "subnet-example1,subnet-example2,subnet-example3",
+            "max_root_size": 1000,
+            "updated_by": null,
+            "updated_on": "2026-12-17T13:45:41.184098"
+          },
+          "project_ids": [
+            1
+          ]
+        },
+        "15": {
+          "id": 15,
+          "stack_name": "Ubuntu 22.04",
+          "ami_id": "ami-00000000000000002",
+          "ami_arch": "x86_64",
+          "ami_base_os": "ubuntu2204",
+          "ami_root_disk_size": 0,
+          "created_on": "2026-12-17T13:45:41.975425",
+          "created_by": "SOCA_DEFAULT_INSTALLER",
+          "is_active": true,
+          "deactivated_by": null,
+          "deactivated_on": null,
+          "thumbnail": "",
+          "description": "Default Ubuntu 22.04 (Jammy Jellyfish) image with no additional software installed.",
+          "virtual_desktop_profile_id": 1,
+          "launch_tenancy": "default",
+          "launch_host": "false",
+          "os_family": "linux",
+          "share_scope": "cluster",
+          "hardware_profile_id": null,
+          "volume_acceleration": null,
+          "updated_by": "UNKNOWN",
+          "updated_on": "2026-12-17T13:45:42.979000",
+          "projects": [
+            {
+              "id": 1,
+              "created_on": "2026-12-17T13:45:42.996074",
+              "created_by": "SOCA_DEFAULT_INSTALLER",
+              "deactivated_on": null,
+              "deactivated_by": null,
+              "project_name": "default",
+              "is_active": true,
+              "description": "Default Project, cannot be deleted",
+              "aws_budget": null,
+              "hardware_profile_id": null,
+              "updated_by": null,
+              "updated_on": "2026-12-17T13:45:42.979000"
+            }
+          ],
+          "allowed_aws_budgets": [
+            null
+          ],
+          "allowed_projects": [
+            "default"
+          ],
+          "profile": {
+            "id": 1,
+            "profile_name": "default",
+            "created_on": "2026-12-17T13:45:41.863656",
+            "created_by": "SOCA_DEFAULT_INSTALLER",
+            "deactivated_on": null,
+            "deactivated_by": null,
+            "is_active": true,
+            "description": "Default Virtual Desktop profile, cannot be deleted",
+            "pattern_allowed_instance_types": "m8i-flex.*,m8i.*,m7i-flex.*,m7i.*,c8i.*,c7i.*,c6i.*,r7i.*,c7g.*,c8g.*,m8g.*,r8g.*,g7e.*,g7.*,g6.*,g6f.*,g6e.*,gr6.*,gr6f.*,g5.*,g5g.*,g4dn.*,g4ad.*",
+            "allowed_instance_types": "{\"x86_64\": [\"c6i.large\", \"c6i.8xlarge\", \"c6i.16xlarge\", \"c6i.metal\", \"c6i.xlarge\", \"c6i.2xlarge\", \"c6i.32xlarge\", \"c6i.12xlarge\", \"c6i.4xlarge\", \"c6i.24xlarge\", \"c7i.48xlarge\", \"c7i.metal-48xl\", \"c7i.large\", \"c7i.24xlarge\", \"c7i.8xlarge\", \"c7i.2xlarge\", \"c7i.16xlarge\", \"c7i.metal-24xl\", \"c7i.12xlarge\", \"c7i.xlarge\", \"c7i.4xlarge\", \"c8i.12xlarge\", \"c8i.4xlarge\", \"c8i.large\", \"c8i.xlarge\", \"c8i.metal-96xl\", \"c8i.32xlarge\", \"c8i.24xlarge\", \"c8i.2xlarge\", \"c8i.8xlarge\", \"c8i.48xlarge\", \"c8i.16xlarge\", \"c8i.96xlarge\", \"c8i.metal-48xl\", \"g4dn.4xlarge\", \"g7.2xlarge\", \"g6f.4xlarge\", \"g6f.large\", \"g5.xlarge\", \"g6e.8xlarge\", \"g4dn.16xlarge\", \"g7.48xlarge\", \"g5.16xlarge\", \"gr6.8xlarge\", \"g4dn.8xlarge\", \"g5.48xlarge\", \"g7e.48xlarge\", \"g6e.2xlarge\", \"g6e.xlarge\", \"g4dn.2xlarge\", \"g7.12xlarge\", \"g7e.2xlarge\", \"g4dn.12xlarge\", \"g6.24xlarge\", \"g5.4xlarge\", \"gr6f.4xlarge\", \"g6f.xlarge\", \"g5.12xlarge\", \"g7.24xlarge\", \"g6e.48xlarge\", \"g6e.24xlarge\", \"g4dn.metal\", \"gr6.4xlarge\", \"g7e.12xlarge\", \"g4dn.xlarge\", \"g6.12xlarge\", \"g6.4xlarge\", \"g5.24xlarge\", \"g7.4xlarge\", \"g7e.24xlarge\", \"g6.16xlarge\", \"g7e.4xlarge\", \"g7e.8xlarge\", \"g6e.4xlarge\", \"g6.2xlarge\", \"g5.2xlarge\", \"g6e.16xlarge\", \"g5.8xlarge\", \"g6.48xlarge\", \"g7.8xlarge\", \"g6e.12xlarge\", \"g6f.2xlarge\", \"g6.xlarge\", \"g6.8xlarge\", \"m7i-flex.12xlarge\", \"m7i-flex.large\", \"m7i-flex.2xlarge\", \"m7i.16xlarge\", \"m7i-flex.8xlarge\", \"m7i-flex.16xlarge\", \"m7i-flex.xlarge\", \"m7i-flex.4xlarge\", \"m7i.12xlarge\", \"m7i.4xlarge\", \"m8i.4xlarge\", \"m8i.8xlarge\", \"m7i.2xlarge\", \"m8i-flex.4xlarge\", \"m7i.metal-48xl\", \"m8i.large\", \"m7i.xlarge\", \"m7i.large\", \"m8i-flex.large\", \"m7i.24xlarge\", \"m8i.metal-96xl\", \"m8i.xlarge\", \"m8i.32xlarge\", \"m8i.48xlarge\", \"m8i-flex.12xlarge\", \"m7i.48xlarge\", \"m8i-flex.2xlarge\", \"m7i.8xlarge\", \"m8i-flex.8xlarge\", \"m8i.12xlarge\", \"m8i-flex.xlarge\", \"m8i-flex.16xlarge\", \"m7i.metal-24xl\", \"m8i.24xlarge\", \"m8i.2xlarge\", \"m8i.96xlarge\", \"m8i.metal-48xl\", \"m8i.16xlarge\", \"r7i.4xlarge\", \"r7i.metal-48xl\", \"r7i.24xlarge\", \"r7i.8xlarge\", \"r7i.metal-24xl\", \"r7i.large\", \"r7i.48xlarge\", \"r7i.2xlarge\", \"r7i.xlarge\", \"r7i.16xlarge\", \"r7i.12xlarge\"], \"arm64\": [\"c7g.4xlarge\", \"c8g.2xlarge\", \"c7g.medium\", \"c8g.metal-24xl\", \"c8g.4xlarge\", \"c8g.medium\", \"c7g.xlarge\", \"c8g.48xlarge\", \"c7g.8xlarge\", \"c7g.2xlarge\", \"c7g.large\", \"c8g.24xlarge\", \"c7g.12xlarge\", \"c8g.8xlarge\", \"c8g.16xlarge\", \"c7g.metal\", \"c7g.16xlarge\", \"c8g.12xlarge\", \"c8g.large\", \"c8g.metal-48xl\", \"c8g.xlarge\", \"g5g.4xlarge\", \"g5g.2xlarge\", \"g5g.8xlarge\", \"g5g.xlarge\", \"g5g.metal\", \"g5g.16xlarge\", \"m8g.xlarge\", \"m8g.24xlarge\", \"m8g.metal-48xl\", \"m8g.4xlarge\", \"m8g.large\", \"m8g.8xlarge\", \"m8g.12xlarge\", \"m8g.medium\", \"m8g.metal-24xl\", \"m8g.48xlarge\", \"m8g.16xlarge\", \"m8g.2xlarge\", \"r8g.metal-24xl\", \"r8g.4xlarge\", \"r8g.metal-48xl\", \"r8g.2xlarge\", \"r8g.8xlarge\", \"r8g.large\", \"r8g.48xlarge\", \"r8g.medium\", \"r8g.24xlarge\", \"r8g.16xlarge\", \"r8g.12xlarge\", \"r8g.xlarge\"], \"i386\": []}",
+            "allowed_subnet_ids": "subnet-example1,subnet-example2,subnet-example3",
+            "max_root_size": 1000,
+            "updated_by": null,
+            "updated_on": "2026-12-17T13:45:41.184098"
+          },
+          "project_ids": [
+            1
+          ]
+        },
+        "16": {
+          "id": 16,
+          "stack_name": "Ubuntu 24.04",
+          "ami_id": "ami-00000000000000003",
+          "ami_arch": "x86_64",
+          "ami_base_os": "ubuntu2404",
+          "ami_root_disk_size": 0,
+          "created_on": "2026-12-17T13:45:41.975449",
+          "created_by": "SOCA_DEFAULT_INSTALLER",
+          "is_active": true,
+          "deactivated_by": null,
+          "deactivated_on": null,
+          "thumbnail": "",
+          "description": "Default Ubuntu 24.04 (Noble Numbat) image with no additional software installed.",
+          "virtual_desktop_profile_id": 1,
+          "launch_tenancy": "default",
+          "launch_host": "false",
+          "os_family": "linux",
+          "share_scope": "cluster",
+          "hardware_profile_id": null,
+          "volume_acceleration": null,
+          "updated_by": "UNKNOWN",
+          "updated_on": "2026-12-17T13:45:42.979000",
+          "projects": [
+            {
+              "id": 1,
+              "created_on": "2026-12-17T13:45:42.996074",
+              "created_by": "SOCA_DEFAULT_INSTALLER",
+              "deactivated_on": null,
+              "deactivated_by": null,
+              "project_name": "default",
+              "is_active": true,
+              "description": "Default Project, cannot be deleted",
+              "aws_budget": null,
+              "hardware_profile_id": null,
+              "updated_by": null,
+              "updated_on": "2026-12-17T13:45:42.979000"
+            }
+          ],
+          "allowed_aws_budgets": [
+            null
+          ],
+          "allowed_projects": [
+            "default"
+          ],
+          "profile": {
+            "id": 1,
+            "profile_name": "default",
+            "created_on": "2026-12-17T13:45:41.863656",
+            "created_by": "SOCA_DEFAULT_INSTALLER",
+            "deactivated_on": null,
+            "deactivated_by": null,
+            "is_active": true,
+            "description": "Default Virtual Desktop profile, cannot be deleted",
+            "pattern_allowed_instance_types": "m8i-flex.*,m8i.*,m7i-flex.*,m7i.*,c8i.*,c7i.*,c6i.*,r7i.*,c7g.*,c8g.*,m8g.*,r8g.*,g7e.*,g7.*,g6.*,g6f.*,g6e.*,gr6.*,gr6f.*,g5.*,g5g.*,g4dn.*,g4ad.*",
+            "allowed_instance_types": "{\"x86_64\": [\"c6i.large\", \"c6i.8xlarge\", \"c6i.16xlarge\", \"c6i.metal\", \"c6i.xlarge\", \"c6i.2xlarge\", \"c6i.32xlarge\", \"c6i.12xlarge\", \"c6i.4xlarge\", \"c6i.24xlarge\", \"c7i.48xlarge\", \"c7i.metal-48xl\", \"c7i.large\", \"c7i.24xlarge\", \"c7i.8xlarge\", \"c7i.2xlarge\", \"c7i.16xlarge\", \"c7i.metal-24xl\", \"c7i.12xlarge\", \"c7i.xlarge\", \"c7i.4xlarge\", \"c8i.12xlarge\", \"c8i.4xlarge\", \"c8i.large\", \"c8i.xlarge\", \"c8i.metal-96xl\", \"c8i.32xlarge\", \"c8i.24xlarge\", \"c8i.2xlarge\", \"c8i.8xlarge\", \"c8i.48xlarge\", \"c8i.16xlarge\", \"c8i.96xlarge\", \"c8i.metal-48xl\", \"g4dn.4xlarge\", \"g7.2xlarge\", \"g6f.4xlarge\", \"g6f.large\", \"g5.xlarge\", \"g6e.8xlarge\", \"g4dn.16xlarge\", \"g7.48xlarge\", \"g5.16xlarge\", \"gr6.8xlarge\", \"g4dn.8xlarge\", \"g5.48xlarge\", \"g7e.48xlarge\", \"g6e.2xlarge\", \"g6e.xlarge\", \"g4dn.2xlarge\", \"g7.12xlarge\", \"g7e.2xlarge\", \"g4dn.12xlarge\", \"g6.24xlarge\", \"g5.4xlarge\", \"gr6f.4xlarge\", \"g6f.xlarge\", \"g5.12xlarge\", \"g7.24xlarge\", \"g6e.48xlarge\", \"g6e.24xlarge\", \"g4dn.metal\", \"gr6.4xlarge\", \"g7e.12xlarge\", \"g4dn.xlarge\", \"g6.12xlarge\", \"g6.4xlarge\", \"g5.24xlarge\", \"g7.4xlarge\", \"g7e.24xlarge\", \"g6.16xlarge\", \"g7e.4xlarge\", \"g7e.8xlarge\", \"g6e.4xlarge\", \"g6.2xlarge\", \"g5.2xlarge\", \"g6e.16xlarge\", \"g5.8xlarge\", \"g6.48xlarge\", \"g7.8xlarge\", \"g6e.12xlarge\", \"g6f.2xlarge\", \"g6.xlarge\", \"g6.8xlarge\", \"m7i-flex.12xlarge\", \"m7i-flex.large\", \"m7i-flex.2xlarge\", \"m7i.16xlarge\", \"m7i-flex.8xlarge\", \"m7i-flex.16xlarge\", \"m7i-flex.xlarge\", \"m7i-flex.4xlarge\", \"m7i.12xlarge\", \"m7i.4xlarge\", \"m8i.4xlarge\", \"m8i.8xlarge\", \"m7i.2xlarge\", \"m8i-flex.4xlarge\", \"m7i.metal-48xl\", \"m8i.large\", \"m7i.xlarge\", \"m7i.large\", \"m8i-flex.large\", \"m7i.24xlarge\", \"m8i.metal-96xl\", \"m8i.xlarge\", \"m8i.32xlarge\", \"m8i.48xlarge\", \"m8i-flex.12xlarge\", \"m7i.48xlarge\", \"m8i-flex.2xlarge\", \"m7i.8xlarge\", \"m8i-flex.8xlarge\", \"m8i.12xlarge\", \"m8i-flex.xlarge\", \"m8i-flex.16xlarge\", \"m7i.metal-24xl\", \"m8i.24xlarge\", \"m8i.2xlarge\", \"m8i.96xlarge\", \"m8i.metal-48xl\", \"m8i.16xlarge\", \"r7i.4xlarge\", \"r7i.metal-48xl\", \"r7i.24xlarge\", \"r7i.8xlarge\", \"r7i.metal-24xl\", \"r7i.large\", \"r7i.48xlarge\", \"r7i.2xlarge\", \"r7i.xlarge\", \"r7i.16xlarge\", \"r7i.12xlarge\"], \"arm64\": [\"c7g.4xlarge\", \"c8g.2xlarge\", \"c7g.medium\", \"c8g.metal-24xl\", \"c8g.4xlarge\", \"c8g.medium\", \"c7g.xlarge\", \"c8g.48xlarge\", \"c7g.8xlarge\", \"c7g.2xlarge\", \"c7g.large\", \"c8g.24xlarge\", \"c7g.12xlarge\", \"c8g.8xlarge\", \"c8g.16xlarge\", \"c7g.metal\", \"c7g.16xlarge\", \"c8g.12xlarge\", \"c8g.large\", \"c8g.metal-48xl\", \"c8g.xlarge\", \"g5g.4xlarge\", \"g5g.2xlarge\", \"g5g.8xlarge\", \"g5g.xlarge\", \"g5g.metal\", \"g5g.16xlarge\", \"m8g.xlarge\", \"m8g.24xlarge\", \"m8g.metal-48xl\", \"m8g.4xlarge\", \"m8g.large\", \"m8g.8xlarge\", \"m8g.12xlarge\", \"m8g.medium\", \"m8g.metal-24xl\", \"m8g.48xlarge\", \"m8g.16xlarge\", \"m8g.2xlarge\", \"r8g.metal-24xl\", \"r8g.4xlarge\", \"r8g.metal-48xl\", \"r8g.2xlarge\", \"r8g.8xlarge\", \"r8g.large\", \"r8g.48xlarge\", \"r8g.medium\", \"r8g.24xlarge\", \"r8g.16xlarge\", \"r8g.12xlarge\", \"r8g.xlarge\"], \"i386\": []}",
+            "allowed_subnet_ids": "subnet-example1,subnet-example2,subnet-example3",
+            "max_root_size": 1000,
+            "updated_by": null,
+            "updated_on": "2026-12-17T13:45:41.184098"
+          },
+          "project_ids": [
+            1
+          ]
+        }
+      }
+    }
+  }
+}

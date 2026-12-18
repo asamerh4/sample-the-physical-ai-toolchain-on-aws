@@ -1,0 +1,19 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/user/resources_permissions",
+    "params": {
+      "virtual_desktops": "all",
+      "exclude_columns": "thumbnail"
+    }
+  },
+  "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": {
+      "message": " Unable to retrieve information for user jdoe due to Not authorized  (Request ID: 00000000-0000-4000-8000-000000000f02)",
+      "success": false
+    }
+  }
+}

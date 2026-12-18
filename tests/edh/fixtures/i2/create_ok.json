@@ -1,0 +1,15 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "POST",
+    "path": "/api/dcv/virtual_desktops/create"
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": "Session isaac02 started successfully."
+    }
+  }
+}

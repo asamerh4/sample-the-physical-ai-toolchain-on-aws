@@ -1,0 +1,59 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/virtual_desktops/instance_type_specs",
+    "params": {
+      "instance_types": "g6e.12xlarge,g6e.4xlarge,g6e.8xlarge,g7.8xlarge"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": {
+        "g6e.4xlarge": {
+          "type": "g6e.4xlarge",
+          "vcpu": 16,
+          "mem_gib": 128,
+          "gpu": 1,
+          "gpu_name": "NVIDIA L40S",
+          "gpu_mem_gib": 45,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        },
+        "g6e.8xlarge": {
+          "type": "g6e.8xlarge",
+          "vcpu": 32,
+          "mem_gib": 256,
+          "gpu": 1,
+          "gpu_name": "NVIDIA L40S",
+          "gpu_mem_gib": 45,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        },
+        "g6e.12xlarge": {
+          "type": "g6e.12xlarge",
+          "vcpu": 48,
+          "mem_gib": 384,
+          "gpu": 4,
+          "gpu_name": "NVIDIA L40S",
+          "gpu_mem_gib": 45,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        },
+        "g7.8xlarge": {
+          "type": "g7.8xlarge",
+          "vcpu": 32,
+          "mem_gib": 128,
+          "gpu": 1,
+          "gpu_name": "NVIDIA RTX PRO 4500",
+          "gpu_mem_gib": 32,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        }
+      }
+    }
+  }
+}

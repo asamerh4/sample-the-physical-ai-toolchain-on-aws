@@ -1,0 +1,18 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "PUT",
+    "path": "/api/dcv/virtual_desktops/start",
+    "form": {
+      "session_uuid": "00000000-0000-4000-8000-0000000000d2"
+    }
+  },
+  "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": {
+      "success": false,
+      "message": "Unable to Restart Desktop 00000000-0000-4000-8000-0000000000d2 (owner: jdoe):  Unable to start instance due to An error occurred (InsufficientInstanceCapacity) when calling the StartInstances operation: We currently do not have sufficient g6e.4xlarge capacity in the Availability Zone you requested. (Request ID: 00000000-0000-4000-8000-000000000e01)"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/virtual_desktops/list",
+    "params": {
+      "is_active": "false"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": {},
+      "success": true
+    }
+  }
+}
