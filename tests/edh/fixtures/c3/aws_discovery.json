@@ -1,0 +1,43 @@
+{
+  "_comment": "Read-only AWS answers next to an EDH 26.11.0 cluster, in the shapes of the AWS APIs and of EDH's SSM tree (every value a Standard String; lists stored as Python literals), sanitized: placeholders only. init asks for the keys it uses by name, so it never reads the synthetic SecureString entry or the keys it does not use (AWSAccountId, ControllerPrivateIP). The tests replace LoadBalancerDNSName with the local portal stand-in.",
+  "region": "eu-west-1",
+  "cluster_id": "edh-example",
+  "ssm_parameters": [
+    {"Name": "/edh/edh-example/cdk_completed", "Type": "String", "Value": "true", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/AWSAccountId", "Type": "String", "Value": "111122223333", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/VpcId", "Type": "String", "Value": "vpc-11111111111111111", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/PublicSubnets", "Type": "String", "Value": "['subnet-11111111111111111', 'subnet-22222222222222222']", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/PrivateSubnets", "Type": "String", "Value": "['subnet-33333333333333333', 'subnet-44444444444444444']", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/ControllerPrivateIP", "Type": "String", "Value": "192.0.2.10", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/ControllerSecurityGroup", "Type": "String", "Value": "sg-11111111111111111", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/ControllerIAMRole", "Type": "String", "Value": "edh-example-ControllerRole-EXAMPLE", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/ControllerIAMRoleArn", "Type": "String", "Value": "arn:aws:iam::111122223333:role/edh-example-ControllerRole-EXAMPLE", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/ComputeNodeIAMRole", "Type": "String", "Value": "edh-example-ComputeNodeRole-EXAMPLE", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/VdiNodeIAMRole", "Type": "String", "Value": "edh-example-VdiNodeRole-EXAMPLE", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/ClusterId", "Type": "String", "Value": "edh-example", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/Version", "Type": "String", "Value": "26.11.0", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/Region", "Type": "String", "Value": "eu-west-1", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/BaseOS", "Type": "String", "Value": "amazonlinux2023", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/LoadBalancerDNSName", "Type": "String", "Value": "portal.edh.example.com", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/DCVEntryPointDNSName", "Type": "String", "Value": "portal.edh.example.com", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/ControllerWebUIUrl", "Type": "String", "Value": "https://192.0.2.10:8443", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/DCVAllowPreviousGenerations", "Type": "String", "Value": "False", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/DCVAllowedInstances", "Type": "String", "Value": "['m7i.*', 'c7i.*', 'g7e.*', 'g7.*', 'g6.*', 'g6e.*']", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/DCVDeniedInstances", "Type": "String", "Value": "['*.48xlarge']", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/ExampleSecureValue", "Type": "SecureString", "Value": "ciphertext-example", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/configuration/FeatureFlags/AsyncPlacement", "Type": "String", "Value": "false", "Version": 1, "DataType": "text"},
+    {"Name": "/edh/edh-example/dcv/high_scale_enabled", "Type": "String", "Value": "true", "Version": 1, "DataType": "text"}
+  ],
+  "describe_subnets": {
+    "Subnets": [
+      {"SubnetId": "subnet-33333333333333333", "VpcId": "vpc-11111111111111111", "AvailabilityZone": "eu-west-1a", "AvailabilityZoneId": "euw1-az1", "State": "available", "MapPublicIpOnLaunch": false},
+      {"SubnetId": "subnet-44444444444444444", "VpcId": "vpc-11111111111111111", "AvailabilityZone": "eu-west-1b", "AvailabilityZoneId": "euw1-az2", "State": "available", "MapPublicIpOnLaunch": false}
+    ]
+  },
+  "price_list_get_products": {
+    "FormatVersion": "aws_v1",
+    "PriceList": [
+      "{\"product\": {\"productFamily\": \"Compute Instance\", \"attributes\": {\"instanceType\": \"g6e.4xlarge\", \"regionCode\": \"<region>\", \"operatingSystem\": \"Linux\", \"tenancy\": \"Shared\", \"preInstalledSw\": \"NA\", \"capacitystatus\": \"Used\", \"licenseModel\": \"No License required\", \"vcpu\": \"16\"}, \"sku\": \"EXAMPLESKU\"}, \"serviceCode\": \"AmazonEC2\", \"terms\": {\"Reserved\": {\"EXAMPLESKU.RESERVED\": {\"priceDimensions\": {\"EXAMPLESKU.RESERVED.HRS\": {\"unit\": \"Hrs\", \"description\": \"Linux/UNIX (Amazon VPC), g6e.4xlarge reserved instance applied\", \"pricePerUnit\": {\"USD\": \"1.5000000000\"}}}, \"termAttributes\": {\"LeaseContractLength\": \"1yr\", \"OfferingClass\": \"standard\", \"PurchaseOption\": \"No Upfront\"}}}, \"OnDemand\": {\"EXAMPLESKU.ONDEMAND\": {\"priceDimensions\": {\"EXAMPLESKU.ONDEMAND.HRS\": {\"unit\": \"Hrs\", \"description\": \"$3.00424 per On Demand Linux g6e.4xlarge Instance Hour\", \"pricePerUnit\": {\"USD\": \"3.0042400000\"}}}, \"termAttributes\": {}}}}}"
+    ]
+  }
+}

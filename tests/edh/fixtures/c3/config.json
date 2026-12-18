@@ -1,0 +1,40 @@
+{
+  "_comment": "A config.json shaped like the repository's (upstream PAI keys and the committed edh block with non-identifying defaults), for the `pai edh init` tests. Synthetic values only.",
+  "aws": {
+    "region": "eu-west-1"
+  },
+  "workstation": {
+    "instanceType": "g6e.4xlarge",
+    "amiMapping": {
+      "eu-west-1": "ami-0aaaaaaaaaaaaaaa1"
+    },
+    "volumeSizeGb": 512,
+    "allowedCidr": "",
+    "dcvPort": 8443
+  },
+  "batch": {
+    "instanceType": "g6.12xlarge",
+    "numNodes": 2,
+    "maxvCpus": 96
+  },
+  "edh": {
+    "_comment": "Optional EDH integration. Committed, non-identifying defaults only.",
+    "clusterId": "",
+    "endpoint": "",
+    "user": "",
+    "caBundle": "",
+    "tlsPinSha256": "",
+    "region": "",
+    "awsProfile": "",
+    "tokenSecretId": "",
+    "availabilityDefault": "workday",
+    "workdayWindow": "08:00-19:00",
+    "scheduleTimezone": "UTC",
+    "softwareStackId": "",
+    "instanceType": "g6e.4xlarge",
+    "fallbackInstanceTypes": ["g6e.8xlarge"],
+    "project": "pai",
+    "reserved": {},
+    "batch": {}
+  }
+}

@@ -1,0 +1,6 @@
+# Bulk onboarding example: one user per line, header first. Lines starting with # are ignored.
+user,email,first_name,last_name,sudo,groups
+alice,alice@example.com,Alice,Example,no,pai-users
+bob,bob@example.com,"Mary Ann",Example,no,pai-users;pai-viewers
+
+Carol,carol@example.com,,,yes,
