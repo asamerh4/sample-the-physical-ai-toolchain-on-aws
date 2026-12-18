@@ -31,7 +31,7 @@ With this component:
   whoever installs EDH and PAI applies them once with their own admin rights (the one-time setup), and
   `pai edh admin bundle verify --aws` and `pai edh doctor` check every one of them.
 
-Contents: [Requirements](#requirements) · [Quick start](#quick-start) · [Configuration](#configuration) ·
+Contents: [Architecture](#architecture) · [Requirements](#requirements) · [Quick start](#quick-start) · [Configuration](#configuration) ·
 [Credentials](#credentials) · [TLS and certificate pinning](#tls-and-certificate-pinning) ·
 [GPU desktops: stacks, sizes and availability](#gpu-desktops-stacks-sizes-and-availability) ·
 [PAI software on desktops](#pai-software-on-desktops) · [Training through EDH](#training-through-edh) ·
@@ -43,6 +43,28 @@ Guides: [adoption](docs/adoption.md) (a new team, end to end, without an operato
 (new users and the people who add them) · [user guide](docs/user-guide.md) (engineers) ·
 [Run PAI training through EDH](docs/training-jobs.md) (the developer guide for jobs) ·
 [one-time setup guide](docs/one-time-setup.md) (whoever installs EDH and PAI).
+
+## Architecture
+
+The three diagrams show how the Physical AI Toolchain (PAI) uses an existing EDH cluster in the same AWS account and Region: Figure 1 is the overview, and Figures 2 and 3 zoom into GPU desktops and training jobs. In each diagram, the EDH-owned and PAI-owned boxes show who owns what, the numbered circles match the numbered steps on the right, arrows point from the caller to what it calls, and arrow labels name the identity or permission behind the call.
+
+<p align="center">
+  <img src="docs/images/architecture-overview.png" alt="Overview diagram in one AWS account and Region: engineers, the DCV client and the installer on the left; a column for the engineer's own AWS identity with Systems Manager Run Command; an EDH-owned box with the portal load balancer, the controller, the DCV Connection Gateway and the GPU desktops; and a PAI-owned box with AWS Batch, Amazon EKS, the job catalog, Amazon S3, Amazon ECR, Amazon CloudWatch and AWS Budgets. EDH's controller role calls into PAI, and the one-time setup runs along the bottom." width="1200"/>
+</p>
+
+**Figure 1. Overview: what EDH owns and what PAI owns.** EDH owns the portal with its controller, the DCV Connection Gateway, and the GPU desktops with their NVIDIA GRID driver; PAI owns the AWS Batch compute, an optional Amazon EKS cluster, the job catalog, the images in Amazon ECR, the data in Amazon S3, the install and AWS Batch job logs, and the desktop budget. Engineers use their EDH account for desktops and training jobs and their own AWS identity to install the PAI software through AWS Systems Manager Run Command, and the three arrows from EDH into PAI are calls by EDH's controller role: the budget check before a new desktop, AWS Batch jobs under PAI's submit policy, and Amazon EKS jobs through PAI's access entry. Whoever installs EDH and PAI does the one-time setup shown along the bottom, adding a PAI address range to EDH's network and attaching PAI's policies to EDH's roles; apart from this setup, PAI's Terraform changes nothing that EDH owns, and afterwards engineers serve themselves.
+
+<p align="center">
+  <img src="docs/images/architecture-gpu-desktops.png" alt="Diagram of a GPU desktop: engineers reach EDH's portal load balancer and controller, which launches the desktop in the EDH-owned box. The DCV client connects through EDH's DCV Connection Gateway to the DCV server, and the pai edh command line calls Systems Manager Run Command, which reaches the desktop's Systems Manager Agent; the agent runs PAI's install stages for Isaac Sim, Isaac Lab and rootless Podman next to EDH's NVIDIA GRID driver. The PAI-owned box on the right holds an optional desktop image, Amazon S3, Amazon CloudWatch and Amazon ECR." width="1200"/>
+</p>
+
+**Figure 2. GPU desktops: EDH runs them, PAI adds the software.** Engineers create a private GPU desktop in the EDH portal or with `pai edh desktop create`; it runs EDH's Ubuntu 24.04 software stack on a G6e or G7 instance, EDH's bootstrap sets up the NVIDIA GRID driver and the AWS Systems Manager Agent, and the DCV client connects through EDH's DCV Connection Gateway. With their own AWS identity, engineers then run `pai edh desktop install`, which sends PAI's setup document to the agent through AWS Systems Manager Run Command, never through Amazon EC2 user data; the document checks EDH's driver without replacing it and installs NVIDIA Isaac Sim, NVIDIA Isaac Lab, rootless Podman for PAI containers and the `pai` command-line tool in stages that a re-run skips when unchanged. PAI's install policy allows only PAI's documents on this EDH cluster's desktops, and a team can limit it to each engineer's own desktops; EDH's shared desktop role writes the install output to Amazon CloudWatch, and a read-only PAI policy lets it pull PAI images from Amazon ECR.
+
+<p align="center">
+  <img src="docs/images/architecture-training-jobs.png" alt="Diagram of training jobs: engineers reach EDH's portal load balancer and controller in the EDH-owned box. The controller role submits jobs to PAI's AWS Batch queues and to the edh-jobs namespace on Amazon EKS, which admission policies guard; jobs run on PAI's GPU compute and write to Amazon S3. The PAI-owned box also holds the job catalog, Parameter Store, Amazon ECR and Amazon CloudWatch." width="1200"/>
+</p>
+
+**Figure 3. Training jobs: EDH submits them, PAI runs them.** Engineers need only their EDH sign-in to launch training and evaluation jobs from PAI's reviewed job catalog, in the EDH portal or with `pai edh run`, and EDH records the signed-in engineer as the owner of every job. EDH's controller role submits to PAI's AWS Batch queues under a tag-based submit policy that the one-time setup attaches, and to PAI's optional Amazon EKS cluster through an access entry whose Kubernetes group may manage only jobs in one namespace, where admission policies give each job its GPU shape and refuse every other job. Each AWS Batch job runs with its catalog entry's job role and each Amazon EKS job with one shared role for the namespace; jobs run PAI images from Amazon ECR, pinned by digest, and write their outputs and run records, including logs, to Amazon S3, while Amazon CloudWatch also keeps the AWS Batch job logs.
 
 ## How it fits together
 
