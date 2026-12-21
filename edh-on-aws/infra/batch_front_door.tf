@@ -251,9 +251,10 @@ resource "aws_batch_job_definition" "catalog" {
   name                  = "${local.bfd_prefix}${each.key}"
   type                  = "container"
   platform_capabilities = ["EC2"]
-  # Job and definition tags reach the ECS task, so EDH's edh:JobOwner tag on the job names the submitting user
-  # there as well.
-  propagate_tags = true
+  # No tag propagation: with it, AWS Batch counts the definition's tags as tags that EDH's controller role puts
+  # on the new job, and the submit policy lets EDH set only edh:ClusterId and edh:JobOwner (a real submission was
+  # refused with AccessDenied). The owner stays on the job itself, where the run wrapper reads it.
+  propagate_tags = false
   # A new revision replaces the previous one, so EDH's list shows one revision per entry; submitted jobs keep
   # running on the revision they were submitted with.
   deregister_on_new_revision = true
@@ -338,6 +339,16 @@ locals {
         }
       },
       {
+        # SubmitJob also authorizes the job definition by its name alone (resource type job-definition, ARN
+        # without the revision), which supports no condition keys, so it cannot carry the tag gate. The name prefix
+        # limits it to PAI definitions; the revision itself stays gated by the statement above. Without this, AWS
+        # Batch refused every submission through EDH with AccessDenied (found on a live cluster).
+        Sid      = "SubmitPaiDefinitionsByName"
+        Effect   = "Allow"
+        Action   = "batch:SubmitJob"
+        Resource = "arn:${local.bfd_partition}:batch:${local.bfd_region}:${local.bfd_account}:job-definition/${local.bfd_prefix}*"
+      },
+      {
         # SubmitJob also authorizes the new job resource and the tags EDH writes on it. Limited to exactly EDH's
         # two job tags for this cluster.
         Sid      = "TagJobsSubmittedThroughEdh"
@@ -348,6 +359,26 @@ locals {
           StringEquals = {
             "aws:RequestTag/edh:ClusterId" = var.edh_cluster_id
           }
+          "ForAllValues:StringEquals" = {
+            "aws:TagKeys" = ["edh:ClusterId", "edh:JobOwner"]
+          }
+        }
+      },
+      {
+        # AWS Batch checks the tagging of a submitted job (batch:TagResource) against every resource of the request,
+        # the job queue and the job definition too, and without the request-tag context there (live submissions
+        # were refused with "not authorized to perform: batch:TagResource on resource: ...:job-definition/<name>:
+        # <revision>", then "...:job-queue/<name>"). Only the tag keys can be limited here: EDH's two job tags, on
+        # PAI queues and definitions only.
+        Sid    = "TagCheckOnPaiQueuesAndDefinitions"
+        Effect = "Allow"
+        Action = "batch:TagResource"
+        Resource = [
+          "arn:${local.bfd_partition}:batch:${local.bfd_region}:${local.bfd_account}:job-queue/${local.bfd_prefix}*",
+          "arn:${local.bfd_partition}:batch:${local.bfd_region}:${local.bfd_account}:job-definition/${local.bfd_prefix}*",
+          "arn:${local.bfd_partition}:batch:${local.bfd_region}:${local.bfd_account}:job-definition/${local.bfd_prefix}*:*",
+        ]
+        Condition = {
           "ForAllValues:StringEquals" = {
             "aws:TagKeys" = ["edh:ClusterId", "edh:JobOwner"]
           }

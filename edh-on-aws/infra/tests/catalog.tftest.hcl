@@ -270,8 +270,8 @@ run "deploys_the_default_entries" {
     error_message = "Every entry that is enabled by default and has a locked image, a component and a fit is deployed."
   }
   assert {
-    condition     = aws_batch_job_definition.catalog["isaac-lab-ppo"].name == "pai-dev-isaac-lab-ppo" && aws_batch_job_definition.catalog["isaac-lab-ppo"].propagate_tags && aws_batch_job_definition.catalog["isaac-lab-ppo"].deregister_on_new_revision
-    error_message = "Definitions are <prefix><entry id>, propagate their tags and keep one revision."
+    condition     = aws_batch_job_definition.catalog["isaac-lab-ppo"].name == "pai-dev-isaac-lab-ppo" && !aws_batch_job_definition.catalog["isaac-lab-ppo"].propagate_tags && aws_batch_job_definition.catalog["isaac-lab-ppo"].deregister_on_new_revision
+    error_message = "Definitions are <prefix><entry id>, do not propagate their tags and keep one revision."
   }
   assert {
     condition = alltrue([

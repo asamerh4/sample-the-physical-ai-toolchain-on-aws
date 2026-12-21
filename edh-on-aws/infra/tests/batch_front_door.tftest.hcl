@@ -478,7 +478,14 @@ run "submit_policy_with_one_component" {
     condition = (
       jsondecode(output.batch_front_door_submit_policy_json).Statement[0].Condition.StringEquals == { "aws:ResourceTag/edh:visibility:edh-test1" = "true", "aws:ResourceTag/pai:protected" = "true" } &&
       jsondecode(output.batch_front_door_submit_policy_json).Statement[0].Action == "batch:SubmitJob" &&
-      jsondecode(output.batch_front_door_submit_policy_json).Statement[1].Condition["ForAllValues:StringEquals"]["aws:TagKeys"] == ["edh:ClusterId", "edh:JobOwner"] &&
+      jsondecode(output.batch_front_door_submit_policy_json).Statement[1].Action == "batch:SubmitJob" &&
+      jsondecode(output.batch_front_door_submit_policy_json).Statement[1].Resource == "arn:aws:batch:us-east-1:111122223333:job-definition/pai-dev-*" &&
+      alltrue([for s in jsondecode(output.batch_front_door_submit_policy_json).Statement :
+        !contains(flatten([s.Action]), "batch:TagResource") || try(s.Condition["ForAllValues:StringEquals"]["aws:TagKeys"], []) == ["edh:ClusterId", "edh:JobOwner"]
+      ]) &&
+      alltrue([for s in jsondecode(output.batch_front_door_submit_policy_json).Statement :
+        alltrue([for r in flatten([s.Resource]) : strcontains(r, ":job/") || strcontains(r, ":job-queue/pai-dev-") || strcontains(r, ":job-definition/pai-dev-")])
+      ]) &&
       !strcontains(output.batch_front_door_submit_policy_json, "iam:PassRole") && !strcontains(output.batch_front_door_submit_policy_json, "RegisterJobDefinition")
     )
     error_message = "Only tagged PAI resources, only EDH's two job tags; no role passing and no definition writes."

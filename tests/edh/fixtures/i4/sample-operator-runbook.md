@@ -1,6 +1,6 @@
 # One-time setup of EDH cluster edh-test1 for PAI physical-ai-dev
 
-Revision **1**, digest `sha256:26368589dbc69e7ef86fcc6429030e13f79178a98a0c920346ed655d3c71dcfa` (format `pai-edh-operator-bundle/1`).
+Revision **1**, digest `sha256:a5f2b9f220e976c403493225b00c7e51f2d0a5343abe82bbcf56e180a0429ab6` (format `pai-edh-operator-bundle/1`).
 
 | | |
 |---|---|
