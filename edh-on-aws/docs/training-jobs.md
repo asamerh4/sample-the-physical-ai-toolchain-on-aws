@@ -275,4 +275,5 @@ for an overlay), lock its images (`pai edh admin catalog images --build --write-
 `edh-on-aws/eks`. The run contract for image authors (variables, exit codes 64, 124 and 143, the labels
 `ai.pai.run-contract` and `ai.pai.feature.*`, `--self-test`, the degraded mode) is in
 [`catalog/job-layer/README.md`](../catalog/job-layer/README.md); authoring entries and overlays, in
-[`catalog/README.md`](../catalog/README.md).
+[`catalog/README.md`](../catalog/README.md). A team overlay from the first YAML file to the first run is in
+[`catalog-onboarding.md`](catalog-onboarding.md).

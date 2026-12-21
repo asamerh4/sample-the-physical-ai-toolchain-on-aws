@@ -42,6 +42,7 @@ Contents: [Architecture](#architecture) · [Requirements](#requirements) · [Qui
 Guides: [adoption](docs/adoption.md) (a new team, end to end, without an operator) · [onboarding](docs/onboarding.md)
 (new users and the people who add them) · [user guide](docs/user-guide.md) (engineers) ·
 [Run PAI training through EDH](docs/training-jobs.md) (the developer guide for jobs) ·
+[bring your own job into the catalog](docs/catalog-onboarding.md) (a team overlay, end to end) ·
 [workflows](docs/workflows.md) (what you can do, as diagrams with their live-test status) ·
 [all commands](docs/commands.md) (the `pai edh tree` of every command) ·
 [End-to-end example: a UR3 arm with GR00T](docs/example-ur3-arm.md) (from recorded demonstrations to a fine-tuned

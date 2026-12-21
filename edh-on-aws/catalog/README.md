@@ -159,7 +159,9 @@ pai edh catalog compile --overlay <dir> --out <dir>/catalog.lock.json
 
 writes the team's effective lock (built-ins plus overlay, minus disabled entries). The team points
 `edh.catalog.lock` in `config.json` (CLI) and `catalog_lock_path` (Terraform) at it. Overlay entries cannot reuse a
-built-in id; derive them with `extends`. See `examples/overlay/`.
+built-in id; derive them with `extends`. See `examples/overlay/`, and
+[`docs/catalog-onboarding.md`](../docs/catalog-onboarding.md) for a tested walkthrough from the first YAML file to the
+first run.
 
 The CLI finds the lock in this order: `PAI_EDH_CATALOG_LOCK`, then `edh.catalog.lock` (relative to the folder of
 `config.json`), then this folder's `catalog.lock.json`. A configured lock that does not exist is an error, never a
