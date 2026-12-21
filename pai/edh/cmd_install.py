@@ -770,6 +770,7 @@ class Document:
         return self.steps[-1].name if self.steps else None
 
     def step_name(self, wanted) -> str | None:
+        wanted = str(wanted or "").replace("_", "-")   # s90_verify, as Run Command shows it, is step s90-verify
         for step in self.steps:
             if wanted in (step.name, step.label):
                 return step.name
@@ -844,7 +845,8 @@ def parse_document(key, name, content, status=None) -> Document:
         kind = found.get("PAI_STEP_KIND") or None
         # A revision stage: PAI_STEP_KIND says so, or (older renderings) its PAI_STAGE_REV is a revision at all.
         revision = (kind == "revision") if kind else bool(rev and REV_RE.fullmatch(rev))
-        steps.append(Step(raw["name"], stage=stage if stage and STAGE_RE.fullmatch(stage) else None,
+        # SSM step names use underscores (plugin s20_base); the CLI works with PAI step names (s20-base).
+        steps.append(Step(step_name(raw["name"]), stage=stage if stage and STAGE_RE.fullmatch(stage) else None,
                           rev=rev if revision and rev and REV_RE.fullmatch(rev) else None,
                           finally_step=str(inputs.get("finallyStep")).lower() == "true" or kind == "finally",
                           timeout=_int_or_none(inputs.get("timeoutSeconds")), kind=kind))
@@ -1385,7 +1387,7 @@ class Desk:
     # -- the PAI log group -----------------------------------------------------------------------------------
 
     def stream(self, command_id, step) -> str:
-        return f"{command_id}/{self.iid}/{step}/stdout"
+        return f"{command_id}/{self.iid}/{plugin_name(step)}/stdout"
 
     def log_tail(self, command_id, step, limit=TAIL_LINES, token=None) -> tuple:
         """(lines, next token) of a step's stdout stream; ([], token) when there is none (yet)."""
@@ -1432,7 +1434,7 @@ class Desk:
         for item in reply.get("logStreams") or []:
             name = str(item.get("logStreamName") or "")
             if name.startswith(prefix) and name.endswith("/stdout"):
-                step = name[len(prefix):-len("/stdout")]
+                step = step_name(name[len(prefix):-len("/stdout")])
                 if STEP_RE.fullmatch(step):
                     steps.append(step)
         return sorted(set(steps))
@@ -2788,7 +2790,8 @@ def _validate_flags(addons, stages, repair, smoke, accept_eula, start, dry_run, 
         raise Exit(EXIT_USAGE, f"--run {run_id!r} is not a run id (for example pai-20261218091522-4c1d9e)")
     if (step is not None or lines is not None) and mode != "--logs":
         raise Exit(EXIT_USAGE, "--step and --lines apply to --logs")
-    if step is not None and step != "all" and not STEP_RE.fullmatch(step):
+    # A step as PAI names it (s90-verify, or verify) or as Run Command shows it (s90_verify).
+    if step is not None and step != "all" and not STEP_RE.fullmatch(step_name(step)):
         raise Exit(EXIT_USAGE, f"--step {step!r} is not a step name")
     if dry_run and mode not in ("install", "--remove-addon"):
         raise Exit(EXIT_USAGE, f"--dry-run applies to the installation and --remove-addon, not to {mode}")

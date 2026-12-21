@@ -135,11 +135,17 @@ def script(doc, kind, steps, index, release=3):
     return "\n".join(head + ['PAI_STAGE="$1"', "pai_stage_begin", "pai_stage_end"])
 
 
+def plugin_of(step):
+    """The Run Command plugin (SSM step name, also in the log stream name) of a PAI step."""
+    return str(step).replace("-", "_")
+
+
 def command_document(key, steps, parameters, release=3):
     kind = "setup" if key == "setup" else "addon" if key.startswith("addon-") else "op"
     return {"schemaVersion": "2.2", "description": f"PAI desktop {key} for EDH cluster <cluster_id>",
             "parameters": copy.deepcopy(parameters),
-            "mainSteps": [{"action": "aws:runShellScript", "name": step[0],
+            # Run Command step names use underscores, as the renderer writes them (step s20-base is plugin s20_base).
+            "mainSteps": [{"action": "aws:runShellScript", "name": step[0].replace("-", "_"),
                            "precondition": {"StringEquals": ["platformType", "Linux"]},
                            "inputs": {"timeoutSeconds": "600", "runCommand": [script(key, kind, steps, i, release)],
                                       **({"finallyStep": True} if step[1] == "finally" else {})}}
@@ -410,10 +416,10 @@ class FakeSsm(Checked):
         if not current.get("_logged"):
             current["_logged"] = True
             for step, lines in current["logs"].items():
-                self.logs.append(f"{cid}/{params['InstanceId']}/{step}/stdout", lines)
+                self.logs.append(f"{cid}/{params['InstanceId']}/{plugin_of(step)}/stdout", lines)
             for step, text in current["outputs"].items():
                 if self.logs.mirror_outputs:
-                    self.logs.append(f"{cid}/{params['InstanceId']}/{step}/stdout", text.splitlines())
+                    self.logs.append(f"{cid}/{params['InstanceId']}/{plugin_of(step)}/stdout", text.splitlines())
         return {"CommandInvocations": [self._invocation(cid, current)]}
 
     def get_command_invocation(self, **params):
@@ -1102,7 +1108,7 @@ def test_a_failed_stage_exits_5_with_its_reason_and_the_tail(aws):
     assert "stage isaacsim failed: could not reach the download host (curl exit 28)" in result.stderr
     assert "downloading part 59" in result.stderr and "downloading part 10" not in result.stderr
     assert "egress allow-list" in result.stderr and "finished stages are skipped" in result.stderr
-    assert f"stream c0de0002-aaaa-4bbb-8ccc-dddd00000002/{IID}/s30-isaacsim/stdout" in result.stderr
+    assert f"stream c0de0002-aaaa-4bbb-8ccc-dddd00000002/{IID}/s30_isaacsim/stdout" in result.stderr
 
 
 def test_a_failed_stage_in_json(aws):
@@ -1433,7 +1439,7 @@ def test_logs_read_the_failing_step_from_the_log_group(aws):
     run_id = "pai-20261214080000-cccccc"
     cid = aws.ssm.add_command("setup", [], status="Failed", run_id=run_id)
     aws.ssm.frames[cid] = frames_for(SETUP_STEPS, run_id, fail="s40-isaaclab", output="FATAL: x")[2:]
-    aws.logs.append(f"{cid}/{IID}/s40-isaaclab/stdout", ["uv sync", "\x1b[31merror\x1b[0m: lock mismatch"])
+    aws.logs.append(f"{cid}/{IID}/s40_isaaclab/stdout", ["uv sync", "\x1b[31merror\x1b[0m: lock mismatch"])
     result = install(base_edh(), aws, "isaac01", "--logs")
     assert result.exit_code == 0, result.stderr
     assert "== isaaclab" in result.stdout and "error: lock mismatch" in result.stdout
@@ -1441,6 +1447,22 @@ def test_logs_read_the_failing_step_from_the_log_group(aws):
     result = install(base_edh(), aws, "isaac01", "--logs", "--step", "base", "--run", run_id, "--json")
     assert envelope(result)["data"]["steps"][0]["step"] == "s20-base"
 
+
+def test_logs_of_a_step_without_a_stage_in_every_spelling(aws):
+    """verify, s90-verify and s90_verify (as Run Command shows it) name one step, read from its plugin's stream."""
+    run_id = "pai-20261214080000-dddddd"
+    cid = aws.ssm.add_command("setup", [], status="Success", run_id=run_id)
+    aws.ssm.frames[cid] = [frame("Success", [plugin(s[0], "Success", 0) for s in SETUP_STEPS])]
+    aws.logs.append(f"{cid}/{IID}/s90_verify/stdout", ["ok: no /etc/ld.so.preload"])
+    for spelling in ("verify", "s90-verify", "s90_verify"):
+        result = install(base_edh(), aws, "isaac01", "--logs", "--step", spelling, "--json")
+        assert result.exit_code == 0, (spelling, result.stderr)
+        assert envelope(result)["data"]["steps"][0]["step"] == "s90-verify", spelling
+    result = install(base_edh(), aws, "isaac01", "--logs", "--step", "verify")
+    assert "== verify" in result.stdout and "ok: no /etc/ld.so.preload" in result.stdout
+    result = install(base_edh(), aws, "isaac01", "--logs", "--step", "s91-nothing")
+    assert result.exit_code != 0 and "is not a step of the setup document" in result.stderr
+    assert "verify" in result.stderr and "s90_verify" not in result.stderr
 
 def test_logs_fall_back_to_the_logs_document_when_the_log_group_is_denied(aws):
     cid = aws.ssm.add_command("setup", [], status="Success")
@@ -1605,7 +1627,7 @@ def test_the_design_formats_are_read_too(aws):
                           f"readonly PAI_DOC_REV='{DOC_REV}'", "readonly PAI_DESKTOP_RELEASE='3'"])
     steps = [(name, stage or name[4:], rev if kind == "revision" else "always") for name, kind, stage, rev in SETUP_STEPS]
     aws.ssm.documents[f"{PREFIX}-setup"]["mainSteps"] = [
-        {"action": "aws:runShellScript", "name": name, "inputs": {"runCommand": [legacy("setup", name, stage, rev)],
+        {"action": "aws:runShellScript", "name": name.replace("-", "_"), "inputs": {"runCommand": [legacy("setup", name, stage, rev)],
                                                                   **({"finallyStep": True} if name == "s99-finish"
                                                                      else {})}}
         for name, stage, rev in steps]
