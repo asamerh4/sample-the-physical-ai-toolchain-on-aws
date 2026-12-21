@@ -42,7 +42,10 @@ Contents: [Architecture](#architecture) · [Requirements](#requirements) · [Qui
 Guides: [adoption](docs/adoption.md) (a new team, end to end, without an operator) · [onboarding](docs/onboarding.md)
 (new users and the people who add them) · [user guide](docs/user-guide.md) (engineers) ·
 [Run PAI training through EDH](docs/training-jobs.md) (the developer guide for jobs) ·
-[one-time setup guide](docs/one-time-setup.md) (whoever installs EDH and PAI).
+[workflows](docs/workflows.md) (what you can do, as diagrams with their live-test status) ·
+[all commands](docs/commands.md) (the `pai edh tree` of every command) ·
+[End-to-end example: a UR3 arm with GR00T](docs/example-ur3-arm.md) (from recorded demonstrations to a fine-tuned
+policy through EDH) · [one-time setup guide](docs/one-time-setup.md) (whoever installs EDH and PAI).
 
 ## Architecture
 
@@ -141,6 +144,11 @@ without `--install`. Teams add many users at once with
 `pai edh admin user remove alice`. The complete flow, including SSO clusters and first sign-in, is in
 [docs/onboarding.md](docs/onboarding.md).
 
+Live-test status: `pai edh login`, `pai edh doctor`, `pai edh catalog` and `pai edh run gpu-check --watch` ran on a
+live cluster. Not yet tested live: `pai edh admin user add` and `remove`, `pai edh desktop create` and
+`pai edh desktop connect` (the test desktop was created in the EDH portal). The [validation status](#validation-status)
+has the details.
+
 ### One-time setup: whoever installs EDH and PAI
 
 1. **Once per team: the team's settings.** `pai edh init --cluster-id <cluster_id>` (add
@@ -151,22 +159,29 @@ without `--install`. Teams add many users at once with
    outside the repository, set `document_prefix` to `<project_name>-<environment>-edh-<cluster_id>-desktop-` and
    `settings_parameter` to `/<project_name>/edh/desktop-software`, fill in the rest, and render:
    `python3 -I edh-on-aws/desktop/render.py --site <site file>`.
-3. **PAI administrator, front door:** `pai edh admin catalog images --build --write-lock` locks the catalog's images.
-4. **PAI administrator:** copy [`infra/terraform.tfvars.example`](infra/terraform.tfvars.example) to `terraform.tfvars`,
+3. **PAI administrator:** copy [`infra/terraform.tfvars.example`](infra/terraform.tfvars.example) to `terraform.tfvars`,
    fill it in (`enable_desktop_software`, `enable_batch_front_door` and the other parts you use), and apply
    `edh-on-aws/infra`. `pai edh admin bundle render` writes the one-time setup to `edh-on-aws/infra/build/` (ignored by
    Git: it holds account-specific values).
-5. **EDH and account administrator (the same person, or two):** apply the required steps: the AWS-resource steps
+4. **EDH and account administrator (the same person, or two):** apply the required steps: the AWS-resource steps
    with [`operator/`](operator/), the account steps (the PAI desktop user policy on the engineers' permission set),
    and the EDH configuration steps in the EDH portal or with `pai edh admin ...` under an EDH admin's own 8-hour
    token. Optional steps (PAI images and stacks, hardening) may stay undone.
-6. **PAI administrator:** check with `pai edh admin bundle verify --aws`, apply `edh-on-aws/infra` again (it creates the
-   PAI subnets and, once the guardrail is attached, releases them to the Foundation), deploy the PAI components, then
-   `pai edh init --refresh` (the deployment's team blocks) and `pai edh doctor --aws`.
-7. **Optional:** the EKS front door per cluster ([EKS front door](#eks-front-door)), the shared environments
+5. **PAI administrator:** check with `pai edh admin bundle verify --aws`, apply `edh-on-aws/infra` again (it creates the
+   PAI subnets and, once the guardrail is attached, releases them to the Foundation), deploy the PAI components and
+   build their images, lock the images with
+   `pai edh admin catalog images <entry_ids> --project-name <project_name> --build --write-lock` and apply
+   `edh-on-aws/infra` once more for the catalog job definitions, then `pai edh init --refresh` (the deployment's team
+   blocks) and `pai edh doctor --aws`.
+6. **Optional:** the EKS front door per cluster ([EKS front door](#eks-front-door)), the shared environments
    (`pai edh env sync`), a PAI GPU stack, and a PAI desktop image: a PAI maintainer may bake one with
    `pai edh image bake --execute` ([images/pai-isaacsim6/README.md](images/pai-isaacsim6/README.md)).
-8. **Everyone else:** the two commands above.
+7. **Everyone else:** the two commands above.
+
+Live-test status: steps 2 and 3, the AWS-resource steps of step 4 (applied with `operator/`) and step 5 ran on a live
+test cluster, apart from `pai edh admin bundle verify --aws` and `pai edh init --refresh`. Not yet tested live: step 1
+(`pai edh init`), `pai edh admin bundle render` (in the test, `edh-on-aws/infra` wrote the setup files itself), the
+account and EDH configuration steps of step 4, and step 6.
 
 The [adoption guide](docs/adoption.md) walks a new team through every phase with owner, command, check and what to do
 when a step fails; the [one-time setup guide](docs/one-time-setup.md) lists the steps in order.
@@ -396,7 +411,7 @@ sources and team overlays.
 pai edh catalog                                       # entries x backends x readiness x smoke cost
 pai edh run isaac-lab-ppo --preset full --watch       # submit and follow; exit 0, 10 (failed) or 130 (Ctrl-C)
 pai edh runs list
-pai edh runs logs @last --follow
+pai edh runs logs <run_id> --follow
 pai edh pipeline run g1-velocity-train-eval --watch   # train, then evaluate
 pai edh run isaac-lab-ppo --local --max-iterations 50 # the same image on this machine's GPU
 ```
@@ -413,7 +428,7 @@ records the signed-in user as each job's owner, and shows users only their own j
 | Step | Who | What |
 |---|---|---|
 | 1 | PAI administrator | The PAI Batch components with `enable_batch = true` (`isaac-lab-on-aws`, `isaac-gr00t-on-aws`): they publish `/<project_name>/scheduling/batch/<component>` |
-| 2 | PAI administrator | `pai edh admin catalog images --build --write-lock`, then `enable_batch_front_door = true` in `edh-on-aws/infra`: one PAI-owned queue per published component (names start with `pai-`, at the priority of the component's own queue, cancelling jobs that cannot be placed after 600 s), the job definitions of the deployable catalog entries (`<prefix><entry id>`, each with its own job role), the run-records bucket, and the stable, unattached submit policy. `batch_front_door_queues` adds or overrides components by hand; `terraform output catalog_front_door` names why an entry is not deployed |
+| 2 | PAI administrator | Build the components' images, then `pai edh admin catalog images <entry ids> --project-name <project_name> --build --write-lock`, then `enable_batch_front_door = true` in `edh-on-aws/infra`: one PAI-owned queue per published component (names start with `pai-`, at the priority of the component's own queue, cancelling jobs that cannot be placed after 600 s), the job definitions of the deployable catalog entries (`<prefix><entry id>`, each with its own job role), the run-records bucket, and the stable, unattached submit policy. `batch_front_door_queues` adds or overrides components by hand; `terraform output catalog_front_door` names why an entry is not deployed |
 | 3 | One-time setup (EDH administrator) | Attach the submit policy to EDH's controller role, once (step `OP-I2`); it does not change when components or entries are added |
 | 4 | One-time setup (EDH administrator), only on a cluster that also serves non-PAI users | Limit EDH's Batch pages and API to named users with the `AllowedUsers` overlay (step `OP-C5`) |
 | 5 | Engineers | `pai edh run <entry>`; for raw definitions `pai edh batch definitions`, `pai edh batch submit --definition <name>`, `pai edh batch logs <job-id> --follow` |
@@ -551,10 +566,10 @@ Run `pai edh doctor` first (and `pai edh doctor --aws` with AWS credentials); ev
 
 | Item | Status |
 |---|---|
-| Deployment of the Terraform roots into a test account with an EDH 26.11.0 cluster (PAI subnets inside EDH's VPC) | Applied 2026-12-18 to 2026-12-21: `edh-on-aws/infra` (three passes), `edh-on-aws/operator` (the AWS steps of the one-time setup: the PAI address range on EDH's VPC, the guardrail on EDH's controller role and six more account-wide EDH roles, the Batch submit policy, the desktop-role policies), `foundation/infra` with `network_mode = "existing"`, and `isaac-lab-on-aws/infra` and `isaac-gr00t-on-aws/infra` with `enable_batch = true`. The real applies found five defects that the offline tests missed, all fixed: SSM step names with hyphens, one policy on several roles in the operator root, the Foundation's missing existing-network mode, the `pai` stage's Git LFS checkout, and the verify step's check helper. Not applied yet: the catalog job definitions (they need the image lock), `edh-on-aws/eks`, `cosmos-on-aws/infra` |
-| PAI desktop software on a live desktop (install, idempotent re-run, cancel, add-ons, authorization both ways) | Run 2026-12-21 on a `g7.8xlarge` desktop on EDH's Ubuntu 24.04 stack with EDH's GRID driver 595.91.07: `pai edh desktop install` installs every stage (Isaac Sim takes about 6 minutes) and the verify step passes; a re-run skips the finished stages and takes under 2 minutes. Not run yet: cancel, add-ons, the smoke test, authorization both ways |
-| Offline pre-checks: unit tests for the `pai edh` commands, the desktop documents, the catalog, the run contract and the front doors (`pytest tests`), with sanitized EDH 26.11.0 shapes, botocore-model-checked AWS fakes and a loopback TLS stand-in | Run 2026-12-21: 2305 tests pass; 35 are skipped on macOS (1 desktop-document test that needs Linux, 34 admission-policy checks against a local Kubernetes 1.36 API server, which run only with `PAI_EDH_KUBE_ASSETS`). They are pre-checks, not a substitute for a deployment |
+| Deployment of the Terraform roots into a test account with an EDH 26.11.0 cluster (PAI subnets inside EDH's VPC) | Applied 2026-12-18 to 2026-12-21: `edh-on-aws/infra` (several passes), `edh-on-aws/operator` (the AWS steps of the one-time setup: the PAI address range on EDH's VPC, the guardrail on eight EDH roles, among them the controller role and EDH's Spot interruption capture role, the Batch submit policy, and the desktop-role policies with the run-records read grant), `foundation/infra` with `network_mode = "existing"`, and `isaac-lab-on-aws/infra` and `isaac-gr00t-on-aws/infra` with `enable_batch = true`. The Isaac Lab and GR00T N1.7 training images were built with AWS CodeBuild and locked with `pai edh admin catalog images <entry_ids> --build --write-lock`, and `edh-on-aws/infra` deployed the catalog job definitions, with the Hugging Face token mapped through `catalog_secrets`. The real applies found five defects that the offline tests missed, all fixed: SSM step names with hyphens, one policy on several roles in the operator root, the Foundation's missing existing-network mode, the `pai` stage's Git LFS checkout, and the verify step's check helper. Not applied yet: `edh-on-aws/eks`, `cosmos-on-aws/infra` |
+| PAI desktop software on a live desktop (install, idempotent re-run, cancel, add-ons, authorization both ways, use on the desktop) | Run 2026-12-21 on a `g7.8xlarge` desktop on EDH's Ubuntu 24.04 stack with EDH's GRID driver 595.91.07: `pai edh desktop install` installs every stage (Isaac Sim takes about 6 minutes) and the verify step passes; a re-run skips the finished stages and takes under 2 minutes. On the desktop, `pai edh login` works with the EDH settings from `/etc/pai/config.json`, and Isaac Lab training runs in the desktop's Isaac Lab 3.0 (`Isaac-Lift-Franka`, 64 environments) work: 5 iterations without a viewer, and 300 iterations in the Newton OpenGL viewer (`--visualizer newton_gl`). Failed: the Kit viewer (`--visualizer kit`) crashed after about 26 seconds with CUDA error 719 on the desktop's NVIDIA RTX PRO 4500 GPU. Not run yet: cancel, add-ons, the smoke test, authorization both ways, playing a cloud-trained checkpoint back on the desktop |
+| Offline pre-checks: unit tests for the `pai edh` commands, the desktop documents, the catalog, the run contract and the front doors (`pytest tests`), with sanitized EDH 26.11.0 shapes, botocore-model-checked AWS fakes and a loopback TLS stand-in | Run 2026-12-21: 2306 tests pass; 35 are skipped on macOS (1 desktop-document test that needs Linux, 34 admission-policy checks against a local Kubernetes 1.36 API server, which run only with `PAI_EDH_KUBE_ASSETS`). They are pre-checks, not a substitute for a deployment |
 | Offline pre-checks: `terraform fmt`/`validate`, `terraform test` with mocked providers, the ownership-boundary test, the hygiene test, `shellcheck` on the rendered documents | Run 2026-12-21: `fmt` and `validate` pass for every changed root; `terraform test` passes for `infra/` (72 runs; render the example documents first with `python3 -I edh-on-aws/desktop/render.py --example`), `operator/` (10), `eks/` (11), `modules/eks-front-door/` (26) and its `job-shape/` (4), `modules/catalog-iam/` (5), `isaac-lab-on-aws/infra` and `isaac-gr00t-on-aws/infra` (3 each) and `cosmos-on-aws/infra` (20); `foundation/infra` validates |
-| Read-only `pai edh` commands against a live EDH 26.11.0 cluster (`catalog`, `run gpu-check --dry-run`, `desktop install --dry-run`, `eks clusters`, `whoami`, `desktop list`, `batch queues`, `doctor --aws`) | Run 2026-12-17 to 2026-12-21 over a pinned TLS connection |
-| Training through the Batch and EKS front doors (test jobs complete, owner tag, outsiders refused, run records) | Batch front door run 2026-12-21: `pai edh run gpu-check --watch` went through EDH to the PAI queue, waited about 1 minute for a `g6e.4xlarge` in the PAI subnets, pulled the image in about 8 minutes and succeeded (NVIDIA L40S, CUDA 12.8); `isaac-lab-ppo` (smoke preset: 10 PPO iterations of the G1 velocity task) trained and uploaded its checkpoints, and `gpu-check-gr00t` passed on the GR00T compute; the run record names the EDH user as owner, and `pai edh runs show` and `runs list` read it back. Getting there fixed the submit policy: AWS Batch also checks `batch:TagResource` against the job queue and the job definition, and the definition by name. Not run yet: outsiders refused, pipelines, local runs, the EKS front door |
-| GPU desktops through `pai edh desktop create` (private session, the three availability options, capacity fallback, containers with GPUs through CDI), image bakes | Not run yet (the test desktop was created in the EDH portal) |
+| Read-only `pai edh` commands against a live EDH 26.11.0 cluster (`catalog`, `run gpu-check --dry-run`, `run gr00t-n17-finetune --dry-run`, `desktop install --dry-run`, `eks clusters`, `whoami`, `desktop list`, `batch queues`, `doctor --aws`) | Run 2026-12-17 to 2026-12-21 over a pinned TLS connection; 29 checks of `doctor --aws` pass. Not yet tested live: `eks clusters`, whose only run was refused by EDH (401) because the test token of that day did not cover the EKS commands yet |
+| Training through the Batch and EKS front doors (test jobs complete, owner tag, outsiders refused, run records) | Batch front door run 2026-12-21. These jobs went through EDH to a PAI queue, pulled their image in 7.5 to 8.5 minutes and succeeded: `pai edh run gpu-check --watch` (about 1 minute of capacity wait for a `g6e.4xlarge` in the PAI subnets; NVIDIA L40S, CUDA 12.8), `gpu-check-gr00t` on the GR00T compute, `isaac-lab-ppo` with the smoke preset (10 PPO iterations of the G1 velocity task, checkpoints uploaded) and with `--task Isaac-Reach-UR10-v0 --preset full --max-iterations 1000` (9 min 26 s of running after the image pull, about $0.85, `model_999.pt`), and a 15-step smoke fine-tune of `gr00t-n17-finetune --embodiment ur3` on the UR3 demonstrations (about 17 minutes end to end, 35.5 GiB of outputs). The run records name the EDH user as owner, the jobs appear on the EDH portal's AWS Batch page for that user, `--watch` exits 0 when the run succeeds and non-zero when it fails, and `pai edh runs list` (also with `--entry` and `--since`), `show`, `watch`, `logs` (also with `--tail`), `artifacts` (also with `--include` and `--download`) and `cancel` work with explicit run ids; the cancelled job uploaded its outputs so far. Getting there fixed the submit policy (AWS Batch also checks `batch:TagResource` against the job queue and the job definition, and the definition by name) and `runs logs` for a job that has not started yet; the first GR00T run got 401 from Hugging Face until the token was mapped with `catalog_secrets` and its account accepted the licence of `nvidia/Cosmos-Reason2-2B`. Failed: `isaac-lab-ppo` with `Isaac-Lift-Cube-Franka-v0`, because the catalog image's Isaac Lab 3.0.0-beta2 looks for the Franka model at a path that NVIDIA's asset server no longer serves. Not run yet: outsiders refused, pipelines, local runs, the EKS front door, the Arena entries, the full GR00T fine-tune, the four-GPU entry, the offline model archives, `pai edh runs keep`, `@last` in place of a run id, a launch from the portal |
+| GPU desktops through `pai edh desktop create` (private session, the three availability options, schedules, capacity fallback, containers with GPUs through CDI), desktop sharing (`pai edh share`), image bakes | Not run yet (the test desktop was created in the EDH portal) |
