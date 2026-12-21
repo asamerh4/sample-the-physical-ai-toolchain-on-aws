@@ -1288,6 +1288,13 @@ def doctor_findings(get, settings, *, user: str | None = None, allows=None) -> l
         add("eks.clusters", "skip", "The EKS front door is not set up: no EKS cluster is visible and the team settings "
             "record none.", setup)
         return findings
+    if visible and not team.configured:
+        # A computer without the team's EKS settings (a new laptop): not an isolation problem, a missing setting.
+        add("eks.clusters", "warn", f"EDH shows EKS clusters ({', '.join(visible)}), but your settings name no EKS "
+            "front door yet, so runs from here use AWS Batch only.",
+            "Run pai edh init --refresh with AWS credentials, or use your team's settings (config.json); see "
+            "edh-on-aws/README.md (EKS front door).", visible=visible)
+        return findings
     unapproved = [n for n in visible if n not in team.clusters]
     hidden = sorted(n for n in team.clusters if n not in visible)
     if unapproved:

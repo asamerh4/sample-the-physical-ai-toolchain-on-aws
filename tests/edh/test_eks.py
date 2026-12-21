@@ -1159,5 +1159,10 @@ def test_doctor_findings_ask_nothing_the_token_may_not_call_and_skip_without_a_f
     nothing = _doctor(Harness(eks_block={}, routes={("GET", f"{API}/list_clusters"): listing([])}))
     assert nothing == {"eks.access": nothing["eks.access"], "eks.clusters": nothing["eks.clusters"]}
     assert nothing["eks.clusters"]["status"] == "skip"
+    # A new laptop without the team's EKS settings: a warning that says how to get them, never "remove the tag".
+    fresh = _doctor(Harness(eks_block={}, routes={("GET", f"{API}/list_clusters"): listing([CLUSTER])}))
+    assert fresh["eks.clusters"]["status"] == "warn" and CLUSTER in fresh["eks.clusters"]["message"]
+    assert "pai edh init --refresh" in fresh["eks.clusters"]["remediation"]
+    assert "visibility tag" not in fresh["eks.clusters"]["remediation"]
     off = _doctor(Harness(eks_block={}, routes={("GET", f"{API}/list_clusters"): error("feature_denied")}))
     assert off["eks.access"]["status"] == "skip", "a team without a front door is not failed for the EKS flag"
