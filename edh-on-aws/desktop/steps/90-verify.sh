@@ -8,7 +8,9 @@ smoke_home=/var/lib/pai-smoke
 failed=()
 check() {
   # check WHAT COMMAND...: one line per check; failures are collected and listed at the end.
-  if ( "$@" ) >>"$run_dir/verify.log" 2>&1; then say "ok: $1"; else say "FAILED: $1"; failed+=("$1"); fi
+  local what=$1
+  shift
+  if ( "$@" ) >>"$run_dir/verify.log" 2>&1; then say "ok: $what"; else say "FAILED: $what"; failed+=("$what"); fi
 }
 installed() { [[ -n $(pai_py marker-get stages "$1") ]]; }
 as_smoke() { pai_as "$PAI_SMOKE_USER" "$smoke_home" "$@"; }
