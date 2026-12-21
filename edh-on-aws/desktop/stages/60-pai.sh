@@ -40,7 +40,10 @@ else
   as_installer -- git init --quiet "$tree/src"
   as_installer -- git -C "$tree/src" fetch --quiet --depth 1 "$SITE_PAI_CLI_REPOSITORY" "$SITE_PAI_CLI_COMMIT" \
     || die "cannot fetch commit $SITE_PAI_CLI_COMMIT from $SITE_PAI_CLI_REPOSITORY"
-  as_installer -- git -C "$tree/src" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
+  # Large data files that the repository keeps in Git LFS stay pointer files: the pai CLI never needs them, and a
+  # fork's LFS store may not hold them at all (the checkout then fails with a smudge error).
+  as_installer GIT_LFS_SKIP_SMUDGE=1 -- git -C "$tree/src" -c advice.detachedHead=false -c filter.lfs.smudge= \
+    -c filter.lfs.process= -c filter.lfs.required=false checkout --quiet FETCH_HEAD
   [[ $(as_installer -- git -C "$tree/src" rev-parse HEAD) == "$SITE_PAI_CLI_COMMIT" ]] || die "the checkout is not at $SITE_PAI_CLI_COMMIT"
   source_of="$SITE_PAI_CLI_REPOSITORY"
 fi
