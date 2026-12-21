@@ -74,9 +74,21 @@ data "aws_ssm_parameter" "checkpoints_bucket" {
 # Looked up, never created and never read: only `.arn` is referenced, so the
 # token value never enters the Terraform state, a plan, or this repo. The secret
 # itself is managed outside this stack (see batch-training-guide.md step 5).
+variable "hf_token_secret_id" {
+  description = "Secrets Manager secret (name or ARN) that holds the Hugging Face token GR00T jobs read at runtime. Default: <project_name>/hf-token. Set it to use a secret that already exists under another name."
+  type        = string
+  default     = null
+}
+
+locals {
+  hf_token_secret_id     = coalesce(var.hf_token_secret_id, "${var.project_name}/hf-token")
+  hf_token_secret_is_arn = startswith(local.hf_token_secret_id, "arn:")
+}
+
 data "aws_secretsmanager_secret" "hf_token" {
   count = var.enable_batch ? 1 : 0
-  name  = "${var.project_name}/hf-token"
+  name  = local.hf_token_secret_is_arn ? null : local.hf_token_secret_id
+  arn   = local.hf_token_secret_is_arn ? local.hf_token_secret_id : null
 }
 
 locals {
@@ -376,7 +388,7 @@ resource "aws_batch_job_definition" "groot_n17" {
       { name = "CHECKPOINT_BUCKET", value = data.aws_ssm_parameter.checkpoints_bucket[0].value },
       { name = "DATASET_S3_URI", value = "s3://${data.aws_ssm_parameter.datasets_bucket.value}/groot-data/pick_place_data/" },
       # Secret id only -- the value is resolved in-container at runtime.
-      { name = "HF_TOKEN_SECRET_ID", value = "${var.project_name}/hf-token" }
+      { name = "HF_TOKEN_SECRET_ID", value = local.hf_token_secret_id }
     ]
   })
 
