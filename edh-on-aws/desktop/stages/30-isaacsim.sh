@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# s30-isaacsim (revision): NVIDIA Isaac Sim, standalone, in /opt/isaacsim/<version> (root-owned, read-only for
-# users), switched in through /opt/isaacsim/current; the previous version stays until nothing runs from it.
+# s30-isaacsim (revision): NVIDIA Isaac Sim, standalone, in /opt/isaacsim/<version> (built root-owned; s70-owner-trees
+# hands it to the desktop owner), switched in through /opt/isaacsim/current; the previous version stays until nothing runs from it.
 # Convergent: outside repair mode, a tree whose install record holds the pinned SHA-256 (and this layout) is kept,
 # and only the launchers are converged. Otherwise pai-installer downloads the archive (resumable; it must match its
 # pinned SHA-256) and extracts it, and the archive is deleted once the tree is in place (13 GB less on the disk and

@@ -58,7 +58,7 @@ U_BUILDER = "00000000-0000-4000-8000-0000000000b9"
 U_OTHER = "00000000-0000-4000-8000-0000000000d1"
 LAB_COMMIT = "e3f7d9ff1f5d7f8280de3ece9000b7117f66bcf4"
 SETUP_STEPS = ["s00-prepare", "s10-preflight", "s20-base", "s25-owner", "s30-isaacsim", "s40-isaaclab",
-               "s50-containers", "s60-pai", "s90-verify", "s99-finish"]
+               "s50-containers", "s60-pai", "s70-owner-trees", "s90-verify", "s99-finish"]
 STEPS = {"setup": SETUP_STEPS, "image-prepare": ["s00-prepare", "s10-builder", "s99-finish"],
          "image-generalize": ["s00-check", "s10-generalize"], "addon-tools": ["s00-prepare", "s10-check",
                                                                               "s20-tools", "s99-finish"]}

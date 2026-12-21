@@ -2,8 +2,8 @@
 # s40-isaaclab (revision): Isaac Lab 3.0 as Isaac Lab's own image lays it out: a checkout at the pinned commit with
 # _isaac_sim linked to the standalone Isaac Sim, and a venv on Kit's Python 3.12 made by uv from the committed
 # uv.lock (--frozen --inexact, never the isaacsim extra). Built by pai-installer at its final path
-# /opt/isaaclab/<version>-<revision>, then root-owned and switched in through /opt/isaaclab/current. Nothing runs
-# uv sync against /opt afterwards; users who change Isaac Lab itself make their own copy (pai-isaaclab-workspace).
+# /opt/isaaclab/<version>-<revision>, then root-owned, switched in through /opt/isaaclab/current and handed to the
+# desktop owner by s70-owner-trees. A separate working copy of Isaac Lab comes from pai-isaaclab-workspace.
 # Isaac Lab's links live in the Isaac Sim tree (its pip_prebundle folders): the install record names the Isaac Sim
 # install they were made in, and a newer Isaac Sim tree (a repair, say) makes this stage run again.
 pai_enter
@@ -53,7 +53,7 @@ pai_progress 2 4 steps "environment synced"
 mapfile -t prebundles < <(find "$sim" -xdev -type d -name pip_prebundle -prune)
 (( ${#prebundles[@]} == 0 )) || chown -R "$PAI_INSTALLER:$PAI_INSTALLER" "${prebundles[@]}"
 rc=0
-as_installer VIRTUAL_ENV="$venv" -- "$tree/isaaclab.sh" -p -c \
+as_installer VIRTUAL_ENV="$venv" -- "$venv/bin/isaaclab" -p -c \
   'from isaaclab.cli.commands.install import _repoint_prebundle_packages; _repoint_prebundle_packages()' || rc=$?
 for dir in "${prebundles[@]}"; do pai_tree_root "$dir"; done
 (( rc == 0 )) || die "Isaac Lab's prebundle re-pointing failed"
@@ -80,7 +80,8 @@ for name in isaaclab isaaclab-python; do
 set -euo pipefail
 . /usr/local/lib/pai/launcher-env.sh
 export VIRTUAL_ENV=/opt/isaaclab/current/.venv
-exec /opt/isaaclab/current/isaaclab.sh$option "\$@"
+# Isaac Lab 3.0 launcher (the venv's console script, what `uv run isaaclab` runs); isaaclab.sh is deprecated.
+exec /opt/isaaclab/current/.venv/bin/isaaclab$option "\$@"
 EOF
 done
 pai_put /usr/local/bin/pai-isaaclab-workspace 0755 <<'EOF'
@@ -88,7 +89,8 @@ pai_put /usr/local/bin/pai-isaaclab-workspace 0755 <<'EOF'
 # pai-isaaclab-workspace DIR: your own Isaac Lab working copy at the shared pinned commit, with its own venv on Isaac
 # Sim's Python. It runs as you and never changes /opt.
 set -euo pipefail
-[[ $# -eq 1 && $1 != -* && ! -e $1 ]] || { echo "usage: pai-isaaclab-workspace NEW_DIR" >&2; exit 2; }
+# No whitespace: Isaac Sim's python.sh, which the isaaclab launcher runs, splits paths with spaces.
+[[ $# -eq 1 && $1 != -* && $1 != *[[:space:]]* && ! -e $1 ]] || { echo "usage: pai-isaaclab-workspace NEW_DIR (no spaces)" >&2; exit 2; }
 read -r repo commit tag sim extras </opt/isaaclab/current/.pai-workspace
 git -c advice.detachedHead=false clone --branch "$tag" "$repo" "$1"
 [[ $(git -C "$1" rev-parse HEAD) == "$commit" ]] || { echo "pai-isaaclab-workspace: $tag is not at $commit" >&2; exit 1; }
@@ -101,7 +103,7 @@ uv venv --seed .venv
 args=()
 for extra in $extras; do args+=(--extra "$extra"); done
 uv sync --frozen --inexact --no-dev "${args[@]}" --no-install-package imageio-ffmpeg
-echo "Ready. Run: cd $1 && VIRTUAL_ENV=$1/.venv ./isaaclab.sh -p <script>"
+echo "Ready. Run: cd $1 && VIRTUAL_ENV=$1/.venv .venv/bin/isaaclab -p <script>"
 echo "Before any later uv sync here: export UV_PYTHON=$UV_PYTHON UV_PYTHON_PREFERENCE=only-system"
 EOF
 pai_prune_trees /opt/isaaclab "$tree"

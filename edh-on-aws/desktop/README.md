@@ -48,7 +48,7 @@ That is why they follow the rules below and why everything here is fixed content
 
 | Key | Kind | Steps | Who sends it | What it changes |
 |---|---|---|---|---|
-| `setup` | setup | `s00-prepare`, `s10-preflight`, `s20-base`, `s25-owner`, `s30-isaacsim`, `s40-isaaclab`, `s50-containers`, `s60-pai`, `s90-verify`, `s99-finish` | users | `/opt`, apt packages, `/etc/pai`, `/etc/profile.d`, the owner's cache folder |
+| `setup` | setup | `s00-prepare`, `s10-preflight`, `s20-base`, `s25-owner`, `s30-isaacsim`, `s40-isaaclab`, `s50-containers`, `s60-pai`, `s70-owner-trees`, `s90-verify`, `s99-finish` | users | `/opt`, apt packages, `/etc/pai`, `/etc/profile.d`, the owner's cache folder |
 | `addon-ros2` | add-on | prepare, check, `s20-ros2`, finish | users | ROS 2 Jazzy apt packages, `pai-ros2-shell` |
 | `addon-docker` | add-on | prepare, check, `s20-docker`, finish | users | Docker Engine, rootless for the owner only |
 | `addon-isaaclab-image` | add-on | prepare, check, `s20-isaaclab-image`, finish | users | one image in the owner's rootless Podman storage |
@@ -70,7 +70,7 @@ That is why they follow the rules below and why everything here is fixed content
 | `containers` | revision | rootless Podman and the NVIDIA Container Toolkit with CDI (`nvidia-cdi-refresh`), storage under `/var/cache/pai/<user>/containers` |
 | `pai` | revision | the `pai` CLI in `/opt/pai/cli/<commit>-<revision>`, the shim `/usr/local/bin/pai`, an environment module |
 
-Steps without a revision (prepare, preflight, owner, verify, finish) run on every call. A revision stage is
+Steps without a revision (prepare, preflight, owner, owner-trees, verify, finish) run on every call. A revision stage is
 **skipped** when its done marker holds the current revision and a quick live check passes. With `Mode=repair` the
 selected stages run in full. Stages converge: a stage that runs repairs only what is missing.
 
@@ -194,13 +194,19 @@ from the checkout at the pinned commit.
 
 | Path | Owner and mode | Written by |
 |---|---|---|
-| `/opt/isaacsim/<version>`, `/opt/isaaclab/<version>-<rev>`, `/opt/pai/cli/<commit>-<rev>`, each with `current` | root, read-only for users | stages |
+| The current `/opt/isaacsim/<version>` and `/opt/isaaclab/<version>-<rev>` | the desktop owner, not writable by others (root on an image builder and on a desktop prepared for a bake); older trees keep the owner they had | stages; `s70-owner-trees` hands them to the owner |
+| `/opt/isaacsim`, `/opt/isaaclab` with their `current` links, `/opt/pai/cli/<commit>-<rev>` with `current` | root, read-only for users | stages |
 | `/usr/local/bin/{isaacsim,isaaclab,isaaclab-python,pai-isaaclab-workspace,pai,uv,uvx,pai-ros2-shell}` | root 0755 | stages, add-ons |
 | `/etc/profile.d/z50-pai-desktop.sh`, `z90-pai-modules.sh`, `/etc/pai/config.json`, `/etc/pai/containers/storage.conf` | root 0644 | `base`, `pai`, `owner`, `containers` |
 | `/var/lib/pai-desktop/` (markers, lease, runs, runtime library) | root 0700 | all |
 | `/var/lib/pai-desktop-public/status.json` | root 0644 | every finish step (for desktop users without AWS credentials) |
 | `/var/log/pai-desktop/runs/<run>/<step>.log`, `events.jsonl` | root 0600 | all |
 | `/var/cache/pai/<owner>/` | owner 0700 | the owner and their tools (local caches, container storage) |
+
+**The desktop owner has full control of their desktop.** The Isaac trees are theirs, and PAI's later installs run code
+from them and work on files inside them as root, so an owner can influence root on their own desktop: treat every
+desktop owner as an administrator of that desktop, not as an untrusted user. Images are made for other people, so a
+bake keeps root-owned trees and `image-generalize` refuses trees that someone else owns.
 
 **One PAI job at a time.** A lease in `/var/lib/pai-desktop/lease.json` covers all the steps of one command. At most
 one more job waits for up to 30 minutes. A third job exits 73 at once, so that SSM Agent keeps free workers for

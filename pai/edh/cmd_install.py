@@ -11,7 +11,7 @@
 How it works
     Whoever did the one-time setup applied edh-on-aws/infra with enable_desktop_software=true. That created
     PAI-owned SSM Command documents (one setup document whose steps SSM Agent runs in order: prepare, preflight,
-    base, owner, Isaac Sim, Isaac Lab, containers, pai, verify, finish; one document per add-on; small status,
+    base, owner, Isaac Sim, Isaac Lab, containers, pai, owner-trees, verify, finish; one document per add-on; small status,
     cancel and logs documents), a CloudWatch log group, and the settings parameter
     ``/<project_name>/edh/desktop-software`` (``edh.desktopSoftwareParameter`` or
     ``PAI_EDH_DESKTOP_SOFTWARE_PARAMETER`` name another one). This command reads that parameter, reads the

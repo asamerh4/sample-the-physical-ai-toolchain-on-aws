@@ -98,6 +98,8 @@
          "requires": ["base"],
          "site": ["pai_cli_repository", "pai_cli_commit", "pai_cli_artifact_s3_uri", "pai_cli_artifact_sha256"],
          "reach": ["site:pai_cli_repository", "host:pypi.org", "host:files.pythonhosted.org"]},
+        {"name": "s70-owner-trees", "file": "steps/70-owner-trees.sh", "kind": "always", "timeout": 1800,
+         "requires": ["owner"]},
         {"name": "s90-verify", "file": "steps/90-verify.sh", "kind": "always", "timeout": 2700,
          "uses": ["DRIVER_MIN_MAJOR", "DRIVER_TESTED_BRANCH"]},
         {"name": "s99-finish", "file": "steps/99-finish.sh", "kind": "finally", "timeout": 300}

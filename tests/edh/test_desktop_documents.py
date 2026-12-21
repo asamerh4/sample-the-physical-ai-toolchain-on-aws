@@ -101,7 +101,7 @@ def test_every_document_renders_as_a_schema_2_2_command_document(rendered):
 def test_the_setup_document_has_the_designed_steps_order_and_timeouts(rendered):
     steps = json.loads(rendered.content["setup"])["mainSteps"]
     assert [s["name"].replace("_", "-") for s in steps] == ["s00-prepare", "s10-preflight", "s20-base", "s25-owner", "s30-isaacsim",
-                                          "s40-isaaclab", "s50-containers", "s60-pai", "s90-verify", "s99-finish"]
+                                          "s40-isaaclab", "s50-containers", "s60-pai", "s70-owner-trees", "s90-verify", "s99-finish"]
     timeouts = {s["name"].replace("_", "-"): int(s["inputs"]["timeoutSeconds"]) for s in steps}
     assert timeouts["s00-prepare"] == 2100 and timeouts["s10-preflight"] == 3600 and timeouts["s99-finish"] == 300
     exit_on_failure = {s["name"].replace("_", "-") for s in steps if s["inputs"].get("onFailure") == "exit"}
@@ -639,7 +639,15 @@ def test_generalize_on_a_bake_desktop_needs_image_prepare_and_removes_the_builde
         assert path in identity, path
     assert "if [[ $PAI_ON == desktop ]]; then" in identity.splitlines()[0] or "PAI_ON == desktop" in text
     assert text.rstrip().splitlines()[-1] == "printf 'PAI-IMAGE-MANIFEST %s\\n' \"$manifest\""
-    assert "/var/lib/amazon/ssm" not in text and "/opt/isaac" not in code_lines_text(text)
+    # The installed software stays. An image needs root-owned Isaac trees: generalize refuses trees someone else owns
+    # (it never fixes their ownership, because they may hold that person's changes), before it removes anything.
+    code = code_lines_text(text)
+    assert "/var/lib/amazon/ssm" not in text
+    refusal = text.index("for opt in /opt/isaacsim /opt/isaaclab; do")
+    assert check < refusal < first_removal
+    assert 'other=$(find "$opt" -xdev ! -user root ! -type l -print -quit)' in code and "die 69" in code[code.index("for opt in"):]
+    assert "pai_tree_root" not in code and "chown" not in code
+    assert not [line for line in code.splitlines() if "/opt/isaac" in line and ("gone" in line or "rm " in line)]
 
 
 def test_isaac_sim_converges_and_a_new_tree_never_leaves_isaac_lab_unnoticed():
@@ -1355,3 +1363,81 @@ def test_the_target_check_reads_edh_tags_from_instance_metadata(rendered, tmp_pa
         assert result.returncode == expected and "FATAL" in result.stdout
     else:
         assert result.returncode == 0 and result.stdout.strip() == expected.strip()
+
+
+def _owner_trees(rendered, tmp_path, *, on="desktop", owned=False, prepared=False, outside=False):
+    """Run s70-owner-trees in a scratch root, with the file operations it makes as root replaced by loggers."""
+    root = (tmp_path / "root").resolve()
+    trees = {"isaacsim": "6.2.0.0", "isaaclab": "v3.0.0-0123abcd"}
+    for folder, version in trees.items():
+        tree = root / "opt" / folder / version
+        tree.mkdir(parents=True)
+        if owned:
+            (tree / ".owned").write_text("")
+        target = root / "etc" if (outside and folder == "isaacsim") else tree
+        target.mkdir(parents=True, exist_ok=True)
+        (root / "opt" / folder / "current").symlink_to(target)
+    state = root / "var" / "lib" / "pai-desktop"
+    state.mkdir(parents=True)
+    if prepared:
+        (state / "image-prepared.json").write_text("{}")
+    stubs = ("pai_enter() { :; }\n"
+             "pai_owner_ids() { PAI_UID=4242; PAI_GID=4243; }\n"
+             'pai_tree_root() { echo "CALL tree_root $1"; }\n'
+             'chown() { echo "CALL chown $*"; }\n'
+             # The tree counts as the owner's when it holds .owned; find reports a foreign file otherwise.
+             'find() { [[ -e $1/.owned ]] || echo "$1/foreign"; }\n'
+             f"PAI_ON={on} PAI_OWNER=jdoe PAI_MODE=install\n")
+    script = tmp_path / "owner-trees.sh"
+    script.write_text(rendered.library + stubs + (DESKTOP / "steps" / "70-owner-trees.sh").read_text())
+    result = subprocess.run([shutil.which("bash"), str(script)], capture_output=True, text=True, timeout=60,
+                            env={"PATH": os.environ["PATH"], "PAI_DESKTOP_TEST": "1", "PAI_DESKTOP_ROOT": str(root)})
+    calls = [line[5:] for line in result.stdout.splitlines() if line.startswith("CALL ")]
+    return result, calls, root, trees
+
+
+@pytest.mark.skipif(shutil.which("bash") is None or os.geteuid() == 0, reason="needs bash and a non-root caller")
+def test_the_owner_trees_step_hands_over_each_tree_root_first(rendered, tmp_path):
+    result, calls, root, trees = _owner_trees(rendered, tmp_path)
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    expected = []
+    for folder, version in trees.items():
+        tree = root / "opt" / folder / version
+        expected += [f"tree_root {tree}", f"chown -R 4242:4243 {tree}"]
+    assert calls == expected
+
+
+@pytest.mark.skipif(shutil.which("bash") is None or os.geteuid() == 0, reason="needs bash and a non-root caller")
+@pytest.mark.parametrize("case", [{"owned": True}, {"on": "builder"}, {"prepared": True}])
+def test_the_owner_trees_step_leaves_owned_trees_builders_and_bake_desktops_alone(rendered, tmp_path, case):
+    """An owned tree is left as it is; an image builder and a desktop prepared for a bake keep root's trees."""
+    result, calls, _, _ = _owner_trees(rendered, tmp_path, **case)
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert calls == []
+    if not case.get("owned"):
+        assert "the Isaac trees stay root-owned" in result.stdout
+
+
+@pytest.mark.skipif(shutil.which("bash") is None or os.geteuid() == 0, reason="needs bash and a non-root caller")
+def test_the_owner_trees_step_refuses_a_current_link_outside_its_folder(rendered, tmp_path):
+    result, calls, _, _ = _owner_trees(rendered, tmp_path, outside=True)
+    assert result.returncode != 0 and "points outside its folder" in result.stdout + result.stderr
+    assert not [c for c in calls if "isaacsim" in c or "/etc" in c]
+
+
+def test_verify_checks_the_owner_by_uid_and_keeps_bake_desktops_root_owned():
+    steps = json.loads((DESKTOP / "catalog.json").read_text())["documents"]["setup"]["steps"]
+    names = [s["name"] for s in steps]
+    assert names.index("s60-pai") < names.index("s70-owner-trees") < names.index("s90-verify")
+    assert next(s for s in steps if s["name"] == "s70-owner-trees")["kind"] == "always"
+    verify = code_lines_text((DESKTOP / "steps" / "90-verify.sh").read_text())
+    guard = 'if [[ $PAI_ON == desktop && ! -f $PAI_STATE/image-prepared.json ]]; then'
+    assert guard in verify and verify.index(guard) < verify.index("tree_uid=$PAI_UID tree_owner=$PAI_OWNER")
+    loop = verify[verify.index("for link in /opt/isaacsim/current /opt/isaaclab/current; do"):]
+    # Inside the loop over both current links: by UID, with find's failure reported instead of hidden.
+    assert '! -uid "$tree_uid" ! -type l -print -quit) || { echo "cannot check $link"; return 1; }' in loop
+    assert "-user \"$tree_owner\"" not in verify
+    # EDH's DCV agent is a compute process while someone is connected: the smoke test's idle check ignores it.
+    assert "--query-compute-apps=process_name --format=csv,noheader | grep -vc dcvagent || true)" in verify
+    # The smoke account downloads Isaac Lab's assets into its own home, never into the owner's /tmp folders.
+    assert 'HOME="$smoke_home" TMPDIR="$smoke_home" USER="$PAI_SMOKE_USER"' in verify

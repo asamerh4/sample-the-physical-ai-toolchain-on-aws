@@ -58,7 +58,8 @@ SETUP_STEPS = [("s00-prepare", "always", "", "a1a1a1a1a1a1a1a1"), ("s10-prefligh
                ("s30-isaacsim", "revision", "isaacsim", REV["isaacsim"]),
                ("s40-isaaclab", "revision", "isaaclab", REV["isaaclab"]),
                ("s50-containers", "revision", "containers", REV["containers"]),
-               ("s60-pai", "revision", "pai", REV["pai"]), ("s90-verify", "always", "", "a4a4a4a4a4a4a4a4"),
+               ("s60-pai", "revision", "pai", REV["pai"]), ("s70-owner-trees", "always", "", "a6a6a6a6a6a6a6a6"),
+               ("s90-verify", "always", "", "a4a4a4a4a4a4a4a4"),
                ("s99-finish", "finally", "", "a5a5a5a5a5a5a5a5")]
 P_RUN = {"type": "String", "default": "manual", "interpolationType": "ENV_VAR",
          "allowedPattern": "^[a-z0-9][a-z0-9-]{2,62}$"}

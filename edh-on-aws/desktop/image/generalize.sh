@@ -2,7 +2,8 @@
 # image-generalize (PAI maintainers only; a PAI image builder or a desktop of the image-bake project): removes the
 # per-instance and per-owner state before an image is captured, and keeps the installed software in /opt with its
 # done markers and the X boot unit, so desktops from the image skip finished stages. Refuses while a PAI job runs or
-# waits, and on a bake desktop unless image-prepare prepared this machine. Never deletes SSM Agent's state (this
+# waits, on a bake desktop unless image-prepare prepared this machine, and when an Isaac tree is not root's (an image
+# is for other people). Never deletes SSM Agent's state (this
 # command is still running). On a bake desktop it also removes what identifies the builder: DCV's key pair, the
 # directory join (EDH joins every new desktop again), EDH's bootstrap marker of this instance, the SSH host keys and
 # the random seed, then cleans cloud-init. The last line is PAI-IMAGE-MANIFEST with what the image holds (no user
@@ -24,6 +25,14 @@ if [[ $PAI_ON == desktop ]]; then
   [[ $(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("instance", ""))' "$prepared" 2>/dev/null) == "$PAI_IID" ]] \
     || die 69 "the image-prepare record belongs to another instance: prepare this builder again"
 fi
+# An image is for other people, so its Isaac trees must be root's. A desktop that image-prepare prepared keeps them
+# root-owned (s70-owner-trees hands them only to the owner of an ordinary desktop); trees that someone else owns may
+# hold that person's changes, so this refuses them instead of fixing the ownership. Nothing has been removed yet.
+for opt in /opt/isaacsim /opt/isaaclab; do
+  [[ -d $opt ]] || continue
+  other=$(find "$opt" -xdev ! -user root ! -type l -print -quit)
+  [[ -z $other ]] || die 69 "$other is not root's: an image needs root-owned Isaac trees; bake on a desktop that image-prepare prepared before its setup ran, or on a PAI image builder"
+done
 manifest=$(python3 -I -c '
 import json, os, re, sys
 state, prepared, release, setup_rev, sim, lab, lab_commit, minimum = sys.argv[1:9]
