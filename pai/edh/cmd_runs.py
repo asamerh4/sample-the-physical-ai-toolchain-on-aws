@@ -882,15 +882,23 @@ def logs_cmd(ctx, run_ref, follow, tail, log_source, print_link, as_json):
             first = True
             while True:
                 if logs_client is not None:
-                    if not stream:
-                        lines = []
-                    elif first and tail and not follow:
-                        reply = logs_client.get_log_events(logGroupName=group, logStreamName=stream,
-                                                           startFromHead=False, limit=min(tail, 10000))
-                        lines = [e.get("message", "") for e in reply.get("events") or []]
-                    else:
-                        events, token = batch._read_events(logs_client, group, stream, token)
-                        lines = [e.get("message", "") for e in events]
+                    try:
+                        if not stream:
+                            events = []
+                        elif first and tail and not follow:
+                            events = batch._tail_events(logs_client, group, stream, min(tail, 10000))
+                        else:
+                            events, token = batch._read_events(logs_client, group, stream, token)
+                    except BatchFailure as err:
+                        # Batch names the stream before the container starts; CloudWatch creates it with the first
+                        # line. Until then there is nothing to read yet, which is not an error.
+                        if err.exit_code != EXIT_NOT_FOUND or state in FINAL:
+                            raise
+                        events = []
+                        if first and not follow:
+                            out.warn(f"No log lines yet: run {ref.run_id} is {state}; its log stream starts with the "
+                                     f"container. Follow it with: pai edh runs logs {ref.run_id} --follow")
+                    lines = [e.get("message", "") for e in events]
                 else:
                     lines = _record_log_lines(reader, ref, seen)
                 if first and tail:

@@ -1345,6 +1345,30 @@ def logs_cmd(ctx, job_id, follow, print_link, since_text, queue, as_json):
     _run(ctx, "batch.logs", as_json, body)
 
 
+def _tail_events(logs, group: str, stream: str, limit: int):
+    """The last ``limit`` events of a stream; AWS errors become BatchFailures like ``_read_events``."""
+    try:
+        reply = logs.get_log_events(logGroupName=group, logStreamName=stream, startFromHead=False, limit=limit)
+    except Exception as exc:  # noqa: BLE001
+        _raise_logs_error(exc, group, stream)
+    return reply.get("events") or []
+
+
+def _raise_logs_error(exc, group: str, stream: str):
+    try:
+        code = str(exc.response["Error"]["Code"])  # botocore ClientError
+    except (AttributeError, KeyError, TypeError):
+        code = ""
+    if code in ("AccessDeniedException", "AccessDenied", "UnrecognizedClientException", "ExpiredTokenException"):
+        raise BatchFailure(EXIT_AUTH, f"CloudWatch Logs refused the read ({code})",
+                           hint=f"Your AWS identity needs logs:GetLogEvents on {group}.") from None
+    if code == "ResourceNotFoundException":
+        raise BatchFailure(EXIT_NOT_FOUND, f"log stream {stream} not found in {group}") from None
+    if code:
+        raise BatchFailure(EXIT_EDH, f"CloudWatch Logs error {code}") from None
+    raise BatchFailure(EXIT_TRANSPORT, f"cannot read CloudWatch Logs ({type(exc).__name__})") from None
+
+
 def _read_events(logs, group: str, stream: str, token):
     """All new events of a stream from ``token`` on; AWS errors become BatchFailures."""
     events = []
@@ -1361,18 +1385,7 @@ def _read_events(logs, group: str, stream: str, token):
                 return events, next_token or token
             token = next_token
     except Exception as exc:  # noqa: BLE001
-        try:
-            code = str(exc.response["Error"]["Code"])  # botocore ClientError
-        except (AttributeError, KeyError, TypeError):
-            code = ""
-        if code in ("AccessDeniedException", "AccessDenied", "UnrecognizedClientException", "ExpiredTokenException"):
-            raise BatchFailure(EXIT_AUTH, f"CloudWatch Logs refused the read ({code})",
-                               hint=f"Your AWS identity needs logs:GetLogEvents on {group}.") from None
-        if code == "ResourceNotFoundException":
-            raise BatchFailure(EXIT_NOT_FOUND, f"log stream {stream} not found in {group}") from None
-        if code:
-            raise BatchFailure(EXIT_EDH, f"CloudWatch Logs error {code}") from None
-        raise BatchFailure(EXIT_TRANSPORT, f"cannot read CloudWatch Logs ({type(exc).__name__})") from None
+        _raise_logs_error(exc, group, stream)
 
 
 def register(group: click.Group) -> None:

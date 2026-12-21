@@ -263,6 +263,28 @@ def test_logs_from_cloudwatch_with_tail(edh, monkeypatch):
     assert logs.calls[0]["logGroupName"] == "/aws/batch/pai-dev-front-door"
 
 
+def test_logs_of_a_run_whose_container_has_not_started_yet(edh, monkeypatch):
+    # Batch names the log stream before the container starts; CloudWatch creates it with the first line. Seen on a
+    # live cluster: the read must report "no lines yet", not a traceback.
+    from botocore.exceptions import ClientError
+
+    record(RUN_A, job_id=JOB_A)
+    edh.transport.jobs = [h.job(JOB_A, RUN_A, "isaac-lab-ppo", "STARTING")]
+
+    class StreamNotCreatedYet(h.FakeLogs):
+        def get_log_events(self, **kwargs):
+            self.calls.append(kwargs)
+            raise ClientError({"Error": {"Code": "ResourceNotFoundException",
+                                         "Message": "The specified log stream does not exist."}}, "GetLogEvents")
+
+    logs = StreamNotCreatedYet()
+    aws(monkeypatch, h.FakeSession(logs=logs))
+    result = edh.runs("logs", RUN_A, "--tail", "5")
+    assert result.exit_code == 0, result.output
+    assert "No log lines yet" in result.output and f"pai edh runs logs {RUN_A} --follow" in result.output
+    assert "Traceback" not in result.output and logs.calls
+
+
 def test_logs_from_the_run_records_when_cloudwatch_is_not_readable(edh, monkeypatch):
     record(RUN_A, job_id=JOB_A)
     edh.transport.jobs = [h.job(JOB_A, RUN_A, "isaac-lab-ppo", "SUCCEEDED")]
