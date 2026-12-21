@@ -245,9 +245,9 @@ variable "quota" {
 }
 
 variable "max_job_seconds" {
-  description = "Upper bound of every Job's activeDeadlineSeconds (a profile's max_runtime_s plus startup_s must fit)."
+  description = "Upper bound of every Job's activeDeadlineSeconds (a profile's max_runtime_s plus startup_s must fit). The default, 93600, fits every valid profile (86400 s of run time plus 7200 s of start-up)."
   type        = number
-  default     = 86400
+  default     = 93600
   validation {
     condition     = floor(var.max_job_seconds) == var.max_job_seconds && var.max_job_seconds >= 600 && var.max_job_seconds <= 172800
     error_message = "max_job_seconds must be a whole number from 600 to 172800."

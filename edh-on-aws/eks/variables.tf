@@ -132,9 +132,9 @@ variable "limits" {
 }
 
 variable "max_job_seconds" {
-  description = "Upper bound of every Job's deadline."
+  description = "Upper bound of every Job's deadline. The default, 93600 (26 hours), fits every valid profile: up to 86400 s of\nrun time plus up to 7200 s of start-up. Lower it to cap the catalog's longest jobs."
   type        = number
-  default     = 86400
+  default     = 93600
 }
 
 variable "job_ttl_seconds" {

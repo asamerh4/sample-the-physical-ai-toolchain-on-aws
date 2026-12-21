@@ -69,8 +69,20 @@ locals {
     }
   }
 
-  # CEL literals. JSON is valid CEL for these values: maps with string keys, lists, strings, integers and booleans.
-  cel_profiles    = jsonencode(local.profiles)
+  # CEL literals. JSON is CEL syntax for these values, but the API server's CEL accepts only map and list literals
+  # whose values all have one type. A profile mixes strings, integers, booleans and lists (and so does an output),
+  # so each of their fields is wrapped in dyn(); the expressions below convert with string() or int() where a
+  # literal needs one type. Constants and environment defaults are uniform ({name, value} strings) already.
+  cel_outputs = {
+    for id, p in local.profiles : id => format("[%s]", join(", ", [
+      for o in p.outputs : format("{\"name\": dyn(%s), \"parts\": dyn(%s)}", jsonencode(o.name), jsonencode(o.parts))
+    ]))
+  }
+  cel_profiles = format("{%s}", join(", ", [
+    for id in sort(keys(local.profiles)) : format("%s: {%s}", jsonencode(id), join(", ", [
+      for k in sort(keys(local.profiles[id])) : format("%s: dyn(%s)", jsonencode(k), k == "outputs" ? local.cel_outputs[id] : jsonencode(local.profiles[id][k]))
+    ]))
+  ]))
   cel_profile_ids = jsonencode(sort(keys(var.profiles)))
   cel_pools       = jsonencode({ for k, v in var.pools : k => sort(v) })
   cel_cluster_ids = jsonencode(sort(var.edh_cluster_ids))
@@ -129,19 +141,19 @@ locals {
     # EDH's form defaults are cpu 1 and memory 1 GB, sent as "1.0" and "1024Mi" and stored canonically as 1 and 1Gi,
     # so they are compared as quantities. A Job that keeps them gets the profile's shape; explicit values are kept.
     { name = "edhDefault", expression = "'cpu' in variables.limitsIn && 'memory' in variables.limitsIn && quantity(string(variables.limitsIn['cpu'])).compareTo(quantity('1')) == 0 && quantity(string(variables.limitsIn['memory'])).compareTo(quantity('1Gi')) == 0" },
-    { name = "cpu", expression = "variables.edhDefault || !('cpu' in variables.limitsIn) ? variables.profile.cpu : string(variables.limitsIn['cpu'])" },
-    { name = "memory", expression = "variables.edhDefault || !('memory' in variables.limitsIn) ? variables.profile.memory : string(variables.limitsIn['memory'])" },
-    { name = "quantities", expression = "variables.profile.scratch != '' ? {'cpu': variables.cpu, 'memory': variables.memory, 'nvidia.com/gpu': string(variables.gpus), 'ephemeral-storage': variables.profile.scratch} : {'cpu': variables.cpu, 'memory': variables.memory, 'nvidia.com/gpu': string(variables.gpus)}" },
+    { name = "cpu", expression = "variables.edhDefault || !('cpu' in variables.limitsIn) ? string(variables.profile.cpu) : string(variables.limitsIn['cpu'])" },
+    { name = "memory", expression = "variables.edhDefault || !('memory' in variables.limitsIn) ? string(variables.profile.memory) : string(variables.limitsIn['memory'])" },
+    { name = "quantities", expression = "variables.profile.scratch != '' ? {'cpu': variables.cpu, 'memory': variables.memory, 'nvidia.com/gpu': string(variables.gpus), 'ephemeral-storage': string(variables.profile.scratch)} : {'cpu': variables.cpu, 'memory': variables.memory, 'nvidia.com/gpu': string(variables.gpus)}" },
     # Patch values are plain CEL maps and lists, which JSON patches accept as values.
     { name = "resources", expression = "{'requests': variables.quantities, 'limits': variables.quantities}" },
     # The pool selector keeps an instance type EDH sent; the validating policy refuses one that is not in the pool.
-    { name = "newSelector", expression = "'node.kubernetes.io/instance-type' in variables.selector ? {'pai.edh/pool': variables.profile.pool, 'node.kubernetes.io/instance-type': variables.selector['node.kubernetes.io/instance-type']} : {'pai.edh/pool': variables.profile.pool}" },
+    { name = "newSelector", expression = "'node.kubernetes.io/instance-type' in variables.selector ? {'pai.edh/pool': string(variables.profile.pool), 'node.kubernetes.io/instance-type': string(variables.selector['node.kubernetes.io/instance-type'])} : {'pai.edh/pool': string(variables.profile.pool)}" },
     { name = "tolerations", expression = "[{'key': 'nvidia.com/gpu', 'operator': 'Exists', 'effect': 'NoSchedule'}, {'key': 'pai.edh/dedicated', 'operator': 'Equal', 'value': 'true', 'effect': 'NoSchedule'}]" },
-    { name = "volumes", expression = "[{'name': 'dshm', 'emptyDir': {'medium': 'Memory', 'sizeLimit': variables.profile.shm}}] + (variables.profile.scratch != '' ? [{'name': 'scratch', 'emptyDir': {'sizeLimit': variables.profile.scratch}}] : [])" },
+    { name = "volumes", expression = "[{'name': dyn('dshm'), 'emptyDir': dyn({'medium': 'Memory', 'sizeLimit': string(variables.profile.shm)})}] + (variables.profile.scratch != '' ? [{'name': dyn('scratch'), 'emptyDir': dyn({'sizeLimit': string(variables.profile.scratch)})}] : [])" },
     { name = "mounts", expression = "[{'name': 'dshm', 'mountPath': '/dev/shm'}] + (variables.profile.scratch != '' ? [{'name': 'scratch', 'mountPath': '/scratch'}] : [])" },
     { name = "timeouts", expression = "variables.env.filter(e, e.name == 'PAI_EDH_TIMEOUT_SECONDS' && has(e.value) && e.value.matches('^[0-9]{2,6}$')).map(e, int(e.value))" },
-    { name = "runtime", expression = "size(variables.timeouts) > 0 ? variables.timeouts[size(variables.timeouts) - 1] : variables.profile.default_runtime_s" },
-    { name = "deadline", expression = "(variables.runtime < variables.profile.max_runtime_s ? variables.runtime : variables.profile.max_runtime_s) + variables.profile.startup_s" },
+    { name = "runtime", expression = "size(variables.timeouts) > 0 ? variables.timeouts[size(variables.timeouts) - 1] : int(variables.profile.default_runtime_s)" },
+    { name = "deadline", expression = "(variables.runtime < int(variables.profile.max_runtime_s) ? variables.runtime : int(variables.profile.max_runtime_s)) + int(variables.profile.startup_s)" },
     # User entries are kept unless the policy writes the name or the name has a reserved prefix (AWS_, NVIDIA_, PAI_)
     # without being allowed; the policy's own entries follow, so they are the only ones of their names. Kept entries
     # keep their valueFrom, so the validating policy can refuse references.
@@ -149,48 +161,52 @@ locals {
       name       = "userEnv"
       expression = <<-CEL
         variables.env.filter(e, !(e.name in variables.managedNames) && (e.name in variables.userAllowed || !(e.name.startsWith('AWS_') || e.name.startsWith('NVIDIA_') || e.name.startsWith('PAI_'))))
-          .map(e, has(e.valueFrom) ? {'name': e.name, 'valueFrom': e.valueFrom} : (has(e.value) ? {'name': e.name, 'value': e.value} : {'name': e.name}))
+          .map(e, has(e.valueFrom) ? {'name': dyn(e.name), 'valueFrom': dyn(e.valueFrom)} : (has(e.value) ? {'name': dyn(e.name), 'value': dyn(e.value)} : {'name': dyn(e.name)}))
       CEL
     },
     {
       name       = "policyEnv"
       expression = <<-CEL
-        variables.profile.constants.map(c, {'name': c.name, 'value': c.value}) +
-        variables.profile.env_defaults.filter(d, !variables.env.exists(e, e.name == d.name)).map(d, {'name': d.name, 'value': d.value}) + [
-          {'name': 'AWS_REGION', 'value': ${local.cel_region}},
-          {'name': 'AWS_DEFAULT_REGION', 'value': ${local.cel_region}},
-          {'name': 'PAI_EDH_PROFILE', 'value': variables.profileId},
-          {'name': 'PAI_BACKEND', 'value': 'eks'},
-          {'name': 'PAI_EDH_JOB', 'value': variables.jobName},
-          {'name': 'PAI_EDH_OWNER', 'value': variables.owner},
-          {'name': 'PAI_EDH_JOB_UID', 'valueFrom': {'fieldRef': {'apiVersion': 'v1', 'fieldPath': ${local.cel_uid_path}}}}
-        ] + variables.profile.outputs.map(o, {'name': o.name, 'value': o.parts.map(p, p == '{job.name}' ? variables.jobName : p).join('')})
+        variables.profile.constants.map(c, {'name': dyn(c.name), 'value': dyn(c.value)}) +
+        variables.profile.env_defaults.filter(d, !variables.env.exists(e, e.name == d.name)).map(d, {'name': dyn(d.name), 'value': dyn(d.value)}) + [
+          {'name': dyn('AWS_REGION'), 'value': dyn(${local.cel_region})},
+          {'name': dyn('AWS_DEFAULT_REGION'), 'value': dyn(${local.cel_region})},
+          {'name': dyn('PAI_EDH_PROFILE'), 'value': dyn(variables.profileId)},
+          {'name': dyn('PAI_BACKEND'), 'value': dyn('eks')},
+          {'name': dyn('PAI_EDH_JOB'), 'value': dyn(variables.jobName)},
+          {'name': dyn('PAI_EDH_OWNER'), 'value': dyn(variables.owner)},
+          {'name': dyn('PAI_EDH_JOB_UID'), 'valueFrom': dyn({'fieldRef': {'apiVersion': 'v1', 'fieldPath': ${local.cel_uid_path}}})}
+        ] + variables.profile.outputs.map(o, {'name': dyn(o.name), 'value': dyn(o.parts.map(p, p == '{job.name}' ? variables.jobName : p).join(''))})
       CEL
     },
-    { name = "securityContext", expression = "{'allowPrivilegeEscalation': false, 'seccompProfile': {'type': 'RuntimeDefault'}}" },
+    { name = "securityContext", expression = "{'allowPrivilegeEscalation': dyn(false), 'seccompProfile': dyn({'type': 'RuntimeDefault'})}" },
     # Retries only after a disruption (node loss, preemption); any non-zero exit fails the Job, so a broken job
-    # does not pay for repeated GPU cold starts.
-    { name = "podFailurePolicy", expression = "{'rules': [{'action': 'Ignore', 'onPodConditions': [{'type': 'DisruptionTarget', 'status': 'True'}]}, {'action': 'FailJob', 'onExitCodes': {'operator': 'NotIn', 'values': [0]}}]}" },
-    { name = "templateLabels", expression = "{'edh_JobOwner': variables.owner, 'edh_ClusterId': variables.clusterId, 'pai.edh/profile': variables.profileId}" },
+    # does not pay for repeated GPU cold starts. A Job with a pod failure policy must replace pods only once they
+    # have failed: the API server defaulted podReplacementPolicy to TerminatingOrFailed before this mutation, so the
+    # mutation sets Failed with the policy (otherwise Kubernetes refuses the Job).
+    { name = "podFailurePolicy", expression = "{'rules': [{'action': dyn('Ignore'), 'onPodConditions': dyn([{'type': 'DisruptionTarget', 'status': 'True'}])}, {'action': dyn('FailJob'), 'onExitCodes': dyn({'operator': dyn('NotIn'), 'values': dyn([0])})}]}" },
+    { name = "templateLabels", expression = "{'edh_JobOwner': string(variables.owner), 'edh_ClusterId': string(variables.clusterId), 'pai.edh/profile': string(variables.profileId)}" },
+    # Patches as plain data ({path, value}; every one is an add): JSONPatch values and jsonpatch.escapeKey exist only
+    # in the mutation itself, so the label key pai.edh/profile is written escaped (RFC 6901: '/' becomes '~1').
     {
       name       = "labelPatches"
       expression = <<-CEL
         has(object.spec.template.metadata) && has(object.spec.template.metadata.labels) ? [
-          JSONPatch{op: 'add', path: '/spec/template/metadata/labels/edh_JobOwner', value: variables.owner},
-          JSONPatch{op: 'add', path: '/spec/template/metadata/labels/edh_ClusterId', value: variables.clusterId},
-          JSONPatch{op: 'add', path: '/spec/template/metadata/labels/' + jsonpatch.escapeKey('pai.edh/profile'), value: variables.profileId}
+          {'path': dyn('/spec/template/metadata/labels/edh_JobOwner'), 'value': dyn(variables.owner)},
+          {'path': dyn('/spec/template/metadata/labels/edh_ClusterId'), 'value': dyn(variables.clusterId)},
+          {'path': dyn('/spec/template/metadata/labels/pai.edh~1profile'), 'value': dyn(variables.profileId)}
         ] : (has(object.spec.template.metadata) ? [
-          JSONPatch{op: 'add', path: '/spec/template/metadata/labels', value: variables.templateLabels}
+          {'path': dyn('/spec/template/metadata/labels'), 'value': dyn(variables.templateLabels)}
         ] : [
-          JSONPatch{op: 'add', path: '/spec/template/metadata', value: {'labels': variables.templateLabels}}
+          {'path': dyn('/spec/template/metadata'), 'value': dyn({'labels': variables.templateLabels})}
         ])
       CEL
     },
     {
       name       = "argPatches"
       expression = <<-CEL
-        (!has(variables.container.args) && size(variables.profile.args) > 0 ? [JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/args', value: variables.profile.args}] : []) +
-        (!has(variables.container.command) && size(variables.profile.command) > 0 ? [JSONPatch{op: 'add', path: '/spec/template/spec/containers/0/command', value: variables.profile.command}] : [])
+        (!has(variables.container.args) && size(variables.profile.args) > 0 ? [{'path': dyn('/spec/template/spec/containers/0/args'), 'value': dyn(variables.profile.args)}] : []) +
+        (!has(variables.container.command) && size(variables.profile.command) > 0 ? [{'path': dyn('/spec/template/spec/containers/0/command'), 'value': dyn(variables.profile.command)}] : [])
       CEL
     },
   ]
@@ -211,8 +227,9 @@ locals {
       JSONPatch{op: 'add', path: '/spec/activeDeadlineSeconds', value: variables.deadline},
       JSONPatch{op: 'add', path: '/spec/backoffLimit', value: 1},
       JSONPatch{op: 'add', path: '/spec/podFailurePolicy', value: variables.podFailurePolicy},
+      JSONPatch{op: 'add', path: '/spec/podReplacementPolicy', value: 'Failed'},
       JSONPatch{op: 'add', path: '/spec/ttlSecondsAfterFinished', value: ${var.job_ttl_seconds}}
-    ] + variables.argPatches + variables.labelPatches : []
+    ] + (variables.argPatches + variables.labelPatches).map(p, JSONPatch{op: 'add', path: string(p.path), value: p.value}) : []
   CEL
 
   mutating_policy = {

@@ -32,6 +32,7 @@
           "podFailurePolicy": {"rules": [
             {"action": "Ignore", "onPodConditions": [{"type": "DisruptionTarget", "status": "True"}]},
             {"action": "FailJob", "onExitCodes": {"operator": "NotIn", "values": [0]}}]},
+          "podReplacementPolicy": "Failed",
           "ttlSecondsAfterFinished": 86400,
           "templateLabels": {"edh_ClusterId": "edh-example", "edh_JobOwner": "jdoe", "pai.edh/profile": "gpu-check"}
         },

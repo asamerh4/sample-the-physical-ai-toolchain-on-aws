@@ -153,7 +153,7 @@ def mutate(policy: dict, job: dict, request: dict) -> tuple[dict, bool]:
     for mutation in spec["mutations"]:
         if mutation["patchType"] != "JSONPatch":
             raise AssertionError("only JSON patch mutations are evaluated offline")
-        result = ev.evaluate(mutation["jsonPatch"]["expression"])
+        result = ev.evaluate(mutation["jsonPatch"]["expression"], mutation=True)
         if not isinstance(result, list):
             raise CelError("a JSON patch expression must return a list")
         patches += result
@@ -213,6 +213,7 @@ def projection(job: dict) -> dict:
         "activeDeadlineSeconds": job["spec"].get("activeDeadlineSeconds"),
         "backoffLimit": job["spec"].get("backoffLimit"),
         "podFailurePolicy": job["spec"].get("podFailurePolicy"),
+        "podReplacementPolicy": job["spec"].get("podReplacementPolicy"),
         "ttlSecondsAfterFinished": job["spec"].get("ttlSecondsAfterFinished"),
         "templateLabels": {k: v for k, v in sorted(labels.items()) if k.startswith(("edh_", "pai.edh/"))},
     }

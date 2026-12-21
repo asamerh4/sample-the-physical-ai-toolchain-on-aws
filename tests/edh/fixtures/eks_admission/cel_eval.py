@@ -9,8 +9,13 @@ semantics for it:
   ``JSONPatch{...}`` constructor of mutating policies;
 * operators ``! - + - * < <= > >= == != in && || ?:``, member selection, indexing, ``has()``;
 * macros ``all exists filter map`` over lists (and the keys of maps);
-* functions ``size string int matches startsWith endsWith contains join``, Kubernetes ``quantity()`` with
+* functions ``size string int dyn matches startsWith endsWith contains join``, Kubernetes ``quantity()`` with
   ``compareTo isInteger asInteger isLessThan isGreaterThan``, and ``jsonpatch.escapeKey``.
+
+Two rules of the API server's compiler are checked when an expression is parsed (``CelCompileError``), because a
+policy that breaks them is refused at apply time: a list or map literal holds values of one type (the API server's
+CEL checks aggregate literals for one type; ``dyn()``, ``string()`` and ``int()`` give a value its type), and
+``JSONPatch{...}`` and ``jsonpatch.*`` appear only in a mutation's JSON patch expression, not in variables.
 
 Strictness matches CEL: selecting a missing field or key, indexing out of range, and mixing types in arithmetic or
 ordering are errors; ``&&`` and ``||`` absorb an error when the other side decides the result; ``all`` and
@@ -37,6 +42,39 @@ class CelError(Exception):
 
 class CelUnsupported(Exception):
     """The expression uses CEL outside the subset this evaluator implements."""
+
+
+class CelCompileError(Exception):
+    """The API server's compiler would refuse the expression (and with it the policy)."""
+
+
+def _static_type(node) -> str | None:
+    """The type the API server's checker gives a literal-shaped node; None when it depends on more than literals."""
+    kind = node[0]
+    if kind == "lit":
+        v = node[1]
+        if v is None:
+            return "null"
+        if isinstance(v, bool):
+            return "bool"
+        return "int" if isinstance(v, int) else ("string" if isinstance(v, str) else None)
+    if kind in ("list", "map"):
+        values = node[1] if kind == "list" else [v for _, v in node[1]]
+        inner = {_static_type(v) for v in values}
+        known = inner.pop() if values and None not in inner and len(inner) == 1 else "?"
+        return f"list({known})" if kind == "list" else f"map(string, {known})"
+    if kind == "call" and node[2] is None and len(node[3]) == 1 and node[1] in ("dyn", "string", "int"):
+        return node[1]
+    return None
+
+
+def _one_type(what: str, values: list) -> None:
+    types = sorted({t for t in map(_static_type, values) if t is not None})
+    heads = {t.split("(")[0] for t in types}
+    # A list or map next to a scalar always differs; two fully known types differ when they are not equal.
+    if len(heads) > 1 or (len(types) > 1 and not any("?" in t for t in types)):
+        raise CelCompileError(f"a {what} literal mixes {', '.join(types)}: the API server needs one type for all its "
+                              "values (convert with string() or int(), or wrap each value in dyn())")
 
 
 # --------------------------------------------------------------------------------------------------- lexer
@@ -115,8 +153,9 @@ _MACROS = ("all", "exists", "filter", "map")
 
 
 class _Parser:
-    def __init__(self, src: str):
+    def __init__(self, src: str, mutation: bool = False):
         self.toks, self.i = _tokens(src), 0
+        self.mutation = mutation   # a mutation's JSON patch expression: JSONPatch and jsonpatch.* are declared there
 
     def peek(self, value=None, kind=None) -> bool:
         t = self.toks[self.i]
@@ -222,6 +261,7 @@ class _Parser:
                 if not self.peek("]", "op"):
                     self.take(",")
             self.take("]")
+            _one_type("list", items)
             return ("list", items)
         if t.value == "{":
             self.take()
@@ -233,6 +273,7 @@ class _Parser:
                 if not self.peek("}", "op"):
                     self.take(",")
             self.take("}")
+            _one_type("map", [v for _, v in entries])
             return ("map", entries)
         if t.kind == "ident":
             self.i += 1
@@ -244,6 +285,8 @@ class _Parser:
                 if arg[0] != "select":
                     raise CelUnsupported("has() needs a field selection")
                 return ("has", arg[1], arg[2])
+            if name in ("JSONPatch", "jsonpatch") and not self.mutation:
+                raise CelCompileError(f"{name} is declared only in a mutation's JSON patch expression, not in variables")
             if name == "JSONPatch" and self.peek("{", "op"):
                 self.take()
                 fields = []
@@ -386,8 +429,8 @@ class Evaluator:
 
     # -- entry points
 
-    def evaluate(self, expression: str) -> Any:
-        return self.eval(_Parser(expression).parse())
+    def evaluate(self, expression: str, mutation: bool = False) -> Any:
+        return self.eval(_Parser(expression, mutation).parse())
 
     # -- the tree walk
 
@@ -579,6 +622,8 @@ class Evaluator:
     def _function(self, name: str, values: list) -> Any:
         if name == "size" and len(values) == 1:
             return self._method("size", values[0], [])
+        if name == "dyn" and len(values) == 1:
+            return values[0]   # only the compiler's view of the type changes
         if name == "string" and len(values) == 1:
             v = values[0]
             t = _type(v)

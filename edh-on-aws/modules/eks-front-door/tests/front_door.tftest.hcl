@@ -187,9 +187,11 @@ run "front_door_objects" {
   assert {
     condition = (
       kubernetes_limit_range_v1.jobs.spec[0].limit[0].max == tomap({ cpu = "16", memory = "128Gi", "nvidia.com/gpu" = "1", "ephemeral-storage" = "100Gi" }) &&
-      kubernetes_limit_range_v1.jobs.spec[0].limit[0].default == tomap({ "ephemeral-storage" = "20Gi" })
+      # Kubernetes would default cpu, memory and GPUs to their maximum; stating that keeps the plan clean.
+      kubernetes_limit_range_v1.jobs.spec[0].limit[0].default == tomap({ cpu = "16", memory = "128Gi", "nvidia.com/gpu" = "1", "ephemeral-storage" = "20Gi" }) &&
+      kubernetes_limit_range_v1.jobs.spec[0].limit[0].default_request == kubernetes_limit_range_v1.jobs.spec[0].limit[0].default
     )
-    error_message = "Per container at most the largest node's CPU and memory and the pool's GPUs; a default for ephemeral storage."
+    error_message = "Per container at most the largest node's CPU and memory and the pool's GPUs, with those maxima stated as defaults (as Kubernetes would set them), and a default for ephemeral storage."
   }
   assert {
     condition = (
@@ -714,6 +716,7 @@ run "run_time_above_the_cap_is_refused" {
   command = plan
 
   variables {
+    max_job_seconds = 86400
     profiles = {
       gpu-check = {
         image         = "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111"
@@ -727,6 +730,30 @@ run "run_time_above_the_cap_is_refused" {
   }
 
   expect_failures = [var.profiles]
+}
+
+# The default cap fits the longest valid profile (24 hours of run time plus 2 hours of start-up), such as the
+# catalog's 24-hour GR00T fine-tune with its start-up allowance.
+run "longest_valid_profile_fits_the_default_cap" {
+  command = plan
+
+  variables {
+    profiles = {
+      gpu-check = {
+        image         = "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        gpus          = 1
+        cpu           = 4
+        memory_gib    = 16
+        max_runtime_s = 86400
+        startup_s     = 7200
+      }
+    }
+  }
+
+  assert {
+    condition     = var.max_job_seconds == 93600
+    error_message = "The default max_job_seconds fits 86400 s of run time plus 7200 s of start-up."
+  }
 }
 
 run "tag_of_another_repository_is_refused" {

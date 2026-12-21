@@ -35,7 +35,7 @@ FIXTURES = REPO / "edh-on-aws" / "modules" / "eks-front-door" / "fixtures"
 sys.path.insert(0, str(Path(__file__).parent / "fixtures" / "eks_admission"))
 
 import admission  # noqa: E402
-from cel_eval import (CelError, CelUnsupported, Evaluator, Quantity, _Parser, apply_json_patch,  # noqa: E402
+from cel_eval import (CelCompileError, CelError, CelUnsupported, Evaluator, Quantity, _Parser, apply_json_patch,  # noqa: E402
                       canonical_quantity)
 
 POLICIES = json.loads((FIXTURES / "rendered-policies.json").read_text(encoding="utf-8"))
@@ -217,7 +217,33 @@ def _all_expressions():
 
 @pytest.mark.parametrize("policy, name, expression", list(_all_expressions()))
 def test_every_expression_is_in_the_evaluated_subset(policy, name, expression):
-    _Parser(expression).parse()  # raises CelUnsupported for anything the offline tests could not evaluate
+    # Raises CelUnsupported for anything the offline tests could not evaluate, and CelCompileError for what the API
+    # server's compiler refuses (literals of mixed types, JSONPatch or jsonpatch.* outside the mutation).
+    _Parser(expression, mutation=name == "mutation").parse()
+
+
+@pytest.mark.parametrize("expression, mutation", [
+    ("{'a': false, 'b': ['x']}", False),                                    # what the profile literal was
+    ("[{'name': 'dshm', 'emptyDir': {'medium': 'Memory'}}]", False),          # a volume without dyn()
+    ("{'rules': [{'action': 'Ignore', 'onPodConditions': [{'type': 'T'}]}]}", False),
+    ("[JSONPatch{op: 'add', path: '/a', value: 1}]", False),                 # JSONPatch in a variable
+    ("'/labels/' + jsonpatch.escapeKey('a/b')", False),                      # jsonpatch.* in a variable
+])
+def test_the_checker_refuses_what_the_api_server_compiler_refuses(expression, mutation):
+    """These shapes failed on a live Kubernetes 1.37 API server; the offline evaluator refuses them the same way."""
+    with pytest.raises(CelCompileError):
+        _Parser(expression, mutation=mutation).parse()
+
+
+@pytest.mark.parametrize("expression, mutation", [
+    ("{'a': dyn(false), 'b': dyn(['x'])}", False),
+    ("[{'name': dyn('dshm'), 'emptyDir': dyn({'medium': 'Memory'})}]", False),
+    ("{'cpu': string(1), 'memory': '1Gi'}", False),
+    ("[JSONPatch{op: 'add', path: '/a', value: 1}]", True),
+    ("'/labels/' + jsonpatch.escapeKey('a/b')", True),
+])
+def test_the_checker_accepts_the_shapes_the_api_server_compiles(expression, mutation):
+    _Parser(expression, mutation=mutation).parse()
 
 
 def test_policies_act_only_on_job_creation_in_the_namespace():
@@ -269,11 +295,12 @@ def test_checks_that_need_the_profile_pass_when_no_profile_resolved():
     ("[{'a': 1}.b == 1, true][1]", None),  # list construction evaluates every element: an error
 ])
 def test_evaluator_semantics(expression, expected):
+    mutation = "jsonpatch." in expression or "JSONPatch{" in expression   # declared only in a mutation's patch
     if expected is None:
         with pytest.raises(CelError):
-            Evaluator({}, {}).evaluate(expression)
+            Evaluator({}, {}).evaluate(expression, mutation)
     else:
-        assert Evaluator({}, {}).evaluate(expression) == expected
+        assert Evaluator({}, {}).evaluate(expression, mutation) == expected
 
 
 @pytest.mark.parametrize("expression", [

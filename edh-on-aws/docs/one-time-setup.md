@@ -163,9 +163,12 @@ The order of applies, per cluster:
 1. `edh-on-aws/infra` (it publishes EDH's cluster id, controller role ARN and controller security group under
    `/<project_name>/edh/`, so only this root reads EDH's own tree).
 2. The cluster's own root. For Cosmos (`cosmos-on-aws/infra`): `eks_endpoint_public_access_cidrs` (required; `[]` for
-   a private endpoint), `eks_kubernetes_version` 1.36 or later (default 1.37), `eks_edh_node_groups`, and EDH's
-   controller security group id appended to `eks_cluster_api_ingress_security_group_ids`, with
-   `edh_cluster_ids = []`.
+   a private endpoint), `eks_kubernetes_version` 1.36 or later (default 1.37), `eks_edh_node_groups`, EDH's
+   controller security group id appended to `eks_cluster_api_ingress_security_group_ids`, and the IAM role that runs
+   Terraform in `eks_admin_principal_arns` (this root gives the cluster's creator no access entry, so without it the
+   Helm releases of the same apply fail with "the server has asked for the client to provide credentials"), with
+   `edh_cluster_ids = []`. Terraform, Helm and `kubectl` must reach the cluster API: from inside the VPC with a
+   private endpoint, or through a public endpoint limited to the administrators' addresses for the setup.
 3. `terraform -chdir=edh-on-aws/eks apply -var-file=<cluster>.tfvars`, with the catalog's profiles from
    `terraform -chdir=edh-on-aws/infra output -raw catalog_eks_profiles` (`catalog_profiles_json`). It writes
    `/<project_name>/edh/eks/<cluster>` with `ready = true`.

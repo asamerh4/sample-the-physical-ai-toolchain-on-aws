@@ -20,8 +20,10 @@ resource "kubernetes_resource_quota_v1" "jobs" {
   }
 }
 
-# Per-container bounds. A maximum makes the resource mandatory: every job container must state a GPU limit (the
-# job-shape policy writes it), and containers without scratch get a default ephemeral-storage request and limit.
+# Per-container bounds. Kubernetes gives a resource that has a maximum but no default that maximum as its default
+# limit and request, so the defaults are stated here (the plan stays clean). EDH's Jobs get their real shape from the
+# job-shape policy, which the guard enforces (the GPU limit must equal the profile's); containers without scratch get
+# the default ephemeral-storage request and limit.
 resource "kubernetes_limit_range_v1" "jobs" {
   metadata {
     name      = "pai-edh-jobs"
@@ -38,9 +40,15 @@ resource "kubernetes_limit_range_v1" "jobs" {
         "ephemeral-storage" = "${local.max_scratch_gib}Gi"
       }
       default = {
+        "cpu"               = tostring(local.max_cpu)
+        "memory"            = "${local.max_memory_gib}Gi"
+        "nvidia.com/gpu"    = tostring(local.max_gpus_per_node)
         "ephemeral-storage" = "${var.default_ephemeral_storage_gib}Gi"
       }
       default_request = {
+        "cpu"               = tostring(local.max_cpu)
+        "memory"            = "${local.max_memory_gib}Gi"
+        "nvidia.com/gpu"    = tostring(local.max_gpus_per_node)
         "ephemeral-storage" = "${var.default_ephemeral_storage_gib}Gi"
       }
     }
