@@ -42,6 +42,7 @@ Contents: [Architecture](#architecture) · [Requirements](#requirements) · [Qui
 Guides: [adoption](docs/adoption.md) (a new team, end to end, without an operator) · [onboarding](docs/onboarding.md)
 (new users and the people who add them) · [user guide](docs/user-guide.md) (engineers) ·
 [Run PAI training through EDH](docs/training-jobs.md) (the developer guide for jobs) ·
+[End-to-end example: a UR3 arm with GR00T](docs/example-ur3-arm.md) (demonstrations to a fine-tuned policy through EDH) ·
 [one-time setup guide](docs/one-time-setup.md) (whoever installs EDH and PAI).
 
 ## Architecture
