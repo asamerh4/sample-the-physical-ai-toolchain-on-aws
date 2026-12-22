@@ -7,26 +7,16 @@ with their EDH credentials, work in Isaac Sim and Isaac Lab on EDH desktops, and
 Arena and Cosmos workloads as jobs that EDH submits on their behalf. EDH itself is not modified.
 
 That makes EDH a natural fit for industrial and enterprise customers. Teams that already run CAD, CAE, HPC and
-simulation work on EDH can now take on Physical AI workloads in the same environment, with the same desktops,
-identities, storage and budgets.
+simulation on EDH take on Physical AI in the same governed environment instead of standing up a second platform:
+engineers keep one sign-in and one place to work, administrators keep one set of controls and one bill, and because
+EDH stays unmodified, the integration follows EDH upgrades without a fork.
 
-PAI deploys into EDH's VPC, never writes EDH-owned resources and protects its own with a deny-only guardrail. A job
-catalog compiles into Batch job definitions and EKS job profiles; `pai edh run` submits through EDH's API, and
-admission policies shape every EKS Job. A wrapper in each image records status, logs and outputs in S3. Teams also
-gain EDH's shared `/apps` and `/data` file systems on EFS or FSx, Active Directory or LDAP sign-in, DCV session
-sharing for working together, and an OpenPBS scheduler for large simulation sweeps.
-
-- **GPU desktops.** `pai edh desktop install` installs the NVIDIA driver, Isaac Sim 6.2, Isaac Lab 3.0 and the `pai`
-  CLI onto a running EDH desktop through SSM Run Command, from the engineer's workstation. The desktop's owner keeps
-  full control of the instance.
-- **Jobs on AWS Batch and Amazon EKS.** Isaac Lab PPO training (G1 humanoid, UR10 arm), GR00T N1.7 fine-tuning,
-  Isaac Lab Arena evaluation and Cosmos 3 Nano video generation run as catalog jobs, with their cost shown before
-  submission. Teams add their own entries on top of the built-in catalog.
-- **Run records.** Status, logs, metrics and outputs of every run are kept in S3 and read back with `pai edh runs`.
-- **Cost.** On one NVIDIA L40S at On-Demand prices, a full G1 walking training costs about $2.41 and a Cosmos 3 Nano
-  clip (189 frames at 1280×720) about $3.47; `pai edh run` prints the estimate before it submits.
-- **Not yet covered.** Pipelines on EKS, Cosmos on Batch and Cosmos 3 Super, desktop pools on capacity reservations,
-  live tests of session sharing and of the shared `/apps` environment for the `pai` CLI, and an integration with OSMO.
+- **GPU desktops** with Isaac Sim and Isaac Lab, set up with one command.
+- **Training, evaluation and video generation** with Isaac Lab, GR00T, Isaac Lab Arena and Cosmos, launched with an
+  EDH sign-in on AWS Batch or Amazon EKS, with the cost shown up front.
+- **Every run on record:** status, logs and outputs in one place, whichever backend ran it.
+- **Room to grow:** teams add their own jobs to the catalog, and EDH's shared storage, session sharing and HPC
+  scheduler are there when they need them.
 
 ## Architecture
 
