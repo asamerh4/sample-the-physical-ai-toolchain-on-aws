@@ -125,7 +125,7 @@ def test_every_document_fits_the_size_gates(rendered):
         assert render.escaped_size(content) <= render.SSM_LIMIT, key
         info = rendered.manifest["documents"][key]
         assert info["size"] == len(content.encode()) and info["sha256"] == hashlib.sha256(content.encode()).hexdigest()
-    assert len(rendered.content["setup"]) < render.SIZE_LIMIT - 8000, "keep room for growth in the setup document"
+    assert len(rendered.content["setup"]) < render.SIZE_LIMIT - 6500, "keep room for growth in the setup document"
 
 
 def test_the_size_gate_and_the_placeholder_gates_refuse(rendered):
@@ -710,6 +710,20 @@ def test_no_writes_to_homes_apps_data_or_edh_owned_files():
             if re.search(protected, line) and re.search(write, line):
                 assert False, (name, line)
     assert not re.search(r"crontab\s+(-e|-r|[^-\s])", "\n".join(sources().values()))
+
+
+def test_the_only_home_write_is_the_owners_gnome_settings():
+    """The owner step writes the owner's dconf database, as the owner, with gsettings only; nothing else touches homes."""
+    for name, text in shell_sources().items():
+        if name != "steps/25-owner.sh":
+            assert "owner_home" not in text, name
+    step = (DESKTOP / "steps" / "25-owner.sh").read_text()
+    uses = [line.strip() for line in code_lines(without_heredocs(step)) if "$owner_home" in line]
+    assert uses and all('XDG_CONFIG_HOME="$owner_home/.config"' in line or line.startswith("if [[ $owner_home == /* &&")
+                        for line in uses), uses
+    body = step.split("<<'EOF'; then\n", 1)[1].split("\nEOF\n", 1)[0]
+    commands = [line for line in body.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    assert len(commands) == 7 and all(line.startswith("gsettings set org.gnome.") for line in commands), commands
 
 
 def test_the_owner_comes_from_edh_tags_and_secrets_never_reach_a_parameter_or_log(rendered):

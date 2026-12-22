@@ -532,7 +532,8 @@ pai_owner_ids() {
   PAI_CTX=$PAI_OWNER_CACHE/.pai-ctx
 }
 as_owner() {
-  # As the desktop owner, with HOME and the XDG folders under the owner's local cache: never the EFS home.
+  # As the desktop owner, with HOME and the XDG folders under the owner's local cache, not the EFS home. A caller can
+  # override a folder; only the owner step's GNOME settings do (XDG_CONFIG_HOME, for the owner's dconf database).
   pai_as "$PAI_UID" "$PAI_CTX" XDG_CONFIG_HOME="$PAI_CTX/config" XDG_CACHE_HOME="$PAI_CTX/cache" \
     XDG_DATA_HOME="$PAI_CTX/data" USER="$PAI_OWNER" LOGNAME="$PAI_OWNER" "$@"
 }

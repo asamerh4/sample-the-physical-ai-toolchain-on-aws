@@ -131,7 +131,7 @@ one (runbook step OP-I1 again). After it verifies, `terraform apply -var detach_
 
 The install scripts run as root, so they never install a GPU driver, change the kernel or reboot. Root runs no
 downloaded code: downloads and builds run as a separate account without sudo. The scripts keep nothing in home
-folders or `/apps`, open no listener, take no secret and use only pinned artifacts
+folders or `/apps` (the owner's GNOME settings are the one exception), open no listener, take no secret and use only pinned artifacts
 ([every rule](../../desktop/README.md#what-the-documents-never-do)).
 
 The desktop owner has full control of their desktop, by design. The install hands the current Isaac Sim and Isaac Lab

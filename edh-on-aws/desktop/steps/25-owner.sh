@@ -1,7 +1,8 @@
 # shellcheck shell=bash
-# s25-owner (always): the desktop owner's local cache folder and subordinate IDs, and the team's non-secret EDH
-# settings in /etc/pai. The owner comes from EDH's instance tag, never from a parameter. Never touches the home
-# folder on EFS: whatever runs as the owner gets HOME and the XDG folders under /var/cache/pai/<owner>/.pai-ctx.
+# s25-owner (always): the desktop owner's local cache folder and subordinate IDs, the team's non-secret EDH settings
+# in /etc/pai, and the owner's GNOME settings. The owner comes from EDH's instance tag, never from a parameter.
+# Whatever runs as the owner gets HOME and the XDG folders under /var/cache/pai/<owner>/.pai-ctx; only the GNOME
+# settings write to the home folder on EFS (the owner's dconf database).
 pai_enter
 if [[ $PAI_ON == builder ]]; then
   say "PAI image builder: no owner, and no cluster settings go into an image"
@@ -41,3 +42,32 @@ fi
 pai_py team-config "$SITE_CLUSTER_ID" "$SITE_EDH_ENDPOINT" "$SITE_EDH_TLS_PIN_SHA256" "$ca_file" "$SITE_EDH_REGION" \
   | pai_put "$PAI_ROOT/etc/pai/config.json" 0644
 say "Team EDH settings: /etc/pai/config.json"
+# The owner's GNOME settings, written as the owner into the owner's dconf database (~/.config/dconf/user). A running
+# session's own bus applies them at once (a private bus would leave that session with its old values, which it writes
+# back later); without a session, a private bus stores them for the next sign-in.
+owner_home=$(getent passwd -- "$PAI_OWNER" | cut -d: -f6)
+bus=/run/user/$PAI_UID/bus
+if [[ -S $bus ]]; then
+  gnome=(as_owner XDG_CONFIG_HOME="$owner_home/.config" XDG_RUNTIME_DIR="/run/user/$PAI_UID"
+    DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" -- bash -e -s)
+else
+  gnome=(as_owner XDG_CONFIG_HOME="$owner_home/.config" -- dbus-run-session -- bash -e -s)
+fi
+if [[ $owner_home == /* && -d $owner_home ]] && "${gnome[@]}" <<'EOF'; then
+# No screen lock / screensaver
+gsettings set org.gnome.desktop.screensaver lock-enabled false
+gsettings set org.gnome.desktop.screensaver idle-activation-enabled false
+gsettings set org.gnome.desktop.lockdown disable-lock-screen true
+
+# No idle blanking or display sleep
+gsettings set org.gnome.desktop.session idle-delay 0
+gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
+gsettings set org.gnome.settings-daemon.plugins.power idle-dim false
+
+# No "application is not responding" dialog while Isaac Sim is loading
+gsettings set org.gnome.mutter check-alive-timeout 0
+EOF
+  say "GNOME settings of $PAI_OWNER: no screen lock, no idle blanking, no not-responding dialog"
+else
+  warn "not all GNOME settings of $PAI_OWNER were applied"
+fi

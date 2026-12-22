@@ -27,7 +27,8 @@ An install runs these stages in order, with the versions from [`versions.env`](v
 
 - `base`: base packages, uv, the accounts `pai-installer` and `pai-smoke`, and an upgrade deny list for the kernel
   and the driver.
-- `owner`: the owner's cache folder, subordinate IDs for rootless containers, and `/etc/pai/config.json`.
+- `owner`: the owner's cache folder, subordinate IDs for rootless containers, `/etc/pai/config.json`, and the
+  owner's GNOME settings (no screen lock, no idle blanking, no not-responding dialog).
 - `isaacsim`: Isaac Sim 6.2.0.0 in `/opt/isaacsim/<version>`, with the launcher `isaacsim`.
 - `isaaclab`: Isaac Lab v3.0.0 at its pinned commit, a venv on Kit's Python, and the launchers `isaaclab`,
   `isaaclab-python` and `pai-isaaclab-workspace`.
@@ -90,7 +91,8 @@ Proxies that EDH sets in `/etc/environment` are parsed, never sourced, and passe
 - They change no GPU driver and no kernel. EDH installs the NVIDIA GRID driver, and the documents check it (branch
   580 or newer). They stop when the next boot would start a kernel without EDH's driver module, and they refuse any
   apt change to EDH's kernel, driver, display or boot packages.
-- They write nothing in home folders or `/apps`. Tools that run as the owner get `HOME` under
+- They write nothing in home folders or `/apps`, except the owner step's GNOME settings, which it writes as the
+  owner into the owner's dconf database (`~/.config/dconf/user`). Tools that run as the owner get `HOME` under
   `/var/cache/pai/<owner>/.pai-ctx`. Nobody joins a privileged group such as `docker`, and user namespaces, AppArmor
   and sudoers stay as they are.
 - They open no listener. The verify step compares the listeners outside loopback with those from before the run.
