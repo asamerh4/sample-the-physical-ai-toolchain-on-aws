@@ -11,12 +11,11 @@ simulation on EDH take on Physical AI in the same governed environment instead o
 engineers keep one sign-in and one place to work, administrators keep one set of controls and one bill, and because
 EDH stays unmodified, the integration follows EDH upgrades without a fork.
 
-- **GPU desktops** with Isaac Sim and Isaac Lab, set up with one command.
-- **Training, evaluation and video generation** with Isaac Lab, GR00T, Isaac Lab Arena and Cosmos, launched with an
-  EDH sign-in on AWS Batch or Amazon EKS, with the cost shown up front.
-- **Every run on record:** status, logs and outputs in one place, whichever backend ran it.
-- **Room to grow:** teams add their own jobs to the catalog, and EDH's shared storage, session sharing and HPC
-  scheduler are there when they need them.
+- **One sign-in, no AWS keys.** Engineers run and follow GPU jobs with their EDH credentials alone.
+- **A walking humanoid in 33 minutes for $2.41.** Full Isaac Lab training of a Unitree G1 policy on a single L40S.
+- **Isaac Sim 6.2 and Isaac Lab 3.0 on a GPU desktop with one command.**
+- **A new robot video from one prompt for $3.47.** Cosmos 3 Nano generates 189 frames at 720p from a real UR3 clip.
+- **Zero changes to EDH.** Upgrade EDH on its own schedule; the integration follows.
 
 ## Architecture
 
