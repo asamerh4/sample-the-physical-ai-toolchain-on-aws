@@ -69,19 +69,7 @@ resource "aws_s3_bucket" "checkpoints" {
   tags = {
     Project     = var.project_name
     Environment = var.environment
-    Purpose     = "Training checkpoints - auto-expire after 14 days"
-  }
-}
-
-resource "aws_s3_bucket_lifecycle_configuration" "checkpoints" {
-  bucket = aws_s3_bucket.checkpoints.id
-
-  rule {
-    id     = "expire-checkpoints"
-    status = "Enabled"
-    expiration {
-      days = 14
-    }
+    Purpose     = "Training checkpoints"
   }
 }
 
