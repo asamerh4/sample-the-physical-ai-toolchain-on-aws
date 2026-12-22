@@ -1,0 +1,47 @@
+# The built-in job catalog: image keys, named S3 read scopes and artifact kinds.
+# Entries refer to images by key. `pai edh admin catalog images --write-lock` resolves each key per deployment
+# ({project} becomes the PAI project name; the exact tag, or the newest pushed tag that matches tag_pattern) into the
+# git-ignored image lock. `python` is the interpreter the run-contract wrapper tries first in that image.
+apiVersion: pai.edh/job-catalog-v1
+kind: Catalog
+images:
+  isaac-lab:            # containers/isaac-lab (ENTRYPOINT [], CMD [train]); the repository also holds the Arena tags
+    repository: "{project}/isaac-lab"
+    tag: 3.0.0-beta2-g1
+    python: /usr/local/bin/python3      # the Isaac Lab kit Python, into which the Dockerfile installs boto3
+  gr00t-training-n17:   # containers/gr00t-training/Dockerfile.n17 (dispatcher entrypoint.sh, AWS CLI v2)
+    repository: "{project}/gr00t-training"
+    tag_pattern: '^n17-[0-9]{8}$'       # the dated tag, never the moving n17 tag
+    python: /usr/bin/python3            # the system Python; the image's uv environment carries no pip
+  gr00t-training-n16:   # containers/gr00t-training/Dockerfile (exact-string dispatcher)
+    repository: "{project}/gr00t-training"   # accounts deployed with the CDK use {project}/groot-training (overlay)
+    tag_pattern: '^n16-[0-9a-f]{12}$'   # needs the N1.6 build to push a unique n16-<commit> tag
+    python: /usr/bin/python3
+  arena-g1-velocity:
+    repository: "{project}/isaac-lab"
+    tag: arena-g1-velocity
+    python: /isaac-sim/kit/python/bin/python3   # confirmed per image by the run contract's self-test
+  arena-g1-dex3:
+    repository: "{project}/isaac-lab"
+    tag: arena-g1-dex3
+    python: /isaac-sim/kit/python/bin/python3
+  arena-base:
+    repository: "{project}/isaac-lab"
+    tag: arena-base-0.2.1-torchfix
+  cosmos3-job:          # images/cosmos3-job (ENTRYPOINT cosmos3_job.py, CMD [generate]), built by its build.sh
+    repository: "{project}/cosmos3"     # the Cosmos repository of the Foundation; build.sh never moves a tag
+    tag_pattern: '^cosmos3-job-[0-9a-f]{12}$'
+    python: /usr/bin/python3            # the base image's Python 3.12, which has boto3
+scopes:
+  # Named read scopes: an input that lists a scope may read <bucket>/<prefix>*; the job role is compiled from them.
+  # Deployments extend or replace them with catalog_s3_scopes (edh-on-aws/infra).
+  datasets: {bucket: "{foundation.datasets_bucket}", prefix: "groot-data/"}
+kinds:
+  # Artifact kinds are documented layout contracts with attributes, not a type system. A run of any entry that
+  # produces a kind can be bound to an input that accepts it.
+  rl-checkpoint: {attributes: [framework, task], doc: "rsl_rl/<experiment>/<run>/model_<N>.pt with params/agent.yaml (Isaac Lab layout)"}
+  gr00t-checkpoint: {attributes: [model, embodiment], doc: "final weights, processor/, training_metadata.json, checkpoint-<step>/"}
+  lerobot-dataset: {attributes: [layout, modality], doc: "LeRobot v2 with meta/modality.json"}
+  arena-results: {doc: "results/arena_experiment_result.json, summary.csv, HTML report"}
+  eval-report: {doc: "results/ logs, metrics.json, frames"}
+  video: {attributes: [model], doc: "mp4 clips"}

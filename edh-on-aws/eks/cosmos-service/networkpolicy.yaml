@@ -1,0 +1,17 @@
+# Namespace cosmos: no pod in the cluster may connect to the Cosmos server; `kubectl port-forward` (authenticated by
+# EKS access entries and RBAC) still reaches it inside the pod. Outbound: DNS, and HTTPS for the model download.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cosmos3-isolated
+  namespace: cosmos
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - ports:
+        - {protocol: TCP, port: 443}

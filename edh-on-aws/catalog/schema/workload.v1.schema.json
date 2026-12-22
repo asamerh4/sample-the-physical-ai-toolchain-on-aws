@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:job-catalog-v1:workload",
+  "title": "PAI EDH job catalog: Workload (one catalog entry)",
+  "description": "A source file entries/<id>.yaml. A child with 'extends' needs only apiVersion, kind, id, version, extends and title; the merged entry is validated against the full required list (the 'else' branch). The compiler adds the semantic checks that a schema cannot express (see edh-on-aws/catalog/README.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "id", "version"],
+  "if": {"required": ["extends"]},
+  "then": {"required": ["title"]},
+  "else": {"required": ["title", "summary", "category", "maturity", "image", "entrypoint", "resources", "backends",
+                        "presets", "default_preset", "limits"]},
+  "properties": {
+    "apiVersion": {"const": "pai.edh/job-catalog-v1"},
+    "kind": {"const": "Workload"},
+    "id": {"$ref": "#/$defs/id"},
+    "extends": {"$ref": "#/$defs/id"},
+    "version": {"type": "integer", "minimum": 1, "maximum": 100000},
+    "title": {"type": "string", "minLength": 3, "maxLength": 60},
+    "summary": {"type": "string", "minLength": 10, "maxLength": 300},
+    "description": {"type": "string", "maxLength": 4000},
+    "docs": {"type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.md(#[a-z0-9-]+)?$"},
+    "family": {"$ref": "#/$defs/slug"},
+    "category": {"enum": ["training", "evaluation", "generation", "check"]},
+    "maturity": {"enum": ["validated", "preview", "experimental", "needs-change", "deprecated"]},
+    "maturity_note": {"type": "string", "maxLength": 300},
+    "replaced_by": {"$ref": "#/$defs/id"},
+    "enabled_by_default": {"type": "boolean"},
+    "image": {"$ref": "#/$defs/image"},
+    "entrypoint": {"$ref": "#/$defs/entrypoint"},
+    "constants_from": {"$ref": "#/$defs/repoPointer"},
+    "resources": {"$ref": "#/$defs/resources"},
+    "backends": {"$ref": "#/$defs/backends"},
+    "settings": {
+      "type": "object", "maxProperties": 40,
+      "propertyNames": {"$ref": "#/$defs/settingKey"},
+      "additionalProperties": {"$ref": "#/$defs/setting"}
+    },
+    "constants": {
+      "type": "object", "maxProperties": 40,
+      "propertyNames": {"$ref": "#/$defs/envName"},
+      "additionalProperties": {"type": "string", "maxLength": 1024}
+    },
+    "constant_groups": {
+      "type": "object", "maxProperties": 8,
+      "propertyNames": {"$ref": "#/$defs/settingKey"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["members"],
+        "properties": {
+          "members": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/envName"}},
+          "required": {"type": "boolean"},
+          "message": {"type": "string", "maxLength": 300}
+        }
+      }
+    },
+    "reads_constants": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/envName"}},
+    "warn_unless": {
+      "type": "object", "additionalProperties": false, "required": ["any_of", "message"],
+      "properties": {
+        "any_of": {"type": "array", "minItems": 1, "uniqueItems": true,
+                   "items": {"type": "string", "pattern": "^(group|secret):[a-z][a-z0-9_]{0,39}$"}},
+        "message": {"type": "string", "maxLength": 300}
+      }
+    },
+    "rules": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/rule"}},
+    "presets": {
+      "type": "object", "minProperties": 1, "maxProperties": 8,
+      "propertyNames": {"$ref": "#/$defs/presetName"},
+      "additionalProperties": {"$ref": "#/$defs/preset"}
+    },
+    "default_preset": {"$ref": "#/$defs/presetName"},
+    "portal_preset": {"$ref": "#/$defs/presetName"},
+    "limits": {"$ref": "#/$defs/limits"},
+    "inputs": {
+      "type": "object", "maxProperties": 8,
+      "propertyNames": {"$ref": "#/$defs/settingKey"},
+      "additionalProperties": {"$ref": "#/$defs/input"}
+    },
+    "outputs": {"$ref": "#/$defs/outputs"},
+    "produces": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/produced"}},
+    "secrets": {
+      "type": "object", "maxProperties": 4,
+      "propertyNames": {"$ref": "#/$defs/settingKey"},
+      "additionalProperties": {"$ref": "#/$defs/secret"}
+    },
+    "next": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/next"}},
+    "policy": {"$ref": "#/$defs/policy"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,30}[a-z0-9]$"},
+    "slug": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,30}[a-z0-9]$"},
+    "settingKey": {
+      "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "not": {"enum": ["preset", "set", "input", "after", "backend", "local", "name", "label", "max_runtime",
+                       "allow_long", "dry_run", "plan_out", "from_plan", "again", "watch", "watch_timeout",
+                       "require_current", "cluster", "yes", "json", "help", "env", "command", "mount_source",
+                       "aws_profile", "gpus", "out", "runtime", "limit_resources"]}
+    },
+    "envName": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$"},
+    "presetName": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,19}$"},
+    "duration": {"type": "string", "pattern": "^[1-9][0-9]{0,5}[smh]$"},
+    "decimal": {"type": "string", "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE]-?[0-9]+)?$"},
+    "repoPointer": {"type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.json#(/[A-Za-z0-9_.-]+)+$"},
+    "absPath": {"type": "string", "pattern": "^/[A-Za-z0-9._/-]*$", "maxLength": 200},
+    "flag": {"type": "string", "pattern": "^--[a-z][a-z0-9-]{1,40}$"},
+    "scalar": {"type": ["string", "integer", "boolean"]},
+    "image": {
+      "type": "object", "additionalProperties": false, "required": ["key"],
+      "properties": {
+        "key": {"$ref": "#/$defs/slug"},
+        "contract": {"enum": ["v1", "none"]},
+        "requires_contract": {"type": "boolean"},
+        "requires_features": {"type": "array", "uniqueItems": true,
+                              "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,40}=[A-Za-z0-9._-]{1,20}$"}}
+      }
+    },
+    "entrypoint": {
+      "type": "object", "additionalProperties": false,
+      "not": {"required": ["cmd", "cmd_from"]},
+      "properties": {
+        "cmd": {"type": "array", "maxItems": 64, "items": {"type": "string", "maxLength": 8192}},
+        "cmd_from": {"$ref": "#/$defs/repoPointer"},
+        "entrypoint": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "string", "maxLength": 256}}
+      }
+    },
+    "resources": {
+      "type": "object", "additionalProperties": false, "required": ["gpus"],
+      "properties": {
+        "gpus": {"type": "integer", "minimum": 0, "maximum": 8},
+        "gpu_memory_min_gib": {"type": "integer", "minimum": 1, "maximum": 512},
+        "rt_cores": {"type": "boolean"},
+        "vcpus": {"type": "integer", "minimum": 1, "maximum": 192},
+        "memory_mib": {"type": "integer", "minimum": 1024, "maximum": 2048000},
+        "shm_mib": {"type": "integer", "minimum": 64, "maximum": 1048576},
+        "scratch_gib": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "ulimits": {
+          "type": "array", "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["name", "soft", "hard"],
+            "properties": {
+              "name": {"enum": ["memlock", "stack", "nofile", "core"]},
+              "soft": {"type": "integer", "minimum": -1},
+              "hard": {"type": "integer", "minimum": -1}
+            }
+          }
+        }
+      }
+    },
+    "backends": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "preferred": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["batch", "eks"]}},
+        "batch": {"oneOf": [
+          {"const": false},
+          {"type": "object", "additionalProperties": false, "required": ["component"],
+           "properties": {"component": {"$ref": "#/$defs/slug"}, "retry_on_host_failure": {"type": "boolean"}}}
+        ]},
+        "eks": {"oneOf": [
+          {"const": false},
+          {"type": "object", "additionalProperties": false, "required": ["cpu", "memory_gib"],
+           "properties": {
+             "pool": {"$ref": "#/$defs/slug"},
+             "cpu": {"type": "integer", "minimum": 1, "maximum": 190},
+             "memory_gib": {"type": "integer", "minimum": 1, "maximum": 2000}
+           }}
+        ]},
+        "local": {"oneOf": [
+          {"const": false},
+          {"type": "object", "additionalProperties": false,
+           "properties": {
+             "supported": {"type": "boolean"},
+             "requires_aws": {"type": "boolean"},
+             "min_gpu_memory_gib": {"type": "integer", "minimum": 1, "maximum": 512},
+             "collect": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/absPath"}},
+             "dev_mounts": {
+               "type": "array", "maxItems": 8,
+               "items": {"type": "object", "additionalProperties": false, "required": ["src", "dst"],
+                         "properties": {"src": {"type": "string", "pattern": "^[A-Za-z0-9._-][A-Za-z0-9._/-]*$"},
+                                        "dst": {"$ref": "#/$defs/absPath"}}}
+             }
+           }}
+        ]}
+      }
+    },
+    "setting": {
+      "type": "object", "additionalProperties": false, "required": ["env", "type"],
+      "properties": {
+        "env": {"$ref": "#/$defs/envName"},
+        "type": {"enum": ["string", "integer", "number", "boolean", "enum", "duration", "s3-uri", "s3-prefix", "sha256"]},
+        "default": {"$ref": "#/$defs/scalar"},
+        "required": {"type": "boolean"},
+        "min": {"type": ["integer", "string"]},
+        "max": {"type": ["integer", "string"]},
+        "choices": {"type": "array", "minItems": 2, "maxItems": 32, "uniqueItems": true,
+                    "items": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,64}$"}},
+        "pattern": {"type": "string", "maxLength": 300},
+        "max_length": {"type": "integer", "minimum": 1, "maximum": 2048},
+        "format": {"enum": ["01", "truefalse"]},
+        "unit": {"type": "string", "maxLength": 20},
+        "help": {"type": "string", "maxLength": 300},
+        "flag": {"$ref": "#/$defs/flag"},
+        "advanced": {"type": "boolean"},
+        "portal": {"type": "boolean"}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "enum"}}}, "then": {"required": ["choices"]}},
+        {"if": {"properties": {"type": {"const": "number"}}},
+         "then": {"properties": {"default": {"$ref": "#/$defs/decimal"}, "min": {"$ref": "#/$defs/decimal"},
+                                 "max": {"$ref": "#/$defs/decimal"}}}},
+        {"if": {"properties": {"type": {"const": "integer"}}},
+         "then": {"properties": {"default": {"type": "integer"}, "min": {"type": "integer"}, "max": {"type": "integer"}}}},
+        {"if": {"properties": {"type": {"const": "boolean"}}}, "then": {"properties": {"default": {"type": "boolean"}}}},
+        {"if": {"properties": {"type": {"enum": ["string", "enum", "duration", "s3-uri", "s3-prefix", "sha256"]}}},
+         "then": {"properties": {"default": {"type": "string"}}}}
+      ]
+    },
+    "rule": {"oneOf": [
+      {"type": "object", "additionalProperties": false, "required": ["rule", "setting", "by"],
+       "properties": {"rule": {"const": "divisible"}, "setting": {"$ref": "#/$defs/settingKey"},
+                      "by": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+                      "message": {"type": "string", "maxLength": 300}}},
+      {"type": "object", "additionalProperties": false, "required": ["rule", "settings"],
+       "properties": {"rule": {"enum": ["all-or-none", "at-most-one", "at-least-one"]},
+                      "settings": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/settingKey"}},
+                      "message": {"type": "string", "maxLength": 300}}},
+      {"type": "object", "additionalProperties": false, "required": ["rule", "setting", "equals", "min"],
+       "properties": {"rule": {"const": "requires-gpus"}, "setting": {"$ref": "#/$defs/settingKey"},
+                      "equals": {"$ref": "#/$defs/scalar"}, "min": {"type": "integer", "minimum": 1, "maximum": 8},
+                      "message": {"type": "string", "maxLength": 300}}},
+      {"type": "object", "additionalProperties": false, "required": ["rule", "input"],
+       "properties": {"rule": {"const": "same-bucket"}, "input": {"$ref": "#/$defs/settingKey"},
+                      "message": {"type": "string", "maxLength": 300}}}
+    ]},
+    "preset": {
+      "type": "object", "additionalProperties": false, "required": ["max_runtime"],
+      "properties": {
+        "settings": {"type": "object", "propertyNames": {"$ref": "#/$defs/settingKey"},
+                     "additionalProperties": {"$ref": "#/$defs/scalar"}},
+        "max_runtime": {"$ref": "#/$defs/duration"},
+        "expected": {
+          "type": "object", "additionalProperties": false, "required": ["source"],
+          "properties": {"duration": {"oneOf": [{"$ref": "#/$defs/duration"}, {"type": "null"}]},
+                         "source": {"enum": ["measured", "documented", "inferred", "unknown"]}}
+        },
+        "note": {"type": "string", "maxLength": 300}
+      }
+    },
+    "limits": {
+      "type": "object", "additionalProperties": false, "required": ["max_runtime", "startup_allowance"],
+      "properties": {"max_runtime": {"$ref": "#/$defs/duration"},
+                     "startup_allowance": {"$ref": "#/$defs/duration"},
+                     "upload_grace": {"$ref": "#/$defs/duration"}}
+    },
+    "input": {
+      "type": "object", "additionalProperties": false, "required": ["format"],
+      "properties": {
+        "kinds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/slug"}},
+        "format": {"enum": ["s3-prefix", "s3-uri", "bucket-prefix"]},
+        "env": {"$ref": "#/$defs/envName"},
+        "env_bucket": {"$ref": "#/$defs/envName"},
+        "env_prefix": {"$ref": "#/$defs/envName"},
+        "scopes": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/slug"}},
+        "required": {"type": "boolean"},
+        "default": {"type": "string", "maxLength": 1024},
+        "flag": {"$ref": "#/$defs/flag"},
+        "help": {"type": "string", "maxLength": 300},
+        "derive": {"type": "string", "maxLength": 300},
+        "require": {
+          "type": "array", "maxItems": 4,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["attribute"],
+            "oneOf": [{"required": ["equals"]}, {"required": ["matches"]}],
+            "properties": {"attribute": {"$ref": "#/$defs/settingKey"}, "equals": {"type": "string"},
+                           "matches": {"type": "string", "maxLength": 200}, "severity": {"enum": ["error", "warning"]}}
+          }
+        },
+        "local": {
+          "type": "object", "additionalProperties": false, "required": ["mount"],
+          "properties": {"mount": {"$ref": "#/$defs/absPath"}, "env": {"$ref": "#/$defs/envName"},
+                         "unset": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/envName"}}}
+        }
+      },
+      "if": {"properties": {"format": {"const": "bucket-prefix"}}},
+      "then": {"required": ["env_bucket", "env_prefix"], "not": {"required": ["env"]}},
+      "else": {"required": ["env"]}
+    },
+    "outputs": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "env": {"type": "object", "maxProperties": 8, "propertyNames": {"$ref": "#/$defs/envName"},
+                "additionalProperties": {"type": "string", "maxLength": 300}},
+        "local_dir": {"$ref": "#/$defs/absPath"},
+        "collect_on_failure": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/absPath"}},
+        "artifacts": {
+          "type": "array", "maxItems": 16,
+          "items": {"type": "object", "additionalProperties": false, "required": ["name", "glob"],
+                    "properties": {"name": {"$ref": "#/$defs/slug"},
+                                   "glob": {"type": "string", "pattern": "^[A-Za-z0-9*?._/\\[\\]-]{1,120}$"},
+                                   "kind": {"$ref": "#/$defs/slug"}}}
+        },
+        "metrics": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"file": {"type": "string", "pattern": "^[A-Za-z0-9._/-]{1,120}$"},
+                         "format": {"enum": ["json", "csv", "json-lines"]},
+                         "log_pattern": {"type": "string", "maxLength": 300},
+                         "result": {"type": "string", "maxLength": 200}}
+        },
+        "progress": {
+          "type": "object", "additionalProperties": false, "required": ["log_pattern"],
+          "properties": {"log_pattern": {"type": "string", "maxLength": 300}, "unit": {"type": "string", "maxLength": 20}}
+        },
+        "sync_interval": {"$ref": "#/$defs/duration"}
+      }
+    },
+    "produced": {
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": {"kind": {"$ref": "#/$defs/slug"},
+                     "attributes": {"type": "object", "maxProperties": 8, "propertyNames": {"$ref": "#/$defs/settingKey"},
+                                    "additionalProperties": {"type": "string", "maxLength": 120}}}
+    },
+    "secret": {
+      "type": "object", "additionalProperties": false, "required": ["ref", "env"],
+      "properties": {"ref": {"type": "string", "pattern": "^[a-z0-9-]{1,40}$"},
+                     "env": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,53}_SECRET_ID$"},
+                     "required": {"type": "boolean"},
+                     "help": {"type": "string", "maxLength": 300}}
+    },
+    "next": {
+      "type": "object", "additionalProperties": false, "required": ["entry", "input"],
+      "properties": {"entry": {"$ref": "#/$defs/id"}, "input": {"$ref": "#/$defs/settingKey"},
+                     "when": {"type": "object", "propertyNames": {"$ref": "#/$defs/settingKey"},
+                              "additionalProperties": {"$ref": "#/$defs/scalar"}}}
+    },
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"allow_command_override": {"type": "boolean"}, "allow_unlisted_env": {"type": "boolean"}}
+    }
+  }
+}

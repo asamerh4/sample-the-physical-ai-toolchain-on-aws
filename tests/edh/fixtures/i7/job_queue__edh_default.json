@@ -1,0 +1,43 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/containers/batch/job_queue",
+    "params": {}
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": [
+        {
+          "jobQueueName": "edh-example-default-queue",
+          "jobQueueArn": "arn:aws:batch:us-east-2:111122223333:job-queue/edh-example-default-queue",
+          "state": "ENABLED",
+          "status": "VALID",
+          "statusReason": "JobQueue Healthy",
+          "priority": 1,
+          "computeEnvironmentOrder": [
+            {
+              "order": 1,
+              "computeEnvironment": "arn:aws:batch:us-east-2:111122223333:compute-environment/edh-example-default-fargate-environment"
+            }
+          ],
+          "serviceEnvironmentOrder": [],
+          "jobQueueType": "ECS_FARGATE",
+          "tags": {
+            "edh:visibility:edh-example": "true",
+            "aws:cloudformation:stack-name": "edh-example",
+            "aws:cloudformation:stack-id": "arn:aws:cloudformation:us-east-2:111122223333:stack/edh-example/00000000-0000-0000-0000-000000000000",
+            "edh:ClusterId": "edh-example",
+            "edh:CreatedOn": "2026-12-17 12:35:05.172710+00:00",
+            "aws:cloudformation:logical-id": "EdhDefaultQueue",
+            "edh:Version": "26.11.0"
+          },
+          "jobStateTimeLimitActions": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "POST",
+    "path": "/api/dcv/session_sharing/grants"
+  },
+  "response": {
+    "status": 403,
+    "content_type": "application/json",
+    "body": {
+      "success": false,
+      "message": "Only the session owner or an admin can create shares (Request ID: 00000000-0000-4000-8000-000000000e03)"
+    }
+  }
+}

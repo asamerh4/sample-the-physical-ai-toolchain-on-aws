@@ -1,0 +1,20 @@
+{
+  "source": "EDH 26.11.0, written by hand from the handler code; placeholders only",
+  "request": {
+    "method": "POST",
+    "path": "/api/dcv/session_sharing/link",
+    "json": {
+      "grant_id": "00000000-0000-4000-8000-0000000000c2"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": {
+        "dcv_url": "https://dcv.example.com/?authToken=FAKE-GUEST-LINK-TOKEN&username=jdoe#00000000-0000-4000-8000-0000000000b9"
+      }
+    }
+  }
+}

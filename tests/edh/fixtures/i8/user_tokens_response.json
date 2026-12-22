@@ -1,0 +1,20 @@
+{
+  "_comment": "Shape of GET /api/user/tokens on EDH 26.11.0 (keys, value types and time format); all values are synthetic.",
+  "success": true,
+  "message": [
+    {
+      "id": 7,
+      "name": "pai-cli-laptop-3f9a1c",
+      "hint": "edh_AbCd...xyz",
+      "permissions": {"allow": {"/api/user/tokens": ["GET"]}},
+      "expires_at": "2027-01-19T09:00:00.000000Z",
+      "renewable": true,
+      "renewal_count": 0,
+      "max_renewals": 1000,
+      "last_used_at": "2026-12-17T08:00:00.000000Z",
+      "last_used_ip": "192.0.2.10",
+      "created_at": "2026-12-17T08:00:00.000000Z",
+      "created_by": "jdoe"
+    }
+  ]
+}

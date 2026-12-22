@@ -86,6 +86,12 @@ def main():
     except ImportError:
         pass
 
+    try:
+        from pai.commands import edh
+        edh.register(cli)
+    except ImportError:
+        pass
+
     cli()
 
 

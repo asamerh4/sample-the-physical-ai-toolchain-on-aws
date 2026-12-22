@@ -5,6 +5,8 @@ locals {
   account_id = data.aws_caller_identity.current.account_id
   region     = var.aws_region
   prefix     = "${var.project_name}-${var.environment}"
+  # EDH's portal lists an ECR repository for a cluster only with this tag (none unless edh_cluster_ids is set).
+  edh_visibility_tags = { for id in var.edh_cluster_ids : "edh:visibility:${id}" => "true" }
 }
 
 # =============================================================================
@@ -67,19 +69,7 @@ resource "aws_s3_bucket" "checkpoints" {
   tags = {
     Project     = var.project_name
     Environment = var.environment
-    Purpose     = "Training checkpoints - auto-expire after 14 days"
-  }
-}
-
-resource "aws_s3_bucket_lifecycle_configuration" "checkpoints" {
-  bucket = aws_s3_bucket.checkpoints.id
-
-  rule {
-    id     = "expire-checkpoints"
-    status = "Enabled"
-    expiration {
-      days = 14
-    }
+    Purpose     = "Training checkpoints"
   }
 }
 
@@ -303,24 +293,28 @@ resource "aws_ecr_repository" "gr00t_training" {
   name                 = "${var.project_name}/gr00t-training"
   image_tag_mutability = "MUTABLE"
   image_scanning_configuration { scan_on_push = true }
+  tags = local.edh_visibility_tags
 }
 
 resource "aws_ecr_repository" "gr00t_inference" {
   name                 = "${var.project_name}/gr00t-inference"
   image_tag_mutability = "MUTABLE"
   image_scanning_configuration { scan_on_push = true }
+  tags = local.edh_visibility_tags
 }
 
 resource "aws_ecr_repository" "isaac_lab" {
   name                 = "${var.project_name}/isaac-lab"
   image_tag_mutability = "MUTABLE"
   image_scanning_configuration { scan_on_push = true }
+  tags = local.edh_visibility_tags
 }
 
 resource "aws_ecr_repository" "isaac_lab_arena" {
   name                 = "${var.project_name}/isaac-lab-arena"
   image_tag_mutability = "IMMUTABLE"
   image_scanning_configuration { scan_on_push = true }
+  tags = local.edh_visibility_tags
 }
 
 resource "aws_ssm_parameter" "isaac_lab_arena_ecr" {
@@ -334,6 +328,7 @@ resource "aws_ecr_repository" "simfoundry" {
   name                 = "${var.project_name}/simfoundry"
   image_tag_mutability = "MUTABLE"
   image_scanning_configuration { scan_on_push = true }
+  tags = local.edh_visibility_tags
 }
 
 resource "aws_ssm_parameter" "simfoundry_ecr" {
@@ -346,12 +341,14 @@ resource "aws_ecr_repository" "cosmos_transfer" {
   name                 = "${var.project_name}/cosmos-transfer"
   image_tag_mutability = "MUTABLE"
   image_scanning_configuration { scan_on_push = true }
+  tags = local.edh_visibility_tags
 }
 
 resource "aws_ecr_repository" "cosmos3" {
   name                 = "${var.project_name}/cosmos3"
   image_tag_mutability = "MUTABLE"
   image_scanning_configuration { scan_on_push = true }
+  tags = local.edh_visibility_tags
 }
 
 # ECR URIs in SSM (so component CodeBuild projects can discover them)

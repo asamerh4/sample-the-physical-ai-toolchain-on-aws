@@ -1,0 +1,121 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only); the PAI definitions are modelled on the same shape",
+  "request": {
+    "method": "GET",
+    "path": "/api/containers/batch/job_definition",
+    "params": {
+      "status": "ACTIVE"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": [
+        {
+          "jobDefinitionName": "edh-example-default-hello-world",
+          "jobDefinitionArn": "arn:aws:batch:us-east-2:111122223333:job-definition/edh-example-default-hello-world:1",
+          "revision": 1,
+          "status": "ACTIVE",
+          "type": "container",
+          "parameters": {},
+          "tags": {
+            "edh:visibility:edh-example": "true",
+            "aws:cloudformation:stack-name": "edh-example",
+            "edh:ClusterId": "edh-example",
+            "edh:Version": "26.11.0",
+            "aws:cloudformation:logical-id": "HelloWorldJobDef"
+          },
+          "propagateTags": false,
+          "platformCapabilities": [
+            "FARGATE"
+          ],
+          "containerOrchestrationType": "ECS",
+          "containerProperties": {
+            "image": "public.ecr.aws/amazonlinux/amazonlinux:2023",
+            "command": [
+              "echo",
+              "Hello World!"
+            ],
+            "resourceRequirements": [
+              {
+                "value": "512",
+                "type": "MEMORY"
+              },
+              {
+                "value": "0.25",
+                "type": "VCPU"
+              }
+            ],
+            "environment": [],
+            "secrets": []
+          }
+        },
+        {
+          "jobDefinitionName": "pai-dev-gpu-smoke",
+          "jobDefinitionArn": "arn:aws:batch:us-east-2:111122223333:job-definition/pai-dev-gpu-smoke:1",
+          "revision": 1,
+          "status": "ACTIVE",
+          "type": "container",
+          "parameters": {},
+          "tags": {
+            "edh:visibility:edh-example": "true"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "containerOrchestrationType": "ECS",
+          "containerProperties": {
+            "image": "111122223333.dkr.ecr.us-east-2.amazonaws.com/physical-ai/isaac-lab@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "batch-train"
+            ],
+            "resourceRequirements": [
+              {
+                "value": "1",
+                "type": "GPU"
+              },
+              {
+                "value": "16",
+                "type": "VCPU"
+              },
+              {
+                "value": "60000",
+                "type": "MEMORY"
+              }
+            ],
+            "environment": [],
+            "secrets": []
+          }
+        },
+        {
+          "jobDefinitionName": "pai-dev-mnp",
+          "jobDefinitionArn": "arn:aws:batch:us-east-2:111122223333:job-definition/pai-dev-mnp:1",
+          "revision": 1,
+          "status": "ACTIVE",
+          "type": "multinode",
+          "parameters": {},
+          "tags": {
+            "edh:visibility:edh-example": "true"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "containerOrchestrationType": "ECS",
+          "nodeProperties": {
+            "numNodes": 2,
+            "mainNode": 0,
+            "nodeRangeProperties": [
+              {
+                "targetNodes": "0:"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

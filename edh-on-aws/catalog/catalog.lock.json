@@ -1,0 +1,3447 @@
+{
+  "adoption_values": {
+    "cosmos3_nano_archive": [
+      "cosmos3-nano-generate"
+    ],
+    "cosmos3_nano_sha256": [
+      "cosmos3-nano-generate"
+    ],
+    "cosmos_default_input_clip": [
+      "cosmos3-nano-generate"
+    ],
+    "cosmos_reason2_archive": [
+      "arena-g1-dex3-eval",
+      "gr00t-n17-finetune",
+      "gr00t-n17-finetune-4gpu"
+    ],
+    "cosmos_reason2_sha256": [
+      "arena-g1-dex3-eval",
+      "gr00t-n17-finetune",
+      "gr00t-n17-finetune-4gpu"
+    ],
+    "gr00t_n17_base_model_archive": [
+      "gr00t-n17-finetune",
+      "gr00t-n17-finetune-4gpu"
+    ],
+    "gr00t_n17_base_model_sha256": [
+      "gr00t-n17-finetune",
+      "gr00t-n17-finetune-4gpu"
+    ],
+    "gr00t_n17_dataset": [
+      "gr00t-n17-finetune",
+      "gr00t-n17-finetune-4gpu"
+    ]
+  },
+  "base": null,
+  "catalog_digest": "sha256:d8e9d3fde6af59f791c87f998f6571b10eac9dd78487b0184626d9a4b933e2da",
+  "disabled": [],
+  "entries": {
+    "arena-g1-dex3-eval": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "isaac-lab",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 14,
+            "memory_gib": 110,
+            "pool": "gpu"
+          },
+          "local": {
+            "collect": [
+              "/tmp/g1eval"
+            ],
+            "dev_mounts": [],
+            "min_gpu_memory_gib": 24,
+            "requires_aws": true,
+            "supported": true
+          },
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "evaluation",
+        "constant_groups": {
+          "reason2": {
+            "members": [
+              "REASON2_ARCHIVE_S3_URI",
+              "REASON2_SHA256"
+            ],
+            "message": "Stage the Cosmos-Reason2-2B archive and set both adoption values.",
+            "required": true
+          }
+        },
+        "constants": {
+          "AWS_DEFAULT_REGION": "{aws.region}",
+          "AWS_REGION": "{aws.region}",
+          "REASON2_ARCHIVE_S3_URI": "{adoption.cosmos_reason2_archive}",
+          "REASON2_SHA256": "{adoption.cosmos_reason2_sha256}",
+          "REGION": "{aws.region}"
+        },
+        "default_preset": "gate0",
+        "derived": {
+          "adoption": [
+            "cosmos_reason2_archive",
+            "cosmos_reason2_sha256"
+          ],
+          "contract": {
+            "collect_on_failure": [
+              "/tmp/g1eval"
+            ],
+            "default_runtime_s": 1800,
+            "entry": "arena-g1-dex3-eval",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 10800,
+            "observe": {
+              "metrics": {
+                "file": null,
+                "format": null,
+                "log_pattern": "^G1EVAL_EXIT rc=(?P<rc>[0-9]+) seconds=(?P<seconds>[0-9]+)$",
+                "result": "exit {rc} after {seconds} s"
+              },
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/arena-g1-dex3-eval",
+              "bucket": "{outputs.bucket}",
+              "env": {
+                "RESULTS_S3_URI": "{outputs.uri}/results"
+              },
+              "local_dir": "/tmp/g1eval"
+            },
+            "record_env": [
+              "EPISODES",
+              "SEED",
+              "SAMPLES",
+              "MODE",
+              "CHECKPOINT_S3_URI",
+              "START_POSE_S3_URI"
+            ],
+            "records": "{records.uri}",
+            "startup_s": 1500,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [
+              "REASON2_ARCHIVE_S3_URI",
+              "REASON2_SHA256",
+              "REGION",
+              "AWS_REGION",
+              "AWS_DEFAULT_REGION"
+            ],
+            "inputs": [
+              "CHECKPOINT_S3_URI",
+              "START_POSE_S3_URI"
+            ],
+            "outputs": [
+              "RESULTS_S3_URI"
+            ],
+            "secrets": [],
+            "settings": [
+              "EPISODES",
+              "SEED",
+              "SAMPLES",
+              "MODE"
+            ]
+          },
+          "input_defaults": [],
+          "portal_env": [
+            {
+              "name": "EPISODES",
+              "value": "1"
+            },
+            {
+              "name": "SEED",
+              "value": "7"
+            },
+            {
+              "name": "SAMPLES",
+              "value": "4"
+            },
+            {
+              "name": "MODE",
+              "value": "gate0"
+            }
+          ],
+          "presets": {
+            "eval": {
+              "expected_s": null,
+              "max_runtime_s": 7200
+            },
+            "gate0": {
+              "expected_s": 900,
+              "max_runtime_s": 1800
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 1800,
+            "max_runtime_s": 10800,
+            "startup_s": 1500,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": false,
+        "entrypoint": {
+          "cmd": []
+        },
+        "family": "arena",
+        "id": "arena-g1-dex3-eval",
+        "image": {
+          "contract": "v1",
+          "key": "arena-g1-dex3",
+          "requires_contract": false,
+          "requires_features": [
+            "arena-dex3-io=v2"
+          ]
+        },
+        "inputs": {
+          "checkpoint": {
+            "env": "CHECKPOINT_S3_URI",
+            "flag": "--checkpoint",
+            "format": "s3-prefix",
+            "kinds": [
+              "gr00t-checkpoint"
+            ],
+            "require": [
+              {
+                "attribute": "embodiment",
+                "equals": "g1_dex3"
+              },
+              {
+                "attribute": "model",
+                "equals": "n17"
+              }
+            ],
+            "required": true,
+            "scopes": []
+          },
+          "start_pose": {
+            "derive": "{producer.checkpoint.inputs.dataset}data/chunk-000/episode_000000.parquet",
+            "env": "START_POSE_S3_URI",
+            "flag": "--start-pose",
+            "format": "s3-uri",
+            "kinds": [],
+            "required": true,
+            "scopes": [
+              "datasets"
+            ]
+          }
+        },
+        "limits": {
+          "max_runtime": "3h",
+          "startup_allowance": "25m"
+        },
+        "next": [],
+        "order": {
+          "constants": [
+            "REASON2_ARCHIVE_S3_URI",
+            "REASON2_SHA256",
+            "REGION",
+            "AWS_REGION",
+            "AWS_DEFAULT_REGION"
+          ],
+          "inputs": [
+            "checkpoint",
+            "start_pose"
+          ],
+          "presets": [
+            "gate0",
+            "eval"
+          ],
+          "settings": [
+            "episodes",
+            "seed",
+            "samples",
+            "mode"
+          ]
+        },
+        "outputs": {
+          "artifacts": [
+            {
+              "glob": "results/**",
+              "kind": "eval-report",
+              "name": "results"
+            }
+          ],
+          "collect_on_failure": [
+            "/tmp/g1eval"
+          ],
+          "env": {
+            "RESULTS_S3_URI": "{outputs.uri}/results"
+          },
+          "local_dir": "/tmp/g1eval",
+          "metrics": {
+            "log_pattern": "^G1EVAL_EXIT rc=(?P<rc>[0-9]+) seconds=(?P<seconds>[0-9]+)$",
+            "result": "exit {rc} after {seconds} s"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "gate0",
+        "presets": {
+          "eval": {
+            "expected": {
+              "duration": null,
+              "source": "unknown"
+            },
+            "max_runtime": "2h",
+            "settings": {
+              "episodes": 10,
+              "mode": "eval"
+            }
+          },
+          "gate0": {
+            "expected": {
+              "duration": "15m",
+              "source": "inferred"
+            },
+            "max_runtime": "30m",
+            "settings": {
+              "episodes": 1,
+              "mode": "gate0"
+            }
+          }
+        },
+        "produces": [
+          {
+            "kind": "eval-report"
+          }
+        ],
+        "reads_constants": [
+          "REASON2_ARCHIVE_S3_URI"
+        ],
+        "resources": {
+          "gpu_memory_min_gib": 24,
+          "gpus": 1,
+          "memory_mib": 122880,
+          "rt_cores": true,
+          "scratch_gib": 50,
+          "shm_mib": 16384,
+          "vcpus": 16
+        },
+        "rules": [],
+        "secrets": {},
+        "settings": {
+          "episodes": {
+            "advanced": false,
+            "default": 10,
+            "env": "EPISODES",
+            "flag": "--episodes",
+            "max": 100,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "mode": {
+            "advanced": false,
+            "choices": [
+              "eval",
+              "gate0",
+              "record"
+            ],
+            "default": "eval",
+            "env": "MODE",
+            "flag": "--mode",
+            "portal": true,
+            "required": false,
+            "type": "enum"
+          },
+          "samples": {
+            "advanced": false,
+            "default": 4,
+            "env": "SAMPLES",
+            "flag": "--samples",
+            "max": 16,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "seed": {
+            "advanced": false,
+            "default": 7,
+            "env": "SEED",
+            "flag": "--seed",
+            "max": 2147483647,
+            "min": 0,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          }
+        },
+        "version": 1
+      },
+      "digest": "sha256:6f8ee70b49766d3174fe3363bb40d2264cbbed1f5402480ccddbcdf5eaa02cb0",
+      "docs": {
+        "help": {
+          "inputs": {
+            "checkpoint": "A succeeded run of gr00t-n17-finetune trained with embodiment g1_dex3 (run id or @last:gr00t-n17-finetune).",
+            "start_pose": "The episode whose first frame sets the start pose (derived from the training run's dataset)."
+          },
+          "secrets": {},
+          "settings": {
+            "episodes": "Evaluation episodes.",
+            "mode": "gate0 - one episode and two frames; record - one frame per policy query.",
+            "samples": "Diffusion samples averaged per policy query.",
+            "seed": "Random seed."
+          }
+        },
+        "maturity": "needs-change",
+        "maturity_note": "Needs the explicit-input and results-upload change to arena_g1_eval.sh (image label ai.pai.feature.arena-dex3-io=v2).",
+        "preset_notes": {},
+        "summary": "Scores a GR00T N1.7 g1_dex3 checkpoint in the Arena G1 blue-box task through the GR00T policy bridge, offline.",
+        "title": "Arena G1 Dex3 evaluation of a GR00T checkpoint"
+      },
+      "extends": null,
+      "marker": "v1/1/6f8ee70b4976",
+      "origin": "builtin",
+      "version": 1
+    },
+    "arena-g1-velocity-eval": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "isaac-lab",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 14,
+            "memory_gib": 110,
+            "pool": "gpu"
+          },
+          "local": {
+            "collect": [
+              "/tmp/g1vel/out"
+            ],
+            "dev_mounts": [
+              {
+                "dst": "/workspace/g1-velocity",
+                "src": "isaac-lab-arena-on-aws/g1-velocity"
+              }
+            ],
+            "min_gpu_memory_gib": 24,
+            "requires_aws": true,
+            "supported": false
+          },
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "evaluation",
+        "constant_groups": {},
+        "constants": {
+          "AWS_DEFAULT_REGION": "{aws.region}",
+          "AWS_REGION": "{aws.region}",
+          "REGION": "{aws.region}"
+        },
+        "default_preset": "eval",
+        "derived": {
+          "adoption": [],
+          "contract": {
+            "collect_on_failure": [
+              "/tmp/g1vel"
+            ],
+            "default_runtime_s": 3600,
+            "entry": "arena-g1-velocity-eval",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 7200,
+            "observe": {
+              "metrics": {
+                "file": null,
+                "format": "json-lines",
+                "log_pattern": "^G1VEL_RUN (?P<json>\\{.*\\})$",
+                "result": "{run}: success {success_rate}, falls {fall_rate}"
+              },
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/arena-g1-velocity-eval",
+              "bucket": "{outputs.bucket}",
+              "env": {
+                "RESULTS_PREFIX": "{outputs.prefix}/results"
+              },
+              "local_dir": "/tmp/g1vel/out"
+            },
+            "record_env": [
+              "NUM_EPISODES",
+              "NUM_ENVS",
+              "DATA_BUCKET",
+              "CHECKPOINT_PREFIX"
+            ],
+            "records": "{records.uri}",
+            "startup_s": 1200,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [
+              "REGION",
+              "AWS_REGION",
+              "AWS_DEFAULT_REGION"
+            ],
+            "inputs": [
+              "DATA_BUCKET",
+              "CHECKPOINT_PREFIX"
+            ],
+            "outputs": [
+              "RESULTS_PREFIX"
+            ],
+            "secrets": [],
+            "settings": [
+              "NUM_EPISODES",
+              "NUM_ENVS"
+            ]
+          },
+          "input_defaults": [],
+          "portal_env": [
+            {
+              "name": "NUM_EPISODES",
+              "value": "16"
+            },
+            {
+              "name": "NUM_ENVS",
+              "value": "16"
+            }
+          ],
+          "presets": {
+            "eval": {
+              "expected_s": 600,
+              "max_runtime_s": 3600
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 3600,
+            "max_runtime_s": 7200,
+            "startup_s": 1200,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": true,
+        "entrypoint": {
+          "cmd": []
+        },
+        "family": "arena",
+        "id": "arena-g1-velocity-eval",
+        "image": {
+          "contract": "v1",
+          "key": "arena-g1-velocity",
+          "requires_contract": true,
+          "requires_features": []
+        },
+        "inputs": {
+          "checkpoint": {
+            "env_bucket": "DATA_BUCKET",
+            "env_prefix": "CHECKPOINT_PREFIX",
+            "flag": "--checkpoint",
+            "format": "bucket-prefix",
+            "kinds": [
+              "rl-checkpoint"
+            ],
+            "require": [
+              {
+                "attribute": "framework",
+                "equals": "rsl_rl"
+              },
+              {
+                "attribute": "task",
+                "matches": "^Isaac-Velocity-(Flat|Rough)-G1-v[0-9]+$",
+                "severity": "warning"
+              }
+            ],
+            "required": true,
+            "scopes": []
+          }
+        },
+        "limits": {
+          "max_runtime": "2h",
+          "startup_allowance": "20m"
+        },
+        "next": [],
+        "order": {
+          "constants": [
+            "REGION",
+            "AWS_REGION",
+            "AWS_DEFAULT_REGION"
+          ],
+          "inputs": [
+            "checkpoint"
+          ],
+          "presets": [
+            "eval"
+          ],
+          "settings": [
+            "num_episodes",
+            "num_envs"
+          ]
+        },
+        "outputs": {
+          "artifacts": [
+            {
+              "glob": "results/**",
+              "kind": "arena-results",
+              "name": "report"
+            }
+          ],
+          "collect_on_failure": [
+            "/tmp/g1vel"
+          ],
+          "env": {
+            "RESULTS_PREFIX": "{outputs.prefix}/results"
+          },
+          "local_dir": "/tmp/g1vel/out",
+          "metrics": {
+            "format": "json-lines",
+            "log_pattern": "^G1VEL_RUN (?P<json>\\{.*\\})$",
+            "result": "{run}: success {success_rate}, falls {fall_rate}"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "eval",
+        "presets": {
+          "eval": {
+            "expected": {
+              "duration": "10m",
+              "source": "inferred"
+            },
+            "max_runtime": "1h",
+            "settings": {}
+          }
+        },
+        "produces": [
+          {
+            "kind": "arena-results"
+          }
+        ],
+        "reads_constants": [],
+        "resources": {
+          "gpu_memory_min_gib": 24,
+          "gpus": 1,
+          "memory_mib": 122880,
+          "rt_cores": true,
+          "scratch_gib": 50,
+          "shm_mib": 16384,
+          "vcpus": 16
+        },
+        "rules": [
+          {
+            "input": "checkpoint",
+            "message": "The evaluation reads its checkpoint from and writes its report to one bucket (DATA_BUCKET), so the checkpoint must be in the outputs bucket - a run of isaac-lab-ppo, or a copy there.",
+            "rule": "same-bucket"
+          }
+        ],
+        "secrets": {},
+        "settings": {
+          "num_envs": {
+            "advanced": false,
+            "default": 16,
+            "env": "NUM_ENVS",
+            "flag": "--num-envs",
+            "max": 64,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "num_episodes": {
+            "advanced": false,
+            "default": 16,
+            "env": "NUM_EPISODES",
+            "flag": "--num-episodes",
+            "max": 1000,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          }
+        },
+        "version": 1
+      },
+      "digest": "sha256:c1f9bcaa0a9c8f4be551e0d795ce8f3ba0dfaa89b6bd39f297870098f50de42a",
+      "docs": {
+        "help": {
+          "inputs": {
+            "checkpoint": "A succeeded run of isaac-lab-ppo (run id or @last:isaac-lab-ppo), or its s3://<checkpoints-bucket>/edh-runs/isaac-lab-ppo/<run id>/ prefix."
+          },
+          "secrets": {},
+          "settings": {
+            "num_envs": "Parallel environments.",
+            "num_episodes": "Episodes per evaluation run."
+          }
+        },
+        "maturity": "preview",
+        "maturity_note": "Ran live through EDH on AWS Batch (2026-12-21) on a 1500-iteration G1 policy (success rate 1.0 in all four Arena runs); it writes no run record yet.",
+        "preset_notes": {},
+        "summary": "Scores an Isaac Lab G1 velocity policy in Isaac Lab Arena (four runs - success and fall rates, velocity errors) and uploads the report.",
+        "title": "Arena G1 velocity evaluation"
+      },
+      "extends": null,
+      "marker": "v1/1/c1f9bcaa0a9c",
+      "origin": "builtin",
+      "version": 1
+    },
+    "arena-smoke": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "isaac-lab",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 14,
+            "memory_gib": 110,
+            "pool": "gpu"
+          },
+          "local": {
+            "collect": [],
+            "dev_mounts": [],
+            "min_gpu_memory_gib": 24,
+            "requires_aws": false,
+            "supported": true
+          },
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "check",
+        "constant_groups": {},
+        "constants": {
+          "ACCEPT_EULA": "Y",
+          "DOCKER_RUN_GROUP_ID": "1000",
+          "DOCKER_RUN_GROUP_NAME": "ubuntu",
+          "DOCKER_RUN_USER_ID": "1000",
+          "DOCKER_RUN_USER_NAME": "ubuntu",
+          "OMNI_KIT_ACCEPT_EULA": "YES"
+        },
+        "default_preset": "default",
+        "derived": {
+          "adoption": [],
+          "contract": {
+            "collect_on_failure": [],
+            "default_runtime_s": 3600,
+            "entry": "arena-smoke",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 3600,
+            "observe": {
+              "metrics": {
+                "file": null,
+                "format": null,
+                "log_pattern": "^SMOKE_A_EXIT rc=(?P<rc>[0-9]+) seconds=(?P<seconds>[0-9]+)$",
+                "result": "exit {rc} after {seconds} s"
+              },
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/arena-smoke",
+              "bucket": "{outputs.bucket}",
+              "env": {},
+              "local_dir": null
+            },
+            "record_env": [],
+            "records": "{records.uri}",
+            "startup_s": 1200,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [
+              "OMNI_KIT_ACCEPT_EULA",
+              "ACCEPT_EULA",
+              "DOCKER_RUN_GROUP_NAME",
+              "DOCKER_RUN_GROUP_ID",
+              "DOCKER_RUN_USER_ID",
+              "DOCKER_RUN_USER_NAME"
+            ],
+            "inputs": [],
+            "outputs": [],
+            "secrets": [],
+            "settings": []
+          },
+          "input_defaults": [],
+          "portal_env": [],
+          "presets": {
+            "default": {
+              "expected_s": 600,
+              "max_runtime_s": 3600
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 3600,
+            "max_runtime_s": 3600,
+            "startup_s": 1200,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": true,
+        "entrypoint": {
+          "cmd": [
+            "set -uo pipefail\nOMNI_KIT_ACCEPT_EULA=YES; ACCEPT_EULA=Y; PRIVACY_CONSENT=Y\nexport OMNI_KIT_ACCEPT_EULA ACCEPT_EULA PRIVACY_CONSENT\nif [ -f /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 ]; then LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0; export LD_PRELOAD; fi\nldconfig 2>/dev/null || true\necho \"SMOKE_A_START $(date -u +%FT%TZ)\"\nnvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader\ncd /workspace\nt0=$(date +%s)\n/isaac-sim/python.sh isaaclab_arena/evaluation/policy_runner.py --policy_type zero_action \\\n  --num_episodes 1 --num_envs 1 --seed 100 --headless --enable_cameras \\\n  put_item_in_fridge_and_close_door --embodiment gr1_joint > /tmp/smokeA.log 2>&1\nrc=$?\ngrep -vE \"^\\s*$\" /tmp/smokeA.log | tail -80\necho \"SMOKE_A_EXIT rc=$rc seconds=$(( $(date +%s) - t0 ))\"\nexit $rc\n"
+          ]
+        },
+        "family": "arena",
+        "id": "arena-smoke",
+        "image": {
+          "contract": "none",
+          "key": "arena-base",
+          "requires_contract": false,
+          "requires_features": []
+        },
+        "inputs": {},
+        "limits": {
+          "max_runtime": "1h",
+          "startup_allowance": "20m"
+        },
+        "next": [],
+        "order": {
+          "constants": [
+            "OMNI_KIT_ACCEPT_EULA",
+            "ACCEPT_EULA",
+            "DOCKER_RUN_GROUP_NAME",
+            "DOCKER_RUN_GROUP_ID",
+            "DOCKER_RUN_USER_ID",
+            "DOCKER_RUN_USER_NAME"
+          ],
+          "inputs": [],
+          "presets": [
+            "default"
+          ],
+          "settings": []
+        },
+        "outputs": {
+          "artifacts": [],
+          "collect_on_failure": [],
+          "env": {},
+          "metrics": {
+            "log_pattern": "^SMOKE_A_EXIT rc=(?P<rc>[0-9]+) seconds=(?P<seconds>[0-9]+)$",
+            "result": "exit {rc} after {seconds} s"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "default",
+        "presets": {
+          "default": {
+            "expected": {
+              "duration": "10m",
+              "source": "inferred"
+            },
+            "max_runtime": "1h",
+            "settings": {}
+          }
+        },
+        "produces": [],
+        "reads_constants": [],
+        "resources": {
+          "gpu_memory_min_gib": 24,
+          "gpus": 1,
+          "memory_mib": 122880,
+          "rt_cores": true,
+          "shm_mib": 16384,
+          "vcpus": 16
+        },
+        "rules": [],
+        "secrets": {},
+        "settings": {},
+        "version": 1
+      },
+      "digest": "sha256:2b04ddb3fb1902c7a67039fc4197339fa81d6ffa7703faed03d352d34e930733",
+      "docs": {
+        "help": {
+          "inputs": {},
+          "secrets": {},
+          "settings": {}
+        },
+        "maturity": "preview",
+        "preset_notes": {},
+        "summary": "One zero-action Arena episode with cameras; proves Isaac Sim rendering works on the compute.",
+        "title": "Arena smoke (zero-action rollout)"
+      },
+      "extends": null,
+      "marker": "v1/1/2b04ddb3fb19",
+      "origin": "builtin",
+      "version": 1
+    },
+    "cosmos3-nano-generate": {
+      "compiled": {
+        "backends": {
+          "batch": false,
+          "eks": {
+            "cpu": 14,
+            "memory_gib": 110,
+            "pool": "gpu"
+          },
+          "local": {
+            "collect": [
+              "/scratch/cosmos3/out"
+            ],
+            "dev_mounts": [],
+            "min_gpu_memory_gib": 44,
+            "requires_aws": true,
+            "supported": true
+          },
+          "preferred": [
+            "eks"
+          ]
+        },
+        "category": "generation",
+        "constant_groups": {
+          "weights": {
+            "members": [
+              "COSMOS_ARCHIVE_S3_URI",
+              "COSMOS_ARCHIVE_SHA256"
+            ],
+            "message": "Stage the weights bundle (images/cosmos3-job/README.md) and set both adoption values.",
+            "required": true
+          }
+        },
+        "constants": {
+          "AWS_DEFAULT_REGION": "{aws.region}",
+          "AWS_REGION": "{aws.region}",
+          "COSMOS_ARCHIVE_S3_URI": "{adoption.cosmos3_nano_archive}",
+          "COSMOS_ARCHIVE_SHA256": "{adoption.cosmos3_nano_sha256}",
+          "COSMOS_MODEL": "nano",
+          "HF_HUB_OFFLINE": "1",
+          "REQUIRE_LOCAL_WEIGHTS": "true",
+          "TRANSFORMERS_OFFLINE": "1"
+        },
+        "default_preset": "default",
+        "derived": {
+          "adoption": [
+            "cosmos3_nano_archive",
+            "cosmos3_nano_sha256",
+            "cosmos_default_input_clip"
+          ],
+          "contract": {
+            "collect_on_failure": [
+              "/scratch/cosmos3/out"
+            ],
+            "default_runtime_s": 3600,
+            "entry": "cosmos3-nano-generate",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 7200,
+            "observe": {
+              "metrics": {
+                "file": "result.json",
+                "format": "json",
+                "log_pattern": null,
+                "result": "{summary}"
+              },
+              "progress": "^COSMOS3_PROGRESS (?P<current>[0-9]+)/(?P<total>[0-9]+) "
+            },
+            "outputs": {
+              "base": "edh-runs/cosmos3-nano-generate",
+              "bucket": "{outputs.bucket}",
+              "env": {
+                "OUTPUT_S3_PREFIX": "{outputs.uri}"
+              },
+              "local_dir": "/scratch/cosmos3/out"
+            },
+            "record_env": [
+              "PROMPT",
+              "SEED",
+              "NUM_INFERENCE_STEPS",
+              "INPUT_S3_URI"
+            ],
+            "records": "{records.uri}",
+            "startup_s": 2400,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": 180,
+            "v": 1
+          },
+          "env": {
+            "constants": [
+              "COSMOS_MODEL",
+              "REQUIRE_LOCAL_WEIGHTS",
+              "COSMOS_ARCHIVE_S3_URI",
+              "COSMOS_ARCHIVE_SHA256",
+              "HF_HUB_OFFLINE",
+              "TRANSFORMERS_OFFLINE",
+              "AWS_REGION",
+              "AWS_DEFAULT_REGION"
+            ],
+            "inputs": [
+              "INPUT_S3_URI"
+            ],
+            "outputs": [
+              "OUTPUT_S3_PREFIX"
+            ],
+            "secrets": [],
+            "settings": [
+              "PROMPT",
+              "SEED",
+              "NUM_INFERENCE_STEPS"
+            ]
+          },
+          "input_defaults": [
+            {
+              "name": "INPUT_S3_URI",
+              "value": "{adoption.cosmos_default_input_clip}"
+            }
+          ],
+          "portal_env": [
+            {
+              "name": "SEED",
+              "value": "100"
+            },
+            {
+              "name": "NUM_INFERENCE_STEPS",
+              "value": "35"
+            }
+          ],
+          "presets": {
+            "default": {
+              "expected_s": 1800,
+              "max_runtime_s": 3600
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 3600,
+            "max_runtime_s": 7200,
+            "startup_s": 2400,
+            "upload_grace_s": 180
+          }
+        },
+        "enabled_by_default": false,
+        "entrypoint": {
+          "cmd": []
+        },
+        "family": "cosmos",
+        "id": "cosmos3-nano-generate",
+        "image": {
+          "contract": "v1",
+          "key": "cosmos3-job",
+          "requires_contract": false,
+          "requires_features": [
+            "cosmos3-job=v1"
+          ]
+        },
+        "inputs": {
+          "input_clip": {
+            "default": "{adoption.cosmos_default_input_clip}",
+            "env": "INPUT_S3_URI",
+            "flag": "--input-clip",
+            "format": "s3-uri",
+            "kinds": [
+              "video"
+            ],
+            "required": true,
+            "scopes": [
+              "datasets"
+            ]
+          }
+        },
+        "limits": {
+          "max_runtime": "2h",
+          "startup_allowance": "40m",
+          "upload_grace": "3m"
+        },
+        "next": [],
+        "order": {
+          "constants": [
+            "COSMOS_MODEL",
+            "REQUIRE_LOCAL_WEIGHTS",
+            "COSMOS_ARCHIVE_S3_URI",
+            "COSMOS_ARCHIVE_SHA256",
+            "HF_HUB_OFFLINE",
+            "TRANSFORMERS_OFFLINE",
+            "AWS_REGION",
+            "AWS_DEFAULT_REGION"
+          ],
+          "inputs": [
+            "input_clip"
+          ],
+          "presets": [
+            "default"
+          ],
+          "settings": [
+            "prompt",
+            "seed",
+            "steps"
+          ]
+        },
+        "outputs": {
+          "artifacts": [
+            {
+              "glob": "generated.mp4",
+              "kind": "video",
+              "name": "video"
+            },
+            {
+              "glob": "reference.mp4",
+              "name": "reference"
+            },
+            {
+              "glob": "result.json",
+              "name": "result"
+            }
+          ],
+          "collect_on_failure": [
+            "/scratch/cosmos3/out"
+          ],
+          "env": {
+            "OUTPUT_S3_PREFIX": "{outputs.uri}"
+          },
+          "local_dir": "/scratch/cosmos3/out",
+          "metrics": {
+            "file": "result.json",
+            "format": "json",
+            "result": "{summary}"
+          },
+          "progress": {
+            "log_pattern": "^COSMOS3_PROGRESS (?P<current>[0-9]+)/(?P<total>[0-9]+) ",
+            "unit": "stage"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "default",
+        "presets": {
+          "default": {
+            "expected": {
+              "duration": "30m",
+              "source": "inferred"
+            },
+            "max_runtime": "60m",
+            "settings": {}
+          }
+        },
+        "produces": [
+          {
+            "attributes": {
+              "model": "cosmos3-nano"
+            },
+            "kind": "video"
+          }
+        ],
+        "reads_constants": [
+          "COSMOS_ARCHIVE_S3_URI"
+        ],
+        "resources": {
+          "gpu_memory_min_gib": 44,
+          "gpus": 1,
+          "scratch_gib": 100,
+          "shm_mib": 16384
+        },
+        "rules": [],
+        "secrets": {},
+        "settings": {
+          "prompt": {
+            "advanced": false,
+            "env": "PROMPT",
+            "flag": "--prompt",
+            "max_length": 2000,
+            "portal": true,
+            "required": true,
+            "type": "string"
+          },
+          "seed": {
+            "advanced": false,
+            "default": 100,
+            "env": "SEED",
+            "flag": "--seed",
+            "max": 2147483647,
+            "min": 0,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "steps": {
+            "advanced": true,
+            "default": 35,
+            "env": "NUM_INFERENCE_STEPS",
+            "flag": "--steps",
+            "max": 50,
+            "min": 10,
+            "portal": true,
+            "required": false,
+            "type": "integer",
+            "unit": "steps"
+          }
+        },
+        "version": 2
+      },
+      "digest": "sha256:6940859665a0b21f0489225c4ae34edb20d129a2de54e55827a2391255498fa2",
+      "docs": {
+        "description": "One job makes one clip with PAI's validated settings (189 frames, 1280x720, 24 fps). A cold run waits for a GPU node, pulls the image (about 30 GB), restores the weights bundle from S3 (about 54 GiB) and loads it, then generates for about 10 to 12 minutes. It needs a GPU with at least 44 GiB (L40S class or larger). The prompt is visible in EDH's logs and in the run record.",
+        "docs": "edh-on-aws/catalog/images/cosmos3-job/README.md",
+        "help": {
+          "inputs": {
+            "input_clip": "Reference clip, for example a wrist-camera episode of a LeRobot dataset."
+          },
+          "secrets": {},
+          "settings": {
+            "prompt": "Text prompt. It is visible in EDH's logs and in the run record, so never confidential text.",
+            "seed": "Random seed.",
+            "steps": "Diffusion steps. 35 is PAI's validated value; fewer finish sooner with less detail."
+          }
+        },
+        "maturity": "experimental",
+        "maturity_note": "PAI validated Cosmos 3 Nano on EC2 g6e.4xlarge (L40S). This shape (offline bundle, run contract, the EKS front door) is new.",
+        "preset_notes": {
+          "default": "One clip, 189 frames at 1280x720, 35 steps. On a fresh node, restoring and loading the weights comes before 10 to 12 minutes of generation."
+        },
+        "summary": "Generates one new clip from a reference video and a text prompt with NVIDIA Cosmos 3 Nano (vLLM-Omni inside the job, weights from a staged offline bundle) and uploads the clip, the reference and a result file.",
+        "title": "Cosmos 3 Nano video-to-video generation, 1 GPU"
+      },
+      "extends": null,
+      "marker": "v1/2/6940859665a0",
+      "origin": "builtin",
+      "version": 2
+    },
+    "gpu-check": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "isaac-lab",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 4,
+            "memory_gib": 16,
+            "pool": "gpu"
+          },
+          "local": {
+            "collect": [],
+            "dev_mounts": [],
+            "min_gpu_memory_gib": 16,
+            "requires_aws": false,
+            "supported": true
+          },
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "check",
+        "constant_groups": {},
+        "constants": {},
+        "default_preset": "default",
+        "derived": {
+          "adoption": [],
+          "contract": {
+            "collect_on_failure": [],
+            "default_runtime_s": 900,
+            "entry": "gpu-check",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 1800,
+            "observe": {
+              "metrics": {
+                "file": null,
+                "format": null,
+                "log_pattern": "^PAI_GPU_CHECK ok (?P<gpu>.+) (?P<cuda>[0-9.]+)$",
+                "result": "GPU {gpu}, CUDA {cuda}"
+              },
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/gpu-check",
+              "bucket": "{outputs.bucket}",
+              "env": {},
+              "local_dir": null
+            },
+            "record_env": [],
+            "records": "{records.uri}",
+            "startup_s": 900,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [],
+            "inputs": [],
+            "outputs": [],
+            "secrets": [],
+            "settings": []
+          },
+          "input_defaults": [],
+          "portal_env": [],
+          "presets": {
+            "default": {
+              "expected_s": 120,
+              "max_runtime_s": 900
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 900,
+            "max_runtime_s": 1800,
+            "startup_s": 900,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": true,
+        "entrypoint": {
+          "cmd": [
+            "bash",
+            "-c",
+            "nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader && /workspace/isaaclab/isaaclab.sh -p -c \"import torch; assert torch.cuda.is_available(); print('PAI_GPU_CHECK ok', torch.cuda.get_device_name(0), torch.version.cuda)\""
+          ]
+        },
+        "family": "platform",
+        "id": "gpu-check",
+        "image": {
+          "contract": "v1",
+          "key": "isaac-lab",
+          "requires_contract": false,
+          "requires_features": []
+        },
+        "inputs": {},
+        "limits": {
+          "max_runtime": "30m",
+          "startup_allowance": "15m"
+        },
+        "next": [],
+        "order": {
+          "constants": [],
+          "inputs": [],
+          "presets": [
+            "default"
+          ],
+          "settings": []
+        },
+        "outputs": {
+          "artifacts": [],
+          "collect_on_failure": [],
+          "env": {},
+          "metrics": {
+            "log_pattern": "^PAI_GPU_CHECK ok (?P<gpu>.+) (?P<cuda>[0-9.]+)$",
+            "result": "GPU {gpu}, CUDA {cuda}"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "default",
+        "presets": {
+          "default": {
+            "expected": {
+              "duration": "2m",
+              "source": "inferred"
+            },
+            "max_runtime": "15m",
+            "settings": {}
+          }
+        },
+        "produces": [],
+        "reads_constants": [],
+        "resources": {
+          "gpu_memory_min_gib": 16,
+          "gpus": 1,
+          "memory_mib": 16384,
+          "shm_mib": 1024,
+          "vcpus": 4
+        },
+        "rules": [],
+        "secrets": {},
+        "settings": {},
+        "version": 1
+      },
+      "digest": "sha256:b94ddd8a32b70a60b34e5a32e580591f00c297118ad25fa56b7de872b1656562",
+      "docs": {
+        "help": {
+          "inputs": {},
+          "secrets": {},
+          "settings": {}
+        },
+        "maturity": "preview",
+        "preset_notes": {},
+        "summary": "Proves the whole path in about ten minutes (token, visibility, submit policy, compute, image pull, GPU) and prints the GPU it got.",
+        "title": "GPU check (1 GPU)"
+      },
+      "extends": null,
+      "marker": "v1/1/b94ddd8a32b7",
+      "origin": "builtin",
+      "version": 1
+    },
+    "gpu-check-gr00t": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "gr00t",
+            "retry_on_host_failure": true
+          },
+          "eks": false,
+          "local": {
+            "collect": [],
+            "dev_mounts": [],
+            "min_gpu_memory_gib": 16,
+            "requires_aws": false,
+            "supported": true
+          },
+          "preferred": [
+            "batch"
+          ]
+        },
+        "category": "check",
+        "constant_groups": {},
+        "constants": {},
+        "default_preset": "default",
+        "derived": {
+          "adoption": [],
+          "contract": {
+            "collect_on_failure": [],
+            "default_runtime_s": 900,
+            "entry": "gpu-check-gr00t",
+            "entrypoint": [
+              "/bin/bash",
+              "-c"
+            ],
+            "log_sync_seconds": null,
+            "max_runtime_s": 1800,
+            "observe": {
+              "metrics": {
+                "file": null,
+                "format": null,
+                "log_pattern": "^PAI_GPU_CHECK ok (?P<gpu>.+) (?P<cuda>[0-9.]+)$",
+                "result": "GPU {gpu}, CUDA {cuda}"
+              },
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/gpu-check-gr00t",
+              "bucket": "{outputs.bucket}",
+              "env": {},
+              "local_dir": null
+            },
+            "record_env": [],
+            "records": "{records.uri}",
+            "startup_s": 1800,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [],
+            "inputs": [],
+            "outputs": [],
+            "secrets": [],
+            "settings": []
+          },
+          "input_defaults": [],
+          "portal_env": [],
+          "presets": {
+            "default": {
+              "expected_s": 120,
+              "max_runtime_s": 900
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 900,
+            "max_runtime_s": 1800,
+            "startup_s": 1800,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": true,
+        "entrypoint": {
+          "cmd": [
+            "nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader && python3 -c \"import torch; assert torch.cuda.is_available(); print('PAI_GPU_CHECK ok', torch.cuda.get_device_name(0), torch.version.cuda)\""
+          ],
+          "entrypoint": [
+            "/bin/bash",
+            "-c"
+          ]
+        },
+        "family": "platform",
+        "id": "gpu-check-gr00t",
+        "image": {
+          "contract": "v1",
+          "key": "gr00t-training-n17",
+          "requires_contract": true,
+          "requires_features": []
+        },
+        "inputs": {},
+        "limits": {
+          "max_runtime": "30m",
+          "startup_allowance": "30m"
+        },
+        "next": [],
+        "order": {
+          "constants": [],
+          "inputs": [],
+          "presets": [
+            "default"
+          ],
+          "settings": []
+        },
+        "outputs": {
+          "artifacts": [],
+          "collect_on_failure": [],
+          "env": {},
+          "metrics": {
+            "log_pattern": "^PAI_GPU_CHECK ok (?P<gpu>.+) (?P<cuda>[0-9.]+)$",
+            "result": "GPU {gpu}, CUDA {cuda}"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "default",
+        "presets": {
+          "default": {
+            "expected": {
+              "duration": "2m",
+              "source": "inferred"
+            },
+            "max_runtime": "15m",
+            "settings": {}
+          }
+        },
+        "produces": [],
+        "reads_constants": [],
+        "resources": {
+          "gpu_memory_min_gib": 16,
+          "gpus": 1,
+          "memory_mib": 16384,
+          "shm_mib": 1024,
+          "vcpus": 4
+        },
+        "rules": [],
+        "secrets": {},
+        "settings": {},
+        "version": 1
+      },
+      "digest": "sha256:326eda73d408cc06477a420ff5111c573fa9d631c9bfa32ef38b36924bf8e50b",
+      "docs": {
+        "help": {
+          "inputs": {},
+          "secrets": {},
+          "settings": {}
+        },
+        "maturity": "preview",
+        "preset_notes": {},
+        "summary": "The GPU check on the GR00T compute environment, for accounts that deploy GR00T without Isaac Lab.",
+        "title": "GPU check on the GR00T compute (1 GPU)"
+      },
+      "extends": "gpu-check",
+      "marker": "v1/1/326eda73d408",
+      "origin": "builtin",
+      "version": 1
+    },
+    "gr00t-n16-finetune": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "gr00t",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 14,
+            "memory_gib": 110,
+            "pool": "gpu"
+          },
+          "local": {
+            "collect": [
+              "/opt/ml/model"
+            ],
+            "dev_mounts": [],
+            "min_gpu_memory_gib": 40,
+            "requires_aws": false,
+            "supported": true
+          },
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "training",
+        "constant_groups": {},
+        "constants": {
+          "AWS_DEFAULT_REGION": "{aws.region}",
+          "AWS_REGION": "{aws.region}",
+          "BASE_MODEL": "nvidia/GR00T-N1.6-3B"
+        },
+        "default_preset": "smoke",
+        "derived": {
+          "adoption": [],
+          "contract": {
+            "collect_on_failure": [
+              "/opt/ml/model"
+            ],
+            "default_runtime_s": 3600,
+            "entry": "gr00t-n16-finetune",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 43200,
+            "observe": {
+              "metrics": null,
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/gr00t-n16-finetune",
+              "bucket": "{outputs.bucket}",
+              "env": {
+                "CHECKPOINT_BUCKET": "{outputs.bucket}",
+                "CHECKPOINT_PREFIX": "{outputs.prefix}"
+              },
+              "local_dir": "/opt/ml/model"
+            },
+            "record_env": [
+              "MAX_STEPS",
+              "BATCH_SIZE",
+              "GRAD_ACCUM_STEPS",
+              "DATASET_S3_URI"
+            ],
+            "records": "{records.uri}",
+            "startup_s": 1800,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [
+              "BASE_MODEL",
+              "AWS_REGION",
+              "AWS_DEFAULT_REGION"
+            ],
+            "inputs": [
+              "DATASET_S3_URI"
+            ],
+            "outputs": [
+              "CHECKPOINT_BUCKET",
+              "CHECKPOINT_PREFIX"
+            ],
+            "secrets": [],
+            "settings": [
+              "MAX_STEPS",
+              "BATCH_SIZE",
+              "GRAD_ACCUM_STEPS"
+            ]
+          },
+          "input_defaults": [],
+          "portal_env": [
+            {
+              "name": "MAX_STEPS",
+              "value": "10"
+            },
+            {
+              "name": "BATCH_SIZE",
+              "value": "2"
+            },
+            {
+              "name": "GRAD_ACCUM_STEPS",
+              "value": "1"
+            }
+          ],
+          "presets": {
+            "full": {
+              "expected_s": 21600,
+              "max_runtime_s": 36000
+            },
+            "smoke": {
+              "expected_s": 300,
+              "max_runtime_s": 3600
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 3600,
+            "max_runtime_s": 43200,
+            "startup_s": 1800,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": false,
+        "entrypoint": {
+          "cmd": [
+            "batch-train"
+          ]
+        },
+        "family": "gr00t",
+        "id": "gr00t-n16-finetune",
+        "image": {
+          "contract": "v1",
+          "key": "gr00t-training-n16",
+          "requires_contract": false,
+          "requires_features": []
+        },
+        "inputs": {
+          "dataset": {
+            "env": "DATASET_S3_URI",
+            "flag": "--dataset",
+            "format": "s3-prefix",
+            "kinds": [
+              "lerobot-dataset"
+            ],
+            "local": {
+              "mount": "/opt/ml/input/data/training",
+              "unset": [
+                "DATASET_S3_URI"
+              ]
+            },
+            "required": true,
+            "scopes": [
+              "datasets"
+            ]
+          }
+        },
+        "limits": {
+          "max_runtime": "12h",
+          "startup_allowance": "30m"
+        },
+        "next": [],
+        "order": {
+          "constants": [
+            "BASE_MODEL",
+            "AWS_REGION",
+            "AWS_DEFAULT_REGION"
+          ],
+          "inputs": [
+            "dataset"
+          ],
+          "presets": [
+            "smoke",
+            "full"
+          ],
+          "settings": [
+            "max_steps",
+            "batch_size",
+            "grad_accum_steps"
+          ]
+        },
+        "outputs": {
+          "artifacts": [
+            {
+              "glob": "**",
+              "kind": "gr00t-checkpoint",
+              "name": "model"
+            }
+          ],
+          "collect_on_failure": [
+            "/opt/ml/model"
+          ],
+          "env": {
+            "CHECKPOINT_BUCKET": "{outputs.bucket}",
+            "CHECKPOINT_PREFIX": "{outputs.prefix}"
+          },
+          "local_dir": "/opt/ml/model"
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "smoke",
+        "presets": {
+          "full": {
+            "expected": {
+              "duration": "6h",
+              "source": "documented"
+            },
+            "max_runtime": "10h",
+            "settings": {
+              "max_steps": 5000
+            }
+          },
+          "smoke": {
+            "expected": {
+              "duration": "5m",
+              "source": "documented"
+            },
+            "max_runtime": "1h",
+            "settings": {
+              "batch_size": 2,
+              "grad_accum_steps": 1,
+              "max_steps": 10
+            }
+          }
+        },
+        "produces": [
+          {
+            "attributes": {
+              "embodiment": "ur3",
+              "model": "n16"
+            },
+            "kind": "gr00t-checkpoint"
+          }
+        ],
+        "reads_constants": [],
+        "resources": {
+          "gpu_memory_min_gib": 40,
+          "gpus": 1,
+          "memory_mib": 122880,
+          "scratch_gib": 150,
+          "shm_mib": 16384,
+          "ulimits": [
+            {
+              "hard": -1,
+              "name": "memlock",
+              "soft": -1
+            },
+            {
+              "hard": 67108864,
+              "name": "stack",
+              "soft": 67108864
+            }
+          ],
+          "vcpus": 16
+        },
+        "rules": [
+          {
+            "by": "gpus",
+            "message": "--batch-size must be divisible by the GPU count.",
+            "rule": "divisible",
+            "setting": "batch_size"
+          }
+        ],
+        "secrets": {},
+        "settings": {
+          "batch_size": {
+            "advanced": false,
+            "default": 8,
+            "env": "BATCH_SIZE",
+            "flag": "--batch-size",
+            "max": 512,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "grad_accum_steps": {
+            "advanced": false,
+            "default": 4,
+            "env": "GRAD_ACCUM_STEPS",
+            "flag": "--grad-accum-steps",
+            "max": 64,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "max_steps": {
+            "advanced": false,
+            "default": 5000,
+            "env": "MAX_STEPS",
+            "flag": "--max-steps",
+            "max": 200000,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer",
+            "unit": "steps"
+          }
+        },
+        "version": 1
+      },
+      "digest": "sha256:e1120c26c211d9468301d33edf30af7b47ca2ca5d45666383c589565ba3a6124",
+      "docs": {
+        "help": {
+          "inputs": {
+            "dataset": "UR3 LeRobot v2 dataset (the image always trains its inline UR3 modality), for example s3://<datasets-bucket>/groot-data/ur3/dataset/."
+          },
+          "secrets": {},
+          "settings": {
+            "batch_size": "Global batch size; divisible by the GPU count.",
+            "grad_accum_steps": "Gradient accumulation steps.",
+            "max_steps": "Optimizer steps."
+          }
+        },
+        "maturity": "experimental",
+        "maturity_note": "No Batch run recorded; needs the N1.6 image under a unique tag.",
+        "preset_notes": {},
+        "summary": "Fine-tunes NVIDIA GR00T N1.6 on a UR3 LeRobot v2 dataset with the image's Batch entrypoint.",
+        "title": "GR00T N1.6 fine-tune, 1 GPU"
+      },
+      "extends": null,
+      "marker": "v1/1/e1120c26c211",
+      "origin": "builtin",
+      "version": 1
+    },
+    "gr00t-n17-finetune": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "gr00t",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 14,
+            "memory_gib": 110,
+            "pool": "gpu"
+          },
+          "local": {
+            "collect": [
+              "/opt/ml/model"
+            ],
+            "dev_mounts": [
+              {
+                "dst": "/opt/ml/code/batch-train",
+                "src": "containers/gr00t-training/batch-train-entrypoint-n17.sh"
+              },
+              {
+                "dst": "/opt/ml/code/train_entrypoint.py",
+                "src": "containers/gr00t-training/train_entrypoint_n17.py"
+              }
+            ],
+            "min_gpu_memory_gib": 32,
+            "requires_aws": false,
+            "supported": true
+          },
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "training",
+        "constant_groups": {
+          "offline_archives": {
+            "members": [
+              "GROOT_BASE_MODEL_ARCHIVE_S3_URI",
+              "GROOT_BASE_MODEL_SHA256",
+              "COSMOS_REASON2_ARCHIVE_S3_URI",
+              "COSMOS_REASON2_SHA256"
+            ],
+            "message": "Stage all four archive values or none; the entrypoint refuses a partial set.",
+            "required": false
+          }
+        },
+        "constants": {
+          "AWS_DEFAULT_REGION": "{aws.region}",
+          "AWS_REGION": "{aws.region}",
+          "BASE_MODEL": "nvidia/GR00T-N1.7-3B",
+          "COSMOS_REASON2_ARCHIVE_S3_URI": "{adoption.cosmos_reason2_archive}",
+          "COSMOS_REASON2_SHA256": "{adoption.cosmos_reason2_sha256}",
+          "GROOT_BASE_MODEL_ARCHIVE_S3_URI": "{adoption.gr00t_n17_base_model_archive}",
+          "GROOT_BASE_MODEL_SHA256": "{adoption.gr00t_n17_base_model_sha256}"
+        },
+        "default_preset": "smoke",
+        "derived": {
+          "adoption": [
+            "cosmos_reason2_archive",
+            "cosmos_reason2_sha256",
+            "gr00t_n17_base_model_archive",
+            "gr00t_n17_base_model_sha256",
+            "gr00t_n17_dataset"
+          ],
+          "contract": {
+            "collect_on_failure": [
+              "/opt/ml/model"
+            ],
+            "default_runtime_s": 3600,
+            "entry": "gr00t-n17-finetune",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 86400,
+            "observe": {
+              "metrics": {
+                "file": "training_metadata.json",
+                "format": "json",
+                "log_pattern": null,
+                "result": "embodiment {embodiment_config}, {max_steps} steps"
+              },
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/gr00t-n17-finetune",
+              "bucket": "{outputs.bucket}",
+              "env": {
+                "CHECKPOINT_BUCKET": "{outputs.bucket}",
+                "CHECKPOINT_PREFIX": "{outputs.prefix}"
+              },
+              "local_dir": "/opt/ml/model"
+            },
+            "record_env": [
+              "MAX_STEPS",
+              "BATCH_SIZE",
+              "GRAD_ACCUM_STEPS",
+              "EMBODIMENT_CONFIG",
+              "TUNE_VISUAL",
+              "DATASET_S3_URI"
+            ],
+            "records": "{records.uri}",
+            "startup_s": 1800,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [
+              "BASE_MODEL",
+              "GROOT_BASE_MODEL_ARCHIVE_S3_URI",
+              "GROOT_BASE_MODEL_SHA256",
+              "COSMOS_REASON2_ARCHIVE_S3_URI",
+              "COSMOS_REASON2_SHA256",
+              "AWS_REGION",
+              "AWS_DEFAULT_REGION"
+            ],
+            "inputs": [
+              "DATASET_S3_URI"
+            ],
+            "outputs": [
+              "CHECKPOINT_BUCKET",
+              "CHECKPOINT_PREFIX"
+            ],
+            "secrets": [
+              "HF_TOKEN_SECRET_ID"
+            ],
+            "settings": [
+              "MAX_STEPS",
+              "BATCH_SIZE",
+              "GRAD_ACCUM_STEPS",
+              "EMBODIMENT_CONFIG",
+              "TUNE_VISUAL"
+            ]
+          },
+          "input_defaults": [
+            {
+              "name": "DATASET_S3_URI",
+              "value": "{adoption.gr00t_n17_dataset}"
+            }
+          ],
+          "portal_env": [
+            {
+              "name": "MAX_STEPS",
+              "value": "15"
+            },
+            {
+              "name": "BATCH_SIZE",
+              "value": "2"
+            },
+            {
+              "name": "GRAD_ACCUM_STEPS",
+              "value": "8"
+            },
+            {
+              "name": "EMBODIMENT_CONFIG",
+              "value": "g1_dex3"
+            },
+            {
+              "name": "TUNE_VISUAL",
+              "value": "0"
+            }
+          ],
+          "presets": {
+            "full": {
+              "expected_s": 43200,
+              "max_runtime_s": 50400
+            },
+            "smoke": {
+              "expected_s": 480,
+              "max_runtime_s": 3600
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 3600,
+            "max_runtime_s": 86400,
+            "startup_s": 1800,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": true,
+        "entrypoint": {
+          "cmd": [
+            "batch-train"
+          ]
+        },
+        "family": "gr00t",
+        "id": "gr00t-n17-finetune",
+        "image": {
+          "contract": "v1",
+          "key": "gr00t-training-n17",
+          "requires_contract": false,
+          "requires_features": []
+        },
+        "inputs": {
+          "dataset": {
+            "default": "{adoption.gr00t_n17_dataset}",
+            "env": "DATASET_S3_URI",
+            "flag": "--dataset",
+            "format": "s3-prefix",
+            "kinds": [
+              "lerobot-dataset"
+            ],
+            "local": {
+              "mount": "/opt/ml/input/data/training",
+              "unset": [
+                "DATASET_S3_URI"
+              ]
+            },
+            "required": true,
+            "scopes": [
+              "datasets"
+            ]
+          }
+        },
+        "limits": {
+          "max_runtime": "24h",
+          "startup_allowance": "30m"
+        },
+        "next": [
+          {
+            "entry": "arena-g1-dex3-eval",
+            "input": "checkpoint",
+            "when": {
+              "embodiment": "g1_dex3"
+            }
+          }
+        ],
+        "order": {
+          "constants": [
+            "BASE_MODEL",
+            "GROOT_BASE_MODEL_ARCHIVE_S3_URI",
+            "GROOT_BASE_MODEL_SHA256",
+            "COSMOS_REASON2_ARCHIVE_S3_URI",
+            "COSMOS_REASON2_SHA256",
+            "AWS_REGION",
+            "AWS_DEFAULT_REGION"
+          ],
+          "inputs": [
+            "dataset"
+          ],
+          "presets": [
+            "smoke",
+            "full"
+          ],
+          "settings": [
+            "max_steps",
+            "batch_size",
+            "grad_accum_steps",
+            "embodiment",
+            "tune_visual"
+          ]
+        },
+        "outputs": {
+          "artifacts": [
+            {
+              "glob": "*.safetensors",
+              "kind": "gr00t-checkpoint",
+              "name": "final"
+            },
+            {
+              "glob": "checkpoint-*/**",
+              "name": "checkpoints"
+            },
+            {
+              "glob": "processor/**",
+              "name": "processor"
+            },
+            {
+              "glob": "training_metadata.json",
+              "name": "metadata"
+            }
+          ],
+          "collect_on_failure": [
+            "/opt/ml/model"
+          ],
+          "env": {
+            "CHECKPOINT_BUCKET": "{outputs.bucket}",
+            "CHECKPOINT_PREFIX": "{outputs.prefix}"
+          },
+          "local_dir": "/opt/ml/model",
+          "metrics": {
+            "file": "training_metadata.json",
+            "format": "json",
+            "result": "embodiment {embodiment_config}, {max_steps} steps"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "smoke",
+        "presets": {
+          "full": {
+            "expected": {
+              "duration": "12h",
+              "source": "inferred"
+            },
+            "max_runtime": "14h",
+            "settings": {
+              "max_steps": 5000
+            }
+          },
+          "smoke": {
+            "expected": {
+              "duration": "8m",
+              "source": "documented"
+            },
+            "max_runtime": "1h",
+            "settings": {
+              "batch_size": 2,
+              "grad_accum_steps": 8,
+              "max_steps": 15
+            }
+          }
+        },
+        "produces": [
+          {
+            "attributes": {
+              "embodiment": "{settings.embodiment}",
+              "model": "n17"
+            },
+            "kind": "gr00t-checkpoint"
+          }
+        ],
+        "reads_constants": [
+          "GROOT_BASE_MODEL_ARCHIVE_S3_URI",
+          "COSMOS_REASON2_ARCHIVE_S3_URI"
+        ],
+        "resources": {
+          "gpu_memory_min_gib": 32,
+          "gpus": 1,
+          "memory_mib": 122880,
+          "scratch_gib": 200,
+          "shm_mib": 16384,
+          "ulimits": [
+            {
+              "hard": -1,
+              "name": "memlock",
+              "soft": -1
+            },
+            {
+              "hard": 67108864,
+              "name": "stack",
+              "soft": 67108864
+            }
+          ],
+          "vcpus": 16
+        },
+        "rules": [
+          {
+            "by": "gpus",
+            "message": "--batch-size must be divisible by the GPU count.",
+            "rule": "divisible",
+            "setting": "batch_size"
+          },
+          {
+            "equals": true,
+            "message": "--tune-visual needs 4 GPUs - use gr00t-n17-finetune-4gpu.",
+            "min": 4,
+            "rule": "requires-gpus",
+            "setting": "tune_visual"
+          }
+        ],
+        "secrets": {
+          "hf_token": {
+            "env": "HF_TOKEN_SECRET_ID",
+            "ref": "hf-token",
+            "required": false
+          }
+        },
+        "settings": {
+          "batch_size": {
+            "advanced": false,
+            "default": 2,
+            "env": "BATCH_SIZE",
+            "flag": "--batch-size",
+            "max": 512,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "embodiment": {
+            "advanced": false,
+            "choices": [
+              "g1_dex3",
+              "ur3"
+            ],
+            "default": "g1_dex3",
+            "env": "EMBODIMENT_CONFIG",
+            "flag": "--embodiment",
+            "portal": true,
+            "required": false,
+            "type": "enum"
+          },
+          "grad_accum_steps": {
+            "advanced": false,
+            "default": 8,
+            "env": "GRAD_ACCUM_STEPS",
+            "flag": "--grad-accum-steps",
+            "max": 64,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "max_steps": {
+            "advanced": false,
+            "default": 5000,
+            "env": "MAX_STEPS",
+            "flag": "--max-steps",
+            "max": 200000,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer",
+            "unit": "steps"
+          },
+          "tune_visual": {
+            "advanced": true,
+            "default": false,
+            "env": "TUNE_VISUAL",
+            "flag": "--tune-visual",
+            "format": "01",
+            "portal": true,
+            "required": false,
+            "type": "boolean"
+          }
+        },
+        "version": 1,
+        "warn_unless": {
+          "any_of": [
+            "group:offline_archives",
+            "secret:hf_token"
+          ],
+          "message": "Without the offline archives every run downloads the base model and its Cosmos-Reason2 backbone from Hugging Face (needs internet egress; a token only if your account needs one)."
+        }
+      },
+      "digest": "sha256:ac95f6cc89e043ec54be043a562dbd61875f9354585d447be545ea1b498c48b0",
+      "docs": {
+        "help": {
+          "inputs": {
+            "dataset": "LeRobot v2 dataset prefix with meta/modality.json, for example s3://<datasets-bucket>/groot-data/pick_place_data/."
+          },
+          "secrets": {
+            "hf_token": "Only where the offline archives are not staged; a dedicated read-only fine-grained token."
+          },
+          "settings": {
+            "batch_size": "Global batch size before accumulation; divisible by the GPU count.",
+            "embodiment": "Must match the dataset: g1_dex3 for the G1 Dex3 teleoperation data, ur3 for data from pai groot convert.",
+            "grad_accum_steps": "Gradient accumulation steps.",
+            "max_steps": "Optimizer steps.",
+            "tune_visual": "Train the vision tower too; needs 4 GPUs (gr00t-n17-finetune-4gpu)."
+          }
+        },
+        "maturity": "preview",
+        "maturity_note": "The 15-step smoke ran live through EDH on AWS Batch (2026-12-21) with the Hugging Face token mapped; the full fine-tune is not tested live.",
+        "preset_notes": {
+          "smoke": "The 15-step run took about 17 minutes end to end on 2026-12-21: about 1 minute waiting for capacity, 8.5 minutes pulling the image, 7 minutes running."
+        },
+        "summary": "Fine-tunes NVIDIA GR00T N1.7 on a LeRobot v2 dataset with the image's Batch entrypoint, offline from staged model archives by default.",
+        "title": "GR00T N1.7 fine-tune, 1 GPU"
+      },
+      "extends": null,
+      "marker": "v1/1/ac95f6cc89e0",
+      "origin": "builtin",
+      "version": 1
+    },
+    "gr00t-n17-finetune-4gpu": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "gr00t",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 44,
+            "memory_gib": 170,
+            "pool": "gpu-4x"
+          },
+          "local": false,
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "training",
+        "constant_groups": {
+          "offline_archives": {
+            "members": [
+              "GROOT_BASE_MODEL_ARCHIVE_S3_URI",
+              "GROOT_BASE_MODEL_SHA256",
+              "COSMOS_REASON2_ARCHIVE_S3_URI",
+              "COSMOS_REASON2_SHA256"
+            ],
+            "message": "Stage all four archive values or none; the entrypoint refuses a partial set.",
+            "required": false
+          }
+        },
+        "constants": {
+          "AWS_DEFAULT_REGION": "{aws.region}",
+          "AWS_REGION": "{aws.region}",
+          "BASE_MODEL": "nvidia/GR00T-N1.7-3B",
+          "COSMOS_REASON2_ARCHIVE_S3_URI": "{adoption.cosmos_reason2_archive}",
+          "COSMOS_REASON2_SHA256": "{adoption.cosmos_reason2_sha256}",
+          "GROOT_BASE_MODEL_ARCHIVE_S3_URI": "{adoption.gr00t_n17_base_model_archive}",
+          "GROOT_BASE_MODEL_SHA256": "{adoption.gr00t_n17_base_model_sha256}"
+        },
+        "default_preset": "smoke",
+        "derived": {
+          "adoption": [
+            "cosmos_reason2_archive",
+            "cosmos_reason2_sha256",
+            "gr00t_n17_base_model_archive",
+            "gr00t_n17_base_model_sha256",
+            "gr00t_n17_dataset"
+          ],
+          "contract": {
+            "collect_on_failure": [
+              "/opt/ml/model"
+            ],
+            "default_runtime_s": 3600,
+            "entry": "gr00t-n17-finetune-4gpu",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 86400,
+            "observe": {
+              "metrics": {
+                "file": "training_metadata.json",
+                "format": "json",
+                "log_pattern": null,
+                "result": "embodiment {embodiment_config}, {max_steps} steps"
+              },
+              "progress": null
+            },
+            "outputs": {
+              "base": "edh-runs/gr00t-n17-finetune-4gpu",
+              "bucket": "{outputs.bucket}",
+              "env": {
+                "CHECKPOINT_BUCKET": "{outputs.bucket}",
+                "CHECKPOINT_PREFIX": "{outputs.prefix}"
+              },
+              "local_dir": "/opt/ml/model"
+            },
+            "record_env": [
+              "MAX_STEPS",
+              "BATCH_SIZE",
+              "GRAD_ACCUM_STEPS",
+              "EMBODIMENT_CONFIG",
+              "TUNE_VISUAL",
+              "DATASET_S3_URI"
+            ],
+            "records": "{records.uri}",
+            "startup_s": 1800,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [
+              "BASE_MODEL",
+              "GROOT_BASE_MODEL_ARCHIVE_S3_URI",
+              "GROOT_BASE_MODEL_SHA256",
+              "COSMOS_REASON2_ARCHIVE_S3_URI",
+              "COSMOS_REASON2_SHA256",
+              "AWS_REGION",
+              "AWS_DEFAULT_REGION"
+            ],
+            "inputs": [
+              "DATASET_S3_URI"
+            ],
+            "outputs": [
+              "CHECKPOINT_BUCKET",
+              "CHECKPOINT_PREFIX"
+            ],
+            "secrets": [
+              "HF_TOKEN_SECRET_ID"
+            ],
+            "settings": [
+              "MAX_STEPS",
+              "BATCH_SIZE",
+              "GRAD_ACCUM_STEPS",
+              "EMBODIMENT_CONFIG",
+              "TUNE_VISUAL"
+            ]
+          },
+          "input_defaults": [
+            {
+              "name": "DATASET_S3_URI",
+              "value": "{adoption.gr00t_n17_dataset}"
+            }
+          ],
+          "portal_env": [
+            {
+              "name": "MAX_STEPS",
+              "value": "15"
+            },
+            {
+              "name": "BATCH_SIZE",
+              "value": "8"
+            },
+            {
+              "name": "GRAD_ACCUM_STEPS",
+              "value": "2"
+            },
+            {
+              "name": "EMBODIMENT_CONFIG",
+              "value": "g1_dex3"
+            },
+            {
+              "name": "TUNE_VISUAL",
+              "value": "0"
+            }
+          ],
+          "presets": {
+            "full": {
+              "expected_s": null,
+              "max_runtime_s": 57600
+            },
+            "smoke": {
+              "expected_s": null,
+              "max_runtime_s": 3600
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 3600,
+            "max_runtime_s": 86400,
+            "startup_s": 1800,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": false,
+        "entrypoint": {
+          "cmd": [
+            "batch-train"
+          ]
+        },
+        "family": "gr00t",
+        "id": "gr00t-n17-finetune-4gpu",
+        "image": {
+          "contract": "v1",
+          "key": "gr00t-training-n17",
+          "requires_contract": false,
+          "requires_features": []
+        },
+        "inputs": {
+          "dataset": {
+            "default": "{adoption.gr00t_n17_dataset}",
+            "env": "DATASET_S3_URI",
+            "flag": "--dataset",
+            "format": "s3-prefix",
+            "kinds": [
+              "lerobot-dataset"
+            ],
+            "local": {
+              "mount": "/opt/ml/input/data/training",
+              "unset": [
+                "DATASET_S3_URI"
+              ]
+            },
+            "required": true,
+            "scopes": [
+              "datasets"
+            ]
+          }
+        },
+        "limits": {
+          "max_runtime": "24h",
+          "startup_allowance": "30m"
+        },
+        "next": [
+          {
+            "entry": "arena-g1-dex3-eval",
+            "input": "checkpoint",
+            "when": {
+              "embodiment": "g1_dex3"
+            }
+          }
+        ],
+        "order": {
+          "constants": [
+            "BASE_MODEL",
+            "GROOT_BASE_MODEL_ARCHIVE_S3_URI",
+            "GROOT_BASE_MODEL_SHA256",
+            "COSMOS_REASON2_ARCHIVE_S3_URI",
+            "COSMOS_REASON2_SHA256",
+            "AWS_REGION",
+            "AWS_DEFAULT_REGION"
+          ],
+          "inputs": [
+            "dataset"
+          ],
+          "presets": [
+            "smoke",
+            "full"
+          ],
+          "settings": [
+            "max_steps",
+            "batch_size",
+            "grad_accum_steps",
+            "embodiment",
+            "tune_visual"
+          ]
+        },
+        "outputs": {
+          "artifacts": [
+            {
+              "glob": "*.safetensors",
+              "kind": "gr00t-checkpoint",
+              "name": "final"
+            },
+            {
+              "glob": "checkpoint-*/**",
+              "name": "checkpoints"
+            },
+            {
+              "glob": "processor/**",
+              "name": "processor"
+            },
+            {
+              "glob": "training_metadata.json",
+              "name": "metadata"
+            }
+          ],
+          "collect_on_failure": [
+            "/opt/ml/model"
+          ],
+          "env": {
+            "CHECKPOINT_BUCKET": "{outputs.bucket}",
+            "CHECKPOINT_PREFIX": "{outputs.prefix}"
+          },
+          "local_dir": "/opt/ml/model",
+          "metrics": {
+            "file": "training_metadata.json",
+            "format": "json",
+            "result": "embodiment {embodiment_config}, {max_steps} steps"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "smoke",
+        "presets": {
+          "full": {
+            "expected": {
+              "duration": null,
+              "source": "unknown"
+            },
+            "max_runtime": "16h",
+            "settings": {
+              "batch_size": 8,
+              "max_steps": 10000
+            }
+          },
+          "smoke": {
+            "expected": {
+              "duration": null,
+              "source": "unknown"
+            },
+            "max_runtime": "1h",
+            "settings": {
+              "batch_size": 8,
+              "grad_accum_steps": 2,
+              "max_steps": 15
+            }
+          }
+        },
+        "produces": [
+          {
+            "attributes": {
+              "embodiment": "{settings.embodiment}",
+              "model": "n17"
+            },
+            "kind": "gr00t-checkpoint"
+          }
+        ],
+        "reads_constants": [
+          "GROOT_BASE_MODEL_ARCHIVE_S3_URI",
+          "COSMOS_REASON2_ARCHIVE_S3_URI"
+        ],
+        "resources": {
+          "gpu_memory_min_gib": 32,
+          "gpus": 4,
+          "memory_mib": 180000,
+          "scratch_gib": 200,
+          "shm_mib": 16384,
+          "ulimits": [
+            {
+              "hard": -1,
+              "name": "memlock",
+              "soft": -1
+            },
+            {
+              "hard": 67108864,
+              "name": "stack",
+              "soft": 67108864
+            }
+          ],
+          "vcpus": 48
+        },
+        "rules": [
+          {
+            "by": "gpus",
+            "message": "--batch-size must be divisible by the GPU count.",
+            "rule": "divisible",
+            "setting": "batch_size"
+          },
+          {
+            "equals": true,
+            "message": "--tune-visual needs 4 GPUs - use gr00t-n17-finetune-4gpu.",
+            "min": 4,
+            "rule": "requires-gpus",
+            "setting": "tune_visual"
+          }
+        ],
+        "secrets": {
+          "hf_token": {
+            "env": "HF_TOKEN_SECRET_ID",
+            "ref": "hf-token",
+            "required": false
+          }
+        },
+        "settings": {
+          "batch_size": {
+            "advanced": false,
+            "default": 2,
+            "env": "BATCH_SIZE",
+            "flag": "--batch-size",
+            "max": 512,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "embodiment": {
+            "advanced": false,
+            "choices": [
+              "g1_dex3",
+              "ur3"
+            ],
+            "default": "g1_dex3",
+            "env": "EMBODIMENT_CONFIG",
+            "flag": "--embodiment",
+            "portal": true,
+            "required": false,
+            "type": "enum"
+          },
+          "grad_accum_steps": {
+            "advanced": false,
+            "default": 8,
+            "env": "GRAD_ACCUM_STEPS",
+            "flag": "--grad-accum-steps",
+            "max": 64,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "max_steps": {
+            "advanced": false,
+            "default": 5000,
+            "env": "MAX_STEPS",
+            "flag": "--max-steps",
+            "max": 200000,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer",
+            "unit": "steps"
+          },
+          "tune_visual": {
+            "advanced": true,
+            "default": false,
+            "env": "TUNE_VISUAL",
+            "flag": "--tune-visual",
+            "format": "01",
+            "portal": true,
+            "required": false,
+            "type": "boolean"
+          }
+        },
+        "version": 1,
+        "warn_unless": {
+          "any_of": [
+            "group:offline_archives",
+            "secret:hf_token"
+          ],
+          "message": "Without the offline archives every run downloads the base model and its Cosmos-Reason2 backbone from Hugging Face (needs internet egress; a token only if your account needs one)."
+        }
+      },
+      "digest": "sha256:3fb73485d90014af69ec9a340b5f2c139d36f430398aca136d7cdd3708fbcdc7",
+      "docs": {
+        "help": {
+          "inputs": {
+            "dataset": "LeRobot v2 dataset prefix with meta/modality.json, for example s3://<datasets-bucket>/groot-data/pick_place_data/."
+          },
+          "secrets": {
+            "hf_token": "Only where the offline archives are not staged; a dedicated read-only fine-grained token."
+          },
+          "settings": {
+            "batch_size": "Global batch size before accumulation; divisible by the GPU count.",
+            "embodiment": "Must match the dataset: g1_dex3 for the G1 Dex3 teleoperation data, ur3 for data from pai groot convert.",
+            "grad_accum_steps": "Gradient accumulation steps.",
+            "max_steps": "Optimizer steps.",
+            "tune_visual": "Train the vision tower too; needs 4 GPUs (gr00t-n17-finetune-4gpu)."
+          }
+        },
+        "maturity": "experimental",
+        "maturity_note": "Not validated; PAI's own test could not obtain 4-GPU capacity.",
+        "preset_notes": {
+          "full": "Not run yet on 4 GPUs.",
+          "smoke": "Not run yet on 4 GPUs."
+        },
+        "summary": "The N1.7 fine-tune on one 4-GPU instance; allows training the vision tower.",
+        "title": "GR00T N1.7 fine-tune, 4 GPUs"
+      },
+      "extends": "gr00t-n17-finetune",
+      "marker": "v1/1/3fb73485d900",
+      "origin": "builtin",
+      "version": 1
+    },
+    "isaac-lab-ppo": {
+      "compiled": {
+        "backends": {
+          "batch": {
+            "component": "isaac-lab",
+            "retry_on_host_failure": true
+          },
+          "eks": {
+            "cpu": 14,
+            "memory_gib": 100,
+            "pool": "gpu"
+          },
+          "local": {
+            "collect": [
+              "/tmp/checkpoints"
+            ],
+            "dev_mounts": [
+              {
+                "dst": "/opt/ml/code/batch-train",
+                "src": "containers/isaac-lab/batch-train-entrypoint.sh"
+              },
+              {
+                "dst": "/workspace/training",
+                "src": "training"
+              }
+            ],
+            "min_gpu_memory_gib": 24,
+            "requires_aws": false,
+            "supported": true
+          },
+          "preferred": [
+            "batch",
+            "eks"
+          ]
+        },
+        "category": "training",
+        "constant_groups": {},
+        "constants": {
+          "ACCEPT_EULA": "Y",
+          "AWS_DEFAULT_REGION": "{aws.region}",
+          "AWS_REGION": "{aws.region}",
+          "PRIVACY_CONSENT": "Y",
+          "PROC_PER_NODE": "1"
+        },
+        "default_preset": "smoke",
+        "derived": {
+          "adoption": [],
+          "contract": {
+            "collect_on_failure": [
+              "/tmp/checkpoints"
+            ],
+            "default_runtime_s": 1800,
+            "entry": "isaac-lab-ppo",
+            "entrypoint": null,
+            "log_sync_seconds": null,
+            "max_runtime_s": 28800,
+            "observe": {
+              "metrics": {
+                "file": null,
+                "format": null,
+                "log_pattern": "Mean reward:\\s+(?P<mean_reward>-?[0-9.]+)",
+                "result": "iteration {current}/{total}, mean reward {mean_reward}"
+              },
+              "progress": "Learning iteration\\s+(?P<current>[0-9]+)/(?P<total>[0-9]+)"
+            },
+            "outputs": {
+              "base": "edh-runs/isaac-lab-ppo",
+              "bucket": "{outputs.bucket}",
+              "env": {
+                "CHECKPOINT_BUCKET": "{outputs.bucket}",
+                "CHECKPOINT_PREFIX": "{outputs.prefix}"
+              },
+              "local_dir": "/tmp/checkpoints"
+            },
+            "record_env": [
+              "TASK",
+              "NUM_ENVS",
+              "MAX_ITERATIONS",
+              "FRAMEWORK"
+            ],
+            "records": "{records.uri}",
+            "startup_s": 900,
+            "sync_interval_seconds": null,
+            "upload_grace_seconds": null,
+            "v": 1
+          },
+          "env": {
+            "constants": [
+              "PROC_PER_NODE",
+              "ACCEPT_EULA",
+              "PRIVACY_CONSENT",
+              "AWS_REGION",
+              "AWS_DEFAULT_REGION"
+            ],
+            "inputs": [],
+            "outputs": [
+              "CHECKPOINT_BUCKET",
+              "CHECKPOINT_PREFIX"
+            ],
+            "secrets": [],
+            "settings": [
+              "TASK",
+              "NUM_ENVS",
+              "MAX_ITERATIONS",
+              "FRAMEWORK"
+            ]
+          },
+          "input_defaults": [],
+          "portal_env": [
+            {
+              "name": "TASK",
+              "value": "Isaac-Velocity-Flat-G1-v0"
+            },
+            {
+              "name": "NUM_ENVS",
+              "value": "256"
+            },
+            {
+              "name": "MAX_ITERATIONS",
+              "value": "10"
+            },
+            {
+              "name": "FRAMEWORK",
+              "value": "rsl_rl"
+            }
+          ],
+          "presets": {
+            "full": {
+              "expected_s": 1800,
+              "max_runtime_s": 14400
+            },
+            "smoke": {
+              "expected_s": 480,
+              "max_runtime_s": 1800
+            }
+          },
+          "runtime": {
+            "default_runtime_s": 1800,
+            "max_runtime_s": 28800,
+            "startup_s": 900,
+            "upload_grace_s": null
+          }
+        },
+        "enabled_by_default": true,
+        "entrypoint": {
+          "cmd": [
+            "batch-train"
+          ]
+        },
+        "family": "isaac-lab",
+        "id": "isaac-lab-ppo",
+        "image": {
+          "contract": "v1",
+          "key": "isaac-lab",
+          "requires_contract": false,
+          "requires_features": []
+        },
+        "inputs": {},
+        "limits": {
+          "max_runtime": "8h",
+          "startup_allowance": "15m"
+        },
+        "next": [
+          {
+            "entry": "arena-g1-velocity-eval",
+            "input": "checkpoint",
+            "when": {
+              "framework": "rsl_rl",
+              "task": "Isaac-Velocity-Flat-G1-v0"
+            }
+          }
+        ],
+        "order": {
+          "constants": [
+            "PROC_PER_NODE",
+            "ACCEPT_EULA",
+            "PRIVACY_CONSENT",
+            "AWS_REGION",
+            "AWS_DEFAULT_REGION"
+          ],
+          "inputs": [],
+          "presets": [
+            "smoke",
+            "full"
+          ],
+          "settings": [
+            "task",
+            "num_envs",
+            "max_iterations",
+            "framework"
+          ]
+        },
+        "outputs": {
+          "artifacts": [
+            {
+              "glob": "rsl_rl/**/model_*.pt",
+              "kind": "rl-checkpoint",
+              "name": "policy"
+            },
+            {
+              "glob": "rsl_rl/**/params/*.yaml",
+              "name": "params"
+            },
+            {
+              "glob": "**/events.out.tfevents.*",
+              "name": "tensorboard"
+            }
+          ],
+          "collect_on_failure": [
+            "/tmp/checkpoints"
+          ],
+          "env": {
+            "CHECKPOINT_BUCKET": "{outputs.bucket}",
+            "CHECKPOINT_PREFIX": "{outputs.prefix}"
+          },
+          "local_dir": "/tmp/checkpoints",
+          "metrics": {
+            "log_pattern": "Mean reward:\\s+(?P<mean_reward>-?[0-9.]+)",
+            "result": "iteration {current}/{total}, mean reward {mean_reward}"
+          },
+          "progress": {
+            "log_pattern": "Learning iteration\\s+(?P<current>[0-9]+)/(?P<total>[0-9]+)",
+            "unit": "iteration"
+          }
+        },
+        "policy": {
+          "allow_command_override": false,
+          "allow_unlisted_env": false
+        },
+        "portal_preset": "smoke",
+        "presets": {
+          "full": {
+            "expected": {
+              "duration": "30m",
+              "source": "documented"
+            },
+            "max_runtime": "4h",
+            "settings": {}
+          },
+          "smoke": {
+            "expected": {
+              "duration": "8m",
+              "source": "inferred"
+            },
+            "max_runtime": "30m",
+            "settings": {
+              "max_iterations": 10,
+              "num_envs": 256
+            }
+          }
+        },
+        "produces": [
+          {
+            "attributes": {
+              "framework": "{settings.framework}",
+              "task": "{settings.task}"
+            },
+            "kind": "rl-checkpoint"
+          }
+        ],
+        "reads_constants": [],
+        "resources": {
+          "gpu_memory_min_gib": 40,
+          "gpus": 1,
+          "memory_mib": 60000,
+          "rt_cores": true,
+          "scratch_gib": 100,
+          "shm_mib": 16384,
+          "vcpus": 16
+        },
+        "rules": [],
+        "secrets": {},
+        "settings": {
+          "framework": {
+            "advanced": false,
+            "choices": [
+              "rsl_rl",
+              "skrl",
+              "rl_games"
+            ],
+            "default": "rsl_rl",
+            "env": "FRAMEWORK",
+            "flag": "--framework",
+            "portal": true,
+            "required": false,
+            "type": "enum"
+          },
+          "max_iterations": {
+            "advanced": false,
+            "default": 1500,
+            "env": "MAX_ITERATIONS",
+            "flag": "--max-iterations",
+            "max": 100000,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer",
+            "unit": "iterations"
+          },
+          "num_envs": {
+            "advanced": false,
+            "default": 4096,
+            "env": "NUM_ENVS",
+            "flag": "--num-envs",
+            "max": 65536,
+            "min": 1,
+            "portal": true,
+            "required": false,
+            "type": "integer"
+          },
+          "task": {
+            "advanced": false,
+            "default": "Isaac-Velocity-Flat-G1-v0",
+            "env": "TASK",
+            "flag": "--task",
+            "max_length": 120,
+            "pattern": "^Isaac-[A-Za-z0-9-]+-v[0-9]+$",
+            "portal": true,
+            "required": false,
+            "type": "string"
+          }
+        },
+        "version": 1
+      },
+      "digest": "sha256:e0692de28f3555dfddcbe0453c8320a44d496a218ed9d8b752b65f37135c6841",
+      "docs": {
+        "help": {
+          "inputs": {},
+          "secrets": {},
+          "settings": {
+            "framework": "Reinforcement-learning library.",
+            "max_iterations": "PPO iterations.",
+            "num_envs": "Parallel environments.",
+            "task": "Isaac Lab task id (the image default; older guides used Anymal-D)."
+          }
+        },
+        "maturity": "preview",
+        "maturity_note": "Ran live through EDH on AWS Batch (2026-12-21) with the G1 smoke and full presets and the UR10 reach task; EKS and local runs not tested live.",
+        "preset_notes": {
+          "smoke": "Proves the training path and uploads a small checkpoint."
+        },
+        "summary": "Trains a locomotion policy with Isaac Lab reinforcement learning (rsl_rl PPO by default) in headless Isaac Sim.",
+        "title": "Isaac Lab PPO, 1 GPU"
+      },
+      "extends": null,
+      "marker": "v1/1/e0692de28f35",
+      "origin": "builtin",
+      "version": 1
+    }
+  },
+  "generated_by": "pai 0.1.0",
+  "images": {
+    "arena-base": {
+      "repository": "{project}/isaac-lab",
+      "tag": "arena-base-0.2.1-torchfix"
+    },
+    "arena-g1-dex3": {
+      "python": "/isaac-sim/kit/python/bin/python3",
+      "repository": "{project}/isaac-lab",
+      "tag": "arena-g1-dex3"
+    },
+    "arena-g1-velocity": {
+      "python": "/isaac-sim/kit/python/bin/python3",
+      "repository": "{project}/isaac-lab",
+      "tag": "arena-g1-velocity"
+    },
+    "cosmos3-job": {
+      "python": "/usr/bin/python3",
+      "repository": "{project}/cosmos3",
+      "tag_pattern": "^cosmos3-job-[0-9a-f]{12}$"
+    },
+    "gr00t-training-n16": {
+      "python": "/usr/bin/python3",
+      "repository": "{project}/gr00t-training",
+      "tag_pattern": "^n16-[0-9a-f]{12}$"
+    },
+    "gr00t-training-n17": {
+      "python": "/usr/bin/python3",
+      "repository": "{project}/gr00t-training",
+      "tag_pattern": "^n17-[0-9]{8}$"
+    },
+    "isaac-lab": {
+      "python": "/usr/local/bin/python3",
+      "repository": "{project}/isaac-lab",
+      "tag": "3.0.0-beta2-g1"
+    }
+  },
+  "kinds": {
+    "arena-results": {
+      "attributes": [],
+      "consumers": [],
+      "doc": "results/arena_experiment_result.json, summary.csv, HTML report",
+      "producers": [
+        "arena-g1-velocity-eval"
+      ]
+    },
+    "eval-report": {
+      "attributes": [],
+      "consumers": [],
+      "doc": "results/ logs, metrics.json, frames",
+      "producers": [
+        "arena-g1-dex3-eval"
+      ]
+    },
+    "gr00t-checkpoint": {
+      "attributes": [
+        "model",
+        "embodiment"
+      ],
+      "consumers": [
+        "arena-g1-dex3-eval"
+      ],
+      "doc": "final weights, processor/, training_metadata.json, checkpoint-<step>/",
+      "producers": [
+        "gr00t-n16-finetune",
+        "gr00t-n17-finetune",
+        "gr00t-n17-finetune-4gpu"
+      ]
+    },
+    "lerobot-dataset": {
+      "attributes": [
+        "layout",
+        "modality"
+      ],
+      "consumers": [
+        "gr00t-n16-finetune",
+        "gr00t-n17-finetune",
+        "gr00t-n17-finetune-4gpu"
+      ],
+      "doc": "LeRobot v2 with meta/modality.json",
+      "producers": []
+    },
+    "rl-checkpoint": {
+      "attributes": [
+        "framework",
+        "task"
+      ],
+      "consumers": [
+        "arena-g1-velocity-eval"
+      ],
+      "doc": "rsl_rl/<experiment>/<run>/model_<N>.pt with params/agent.yaml (Isaac Lab layout)",
+      "producers": [
+        "isaac-lab-ppo"
+      ]
+    },
+    "video": {
+      "attributes": [
+        "model"
+      ],
+      "consumers": [
+        "cosmos3-nano-generate"
+      ],
+      "doc": "mp4 clips",
+      "producers": [
+        "cosmos3-nano-generate"
+      ]
+    }
+  },
+  "min_cli_version": "0.1.0",
+  "pipelines": {
+    "g1-velocity-train-eval": {
+      "compiled": {
+        "id": "g1-velocity-train-eval",
+        "order": {
+          "params": [
+            "iterations"
+          ],
+          "steps": [
+            "train",
+            "eval"
+          ]
+        },
+        "params": {
+          "iterations": {
+            "default": 1500,
+            "max": 100000,
+            "min": 1,
+            "required": false,
+            "type": "integer"
+          }
+        },
+        "steps": {
+          "eval": {
+            "after": [
+              "train"
+            ],
+            "backend": "auto",
+            "entry": "arena-g1-velocity-eval",
+            "inputs": {
+              "checkpoint": "{steps.train.outputs}"
+            },
+            "preset": "eval",
+            "set": {}
+          },
+          "train": {
+            "after": [],
+            "backend": "auto",
+            "entry": "isaac-lab-ppo",
+            "inputs": {},
+            "preset": "full",
+            "set": {
+              "framework": "rsl_rl",
+              "max_iterations": "{params.iterations}",
+              "task": "Isaac-Velocity-Flat-G1-v0"
+            }
+          }
+        },
+        "version": 1
+      },
+      "digest": "sha256:827e51b2ab76058682d1f9a6634ad585d735622ef4edad0751b611d25b126f22",
+      "docs": {
+        "params": {
+          "iterations": "PPO iterations of the training step."
+        },
+        "title": "Train a G1 velocity policy, then score it in Arena"
+      },
+      "enabled_by_default": true,
+      "origin": "builtin",
+      "version": 1
+    },
+    "gr00t-n17-g1-train-eval": {
+      "compiled": {
+        "id": "gr00t-n17-g1-train-eval",
+        "order": {
+          "params": [
+            "dataset",
+            "steps"
+          ],
+          "steps": [
+            "train",
+            "gate"
+          ]
+        },
+        "params": {
+          "dataset": {
+            "required": true,
+            "type": "s3-prefix"
+          },
+          "steps": {
+            "default": 5000,
+            "max": 200000,
+            "min": 1,
+            "required": false,
+            "type": "integer"
+          }
+        },
+        "steps": {
+          "gate": {
+            "after": [
+              "train"
+            ],
+            "backend": "auto",
+            "entry": "arena-g1-dex3-eval",
+            "inputs": {
+              "checkpoint": "{steps.train.outputs}"
+            },
+            "preset": "gate0",
+            "set": {}
+          },
+          "train": {
+            "after": [],
+            "backend": "auto",
+            "entry": "gr00t-n17-finetune",
+            "inputs": {
+              "dataset": "{params.dataset}"
+            },
+            "preset": "full",
+            "set": {
+              "embodiment": "g1_dex3",
+              "max_steps": "{params.steps}"
+            }
+          }
+        },
+        "version": 1
+      },
+      "digest": "sha256:e65a2fd1a4cd65e7bfd8157cc812ee74bc202a3685c5f551ba0d81aeb8c75ce9",
+      "docs": {
+        "params": {
+          "dataset": "The G1 Dex3 LeRobot v2 dataset prefix.",
+          "steps": "Optimizer steps of the training step."
+        },
+        "title": "Fine-tune GR00T N1.7 on G1 Dex3 data, then gate it in Arena"
+      },
+      "enabled_by_default": false,
+      "origin": "builtin",
+      "version": 1
+    }
+  },
+  "schema": "pai.edh/job-catalog-lock-v1",
+  "scopes": {
+    "datasets": {
+      "bucket": "{foundation.datasets_bucket}",
+      "prefix": "groot-data/"
+    }
+  },
+  "sources": [
+    {
+      "path": "edh-on-aws/catalog/catalog.yaml",
+      "sha256": "e756922d04b5ec75a341d28b49afc5c4d72cef932d21f8ac880e182b7bc4ba3c"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/arena-g1-dex3-eval.yaml",
+      "sha256": "215468b9126904f2d2833dea9da8641d0c56e1c6d7d0faf98517986af2e93d52"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/arena-g1-velocity-eval.yaml",
+      "sha256": "3976d9a5506af161d696b841cdb6eedd172d2a12427c8a1ad3db6baeb648b777"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/arena-smoke.yaml",
+      "sha256": "c0cca63ae17ef13355358116cd03cd4ebaeb0ada9f2d11bdd51f7164fa522688"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/cosmos3-nano-generate.yaml",
+      "sha256": "a0bbc55036d7cfb913244fc3901db82823bc5985dc2cc7218aae6c7471bfd35a"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/gpu-check-gr00t.yaml",
+      "sha256": "8015a7900defe092df889c91c19579c9e965b9c223a8ca854184353122d820c7"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/gpu-check.yaml",
+      "sha256": "d6c3a911a2351d1fdfee6fbb8f7b003159bba797be2fa42da42465120f774a3d"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/gr00t-n16-finetune.yaml",
+      "sha256": "66e2dba08b06916c1a785fcf4342f0e0f64ad145d783b84cf3db7f52a83161c3"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/gr00t-n17-finetune-4gpu.yaml",
+      "sha256": "ff90cafa5d07d3b1c1244c4ac169b9fd3c9a8f970d18411aeebdda1f249e9e64"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/gr00t-n17-finetune.yaml",
+      "sha256": "f28a605a912bd9028f078a67908c7e1b6c99cb7d8b927112f2d95f2ab125b646"
+    },
+    {
+      "path": "edh-on-aws/catalog/entries/isaac-lab-ppo.yaml",
+      "sha256": "5091613418f45f0085db49de967e19b84c7554c25eb74f72f2d85067b5eaa586"
+    },
+    {
+      "path": "edh-on-aws/catalog/pipelines/g1-velocity-train-eval.yaml",
+      "sha256": "229832b1180f9c12d7c64ba82fc4d0795bf7e75e78cde9633d65a2a36ad50556"
+    },
+    {
+      "path": "edh-on-aws/catalog/pipelines/gr00t-n17-g1-train-eval.yaml",
+      "sha256": "d81a1bd7ffc9da96d53a2d571b98899cbb6ac4b3ae35ea01729eab74ec1ac69b"
+    },
+    {
+      "path": "isaac-lab-arena-on-aws/arena-test/arena-smoke-a-jobdef.json",
+      "sha256": "e0148e4222e4df09c3226ba1af859bb6f01c060a00fcb8ecf89a937edce35251"
+    }
+  ]
+}

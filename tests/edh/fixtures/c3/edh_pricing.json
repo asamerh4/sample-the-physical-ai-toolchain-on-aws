@@ -1,0 +1,34 @@
+{
+  "_comment": "EDH 26.11.0 answers of read-only GET requests to the pricing and instance-spec endpoints, recorded and sanitized: request ids are zeros, the reserved prices are synthetic, and the On-Demand price is the design's reference price of g6e.4xlarge.",
+  "edh_version": "26.11.0",
+  "cases": {
+    "specs_ok": {
+      "request": {"method": "GET", "path": "/api/dcv/virtual_desktops/instance_type_specs", "params": {"instance_types": "g6e.4xlarge"}},
+      "response": {"status": 200, "content_type": "application/json", "body": {"message": {"g6e.4xlarge": {"type": "g6e.4xlarge", "vcpu": 16, "mem_mib": 131072, "mem_gib": 128, "hibernation_supported": false, "gpu": 1, "gpu_name": "NVIDIA L40S", "gpu_manufacturer": "NVIDIA", "gpu_mem_gib": 45, "gpu_frac": null, "arch": "x86_64", "clock_ghz": 3.4, "cpu_mfr": "AMD", "disk": "600 GB SSD"}}, "success": true}}
+    },
+    "specs_unknown_type": {
+      "request": {"method": "GET", "path": "/api/dcv/virtual_desktops/instance_type_specs", "params": {"instance_types": "zz9.large"}},
+      "response": {"status": 200, "content_type": "application/json", "body": {"message": {}, "success": true}}
+    },
+    "pricing_ok": {
+      "request": {"method": "GET", "path": "/api/cost_management/pricing", "params": {"instance_type": "g6e.4xlarge", "vcpus": "16", "wall_time": "01:00:00"}},
+      "response": {"status": 200, "content_type": "application/json", "body": {"message": {"scratch_size": "0.000", "root_size": "0.004", "fsx_capacity": "0.000", "compute": {"ondemand": 3.00424, "reserved": 1.5, "reserved_price_is_fallback": false, "on_demand_hourly_rate": 3.004, "reserved_hourly_rate": 1.5, "nodes": 1, "walltime": 1.0, "instance_type": "g6e.4xlarge", "estimated_on_demand_cost": 3.004, "estimated_reserved_cost": 1.5, "vcpus": 16}, "estimated_storage_cost": 0.004, "estimated_total_cost": 3.008, "estimated_hourly_cost": 3.008, "storage_pct": 0.133, "compute_pct": "99.867"}, "success": true}}
+    },
+    "pricing_without_vcpus": {
+      "request": {"method": "GET", "path": "/api/cost_management/pricing", "params": {"instance_type": "g6e.4xlarge", "wall_time": "01:00:00"}},
+      "response": {"status": 500, "content_type": "application/json", "body": {"message": "Internal Server Error"}}
+    },
+    "pricing_invalid_wall_time": {
+      "request": {"method": "GET", "path": "/api/cost_management/pricing", "params": {"instance_type": "g6e.4xlarge", "vcpus": "16", "wall_time": "1h"}},
+      "response": {"status": 500, "content_type": "application/json", "body": {"message": "wall_time must use HH:MM:SS format and only use valid numbers", "success": false}}
+    },
+    "pricing_unknown_type": {
+      "request": {"method": "GET", "path": "/api/cost_management/pricing", "params": {"instance_type": "zz9.large", "vcpus": "16", "wall_time": "01:00:00"}},
+      "response": {"status": 500, "content_type": "application/json", "body": {"message": "Unable to describe_instance zz9.large because of  ClientError: Unable to describe_instance_types for ['zz9.large'] due to An error occurred (InvalidInstanceType) when calling the DescribeInstanceTypes operation: The following supplied instance types do not exist: [zz9.large]  (Request ID: 00000000-0000-0000-0000-000000000000) ", "success": false}}
+    },
+    "pricing_out_of_scope": {
+      "request": {"method": "GET", "path": "/api/cost_management/pricing", "params": {"instance_type": "g6e.4xlarge", "vcpus": "16", "wall_time": "01:00:00"}},
+      "response": {"status": 401, "content_type": "application/json", "body": {"success": false, "message": "Not authorized"}}
+    }
+  }
+}

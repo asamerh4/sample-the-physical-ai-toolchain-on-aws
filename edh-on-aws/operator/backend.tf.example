@@ -1,0 +1,11 @@
+# Copy to backend.tf (ignored by Git) and point it at a state bucket of whoever applies the one-time setup on the
+# EDH side. Keep this root's state apart from the state of edh-on-aws/infra.
+terraform {
+  backend "s3" {
+    bucket       = "<state-bucket>"
+    key          = "edh-on-aws/operator/<cluster-id>.tfstate"
+    region       = "<region>"
+    use_lockfile = true
+    encrypt      = true
+  }
+}

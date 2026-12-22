@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:run-v1",
+  "title": "PAI EDH run record (v1/runs/<entry>/<run-id>/run.json, and the CLI's local record)",
+  "description": "Written once per run with a conditional put. The owner is display data only and never decides access. Settings are non-secret by construction; secrets never appear in a record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "entry", "backend", "source", "created_at"],
+  "properties": {
+    "schema": {"const": "pai.edh.run/v1"},
+    "run_id": {"$ref": "#/$defs/runId"},
+    "label": {"type": ["string", "null"], "maxLength": 40},
+    "entry": {
+      "type": "object", "additionalProperties": false, "required": ["id", "version", "digest"],
+      "properties": {
+        "id": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+        "version": {"type": "integer", "minimum": 1},
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{12}$"},
+        "origin": {"enum": ["builtin", "overlay", "unknown"]}
+      }
+    },
+    "preset": {"type": ["string", "null"], "maxLength": 20},
+    "settings": {"type": "object", "maxProperties": 40,
+                 "description": "By environment name in the wrapper's run.json, by catalog setting key in the CLI's records.",
+                 "propertyNames": {"anyOf": [{"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/envName"},
+                                             {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"}]},
+                 "additionalProperties": {"type": ["string", "number", "boolean"]}},
+    "inputs": {
+      "type": "object", "maxProperties": 8,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["uri"],
+        "properties": {"uri": {"type": "string", "maxLength": 1100},
+                       "from_run": {"oneOf": [{"$ref": "#/$defs/runId"}, {"type": "null"}]},
+                       "kind": {"type": ["string", "null"], "maxLength": 32}}
+      }
+    },
+    "parents": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/runId"}},
+    "rerun_of": {"oneOf": [{"$ref": "#/$defs/runId"}, {"type": "null"}]},
+    "pipeline": {"oneOf": [
+      {"type": "null"},
+      {"type": "object", "additionalProperties": false, "required": ["run_id", "step"],
+       "properties": {"run_id": {"$ref": "#/$defs/runId"}, "step": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,19}$"}}}
+    ]},
+    "backend": {
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": {"kind": {"enum": ["batch", "eks", "local"]}, "queue": {"type": ["string", "null"]},
+                     "definition_arn": {"type": ["string", "null"]}, "revision": {"type": ["integer", "null"]},
+                     "cluster": {"type": ["string", "null"]}, "namespace": {"type": ["string", "null"]},
+                     "runtime": {"type": ["string", "null"]}}
+    },
+    "image": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"uri": {"type": ["string", "null"]}, "base_uri": {"type": ["string", "null"]},
+                     "contract": {"enum": ["v1", "none", null]}}
+    },
+    "request": {"type": ["object", "null"], "description": "The exact EDH form (CLI records only)."},
+    "limits": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"max_runtime_s": {"type": "integer", "minimum": 1}, "attempts": {"type": "integer", "minimum": 1}}
+    },
+    "owner": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"user": {"type": ["string", "null"]}, "verified": {"type": "boolean"},
+                     "source": {"enum": ["edh-tag", "edh-label", "claimed", "local", "unknown"]}}
+    },
+    "edh": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"cluster_id": {"type": ["string", "null"]}, "job_id": {"type": ["string", "null"]},
+                     "k8s_job": {"type": ["string", "null"]},
+                     "k8s_uid": {"type": ["string", "null"], "maxLength": 128,
+                                 "description": "The Kubernetes Job UID that EDH answered (CLI records)."},
+                     "k8s_job_uid": {"type": ["string", "null"], "maxLength": 128,
+                                     "description": "The Job UID the wrapper saw (PAI_EDH_JOB_UID); a replacement pod continues only with the same UID."}}
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"tool": {"enum": ["cli", "portal", "local", "pipeline"]},
+                     "cli_version": {"type": ["string", "null"]},
+                     "git_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{7,40}$"},
+                     "dirty": {"type": ["boolean", "null"]}}
+    },
+    "price": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"hourly": {"type": ["number", "null"]}, "currency": {"const": "USD"},
+                     "source": {"enum": ["aws-price-list", "edh", "unknown"]},
+                     "instance_type": {"type": ["string", "null"]},
+                     "expected": {"type": ["number", "null"]}, "cap": {"type": ["number", "null"]},
+                     "expected_source": {"type": ["string", "null"]}, "attempts": {"type": ["integer", "null"]},
+                     "startup_s": {"type": ["integer", "null"]}}
+    },
+    "outputs": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"uri": {"type": ["string", "null"]}, "records_uri": {"type": ["string", "null"]},
+                     "local_dir": {"type": ["string", "null"]}, "prefix": {"type": ["string", "null"]},
+                     "expires_on": {"type": ["string", "null"]}}
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "state": {"type": ["string", "null"], "pattern": "^[a-z][a-z-]{1,19}$",
+              "description": "The CLI's records: planned, submitting, submitted or refused, then the last state it saw."},
+    "kind": {"type": ["string", "null"], "maxLength": 40},
+    "dependencies": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 128}},
+    "submitted_at": {"type": ["string", "null"], "format": "date-time"}
+  },
+  "$defs": {
+    "runId": {"type": "string", "pattern": "^[a-z0-9]([a-z0-9-]{0,49}[a-z0-9])?$"}
+  }
+}

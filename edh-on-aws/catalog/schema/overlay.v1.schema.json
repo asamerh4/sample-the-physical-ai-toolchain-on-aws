@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:job-catalog-v1:overlay",
+  "title": "PAI EDH job catalog: Overlay (<team overlay dir>/overlay.yaml)",
+  "description": "A team overlay: built-ins it never deploys, an optional pin on the built-in catalog it was written for, and extra or replaced image keys and read scopes. Its own entries live in entries/<id>.yaml and pipelines/<id>.yaml next to this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind"],
+  "properties": {
+    "apiVersion": {"const": "pai.edh/job-catalog-v1"},
+    "kind": {"const": "Overlay"},
+    "requires_base_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "disable": {"type": "array", "maxItems": 64, "uniqueItems": true,
+                "items": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"}},
+    "images": {"$ref": "urn:pai:edh:job-catalog-v1:catalog#/$defs/images"},
+    "scopes": {"$ref": "urn:pai:edh:job-catalog-v1:catalog#/$defs/scopes"}
+  }
+}

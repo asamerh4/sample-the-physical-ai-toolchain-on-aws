@@ -1,0 +1,139 @@
+{
+ "_source": "EDH 26.11.0 GET /api/dcv/virtual_desktops/software_stacks, sanitized: AMIs, subnets and thumbnails replaced, timestamps synthetic, list shortened to two of the seeded stacks",
+ "body": {
+  "message": {
+   "15": {
+    "allowed_aws_budgets": [
+     null
+    ],
+    "allowed_projects": [
+     "default"
+    ],
+    "ami_arch": "x86_64",
+    "ami_base_os": "ubuntu2204",
+    "ami_id": "ami-1fedcba9876543210",
+    "ami_root_disk_size": 0,
+    "created_by": "SOCA_DEFAULT_INSTALLER",
+    "created_on": "2026-01-01T00:00:00.000000",
+    "deactivated_by": null,
+    "deactivated_on": null,
+    "description": "Default Ubuntu 22.04 (Jammy Jellyfish) image with no additional software installed.",
+    "hardware_profile_id": null,
+    "id": 15,
+    "is_active": true,
+    "launch_host": "false",
+    "launch_tenancy": "default",
+    "os_family": "linux",
+    "profile": {
+     "allowed_instance_types": "{\"x86_64\": [\"g6e.8xlarge\", \"g6e.2xlarge\", \"g6.4xlarge\", \"g6e.4xlarge\", \"g6.8xlarge\", \"m7i.xlarge\"]}",
+     "allowed_subnet_ids": "subnet-1aaaaaaaaaaaaaa01,subnet-1aaaaaaaaaaaaaa02,subnet-1aaaaaaaaaaaaaa03",
+     "created_by": "SOCA_DEFAULT_INSTALLER",
+     "created_on": "2026-01-01T00:00:00.000000",
+     "deactivated_by": null,
+     "deactivated_on": null,
+     "description": "Default Virtual Desktop profile, cannot be deleted",
+     "id": 1,
+     "is_active": true,
+     "max_root_size": 1000,
+     "pattern_allowed_instance_types": "m8i-flex.*,m8i.*,m7i-flex.*,m7i.*,c8i.*,c7i.*,c6i.*,r7i.*,c7g.*,c8g.*,m8g.*,r8g.*,g7e.*,g7.*,g6.*,g6f.*,g6e.*,gr6.*,gr6f.*,g5.*,g5g.*,g4dn.*,g4ad.*",
+     "profile_name": "default",
+     "updated_by": null,
+     "updated_on": "2026-01-01T00:00:00.000000"
+    },
+    "project_ids": [
+     1
+    ],
+    "projects": [
+     {
+      "aws_budget": null,
+      "created_by": "SOCA_DEFAULT_INSTALLER",
+      "created_on": "2026-01-01T00:00:00.000000",
+      "deactivated_by": null,
+      "deactivated_on": null,
+      "description": "Default Project, cannot be deleted",
+      "hardware_profile_id": null,
+      "id": 1,
+      "is_active": true,
+      "project_name": "default",
+      "updated_by": null,
+      "updated_on": "2026-01-01T00:00:00.000000"
+     }
+    ],
+    "share_scope": "cluster",
+    "stack_name": "Ubuntu 22.04",
+    "thumbnail": "data:image/png;base64,AAAA",
+    "updated_by": "UNKNOWN",
+    "updated_on": "2026-01-01T00:00:00.000000",
+    "virtual_desktop_profile_id": 1,
+    "volume_acceleration": null
+   },
+   "16": {
+    "allowed_aws_budgets": [
+     null
+    ],
+    "allowed_projects": [
+     "default"
+    ],
+    "ami_arch": "x86_64",
+    "ami_base_os": "ubuntu2404",
+    "ami_id": "ami-0123456789abcdef0",
+    "ami_root_disk_size": 0,
+    "created_by": "SOCA_DEFAULT_INSTALLER",
+    "created_on": "2026-01-01T00:00:00.000000",
+    "deactivated_by": null,
+    "deactivated_on": null,
+    "description": "Default Ubuntu 24.04 (Noble Numbat) image with no additional software installed.",
+    "hardware_profile_id": null,
+    "id": 16,
+    "is_active": true,
+    "launch_host": "false",
+    "launch_tenancy": "default",
+    "os_family": "linux",
+    "profile": {
+     "allowed_instance_types": "{\"x86_64\": [\"g6e.8xlarge\", \"g6e.2xlarge\", \"g6.4xlarge\", \"g6e.4xlarge\", \"g6.8xlarge\", \"m7i.xlarge\"]}",
+     "allowed_subnet_ids": "subnet-1aaaaaaaaaaaaaa01,subnet-1aaaaaaaaaaaaaa02,subnet-1aaaaaaaaaaaaaa03",
+     "created_by": "SOCA_DEFAULT_INSTALLER",
+     "created_on": "2026-01-01T00:00:00.000000",
+     "deactivated_by": null,
+     "deactivated_on": null,
+     "description": "Default Virtual Desktop profile, cannot be deleted",
+     "id": 1,
+     "is_active": true,
+     "max_root_size": 1000,
+     "pattern_allowed_instance_types": "m8i-flex.*,m8i.*,m7i-flex.*,m7i.*,c8i.*,c7i.*,c6i.*,r7i.*,c7g.*,c8g.*,m8g.*,r8g.*,g7e.*,g7.*,g6.*,g6f.*,g6e.*,gr6.*,gr6f.*,g5.*,g5g.*,g4dn.*,g4ad.*",
+     "profile_name": "default",
+     "updated_by": null,
+     "updated_on": "2026-01-01T00:00:00.000000"
+    },
+    "project_ids": [
+     1
+    ],
+    "projects": [
+     {
+      "aws_budget": null,
+      "created_by": "SOCA_DEFAULT_INSTALLER",
+      "created_on": "2026-01-01T00:00:00.000000",
+      "deactivated_by": null,
+      "deactivated_on": null,
+      "description": "Default Project, cannot be deleted",
+      "hardware_profile_id": null,
+      "id": 1,
+      "is_active": true,
+      "project_name": "default",
+      "updated_by": null,
+      "updated_on": "2026-01-01T00:00:00.000000"
+     }
+    ],
+    "share_scope": "cluster",
+    "stack_name": "Ubuntu 24.04",
+    "thumbnail": "data:image/png;base64,AAAA",
+    "updated_by": "UNKNOWN",
+    "updated_on": "2026-01-01T00:00:00.000000",
+    "virtual_desktop_profile_id": 1,
+    "volume_acceleration": null
+   }
+  },
+  "success": true
+ },
+ "status": 200
+}

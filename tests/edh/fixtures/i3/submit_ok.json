@@ -1,0 +1,21 @@
+{
+  "_comment": "EDH 26.11.0 submit reply (job.py: 'Job <name> submitted successfully. Job ID: <id>').",
+  "request": {
+    "method": "POST",
+    "path": "/api/containers/batch/job",
+    "form": {
+      "job_name": "<name>",
+      "job_definition": "<revision ARN>",
+      "job_queue": "pai-dev-gpu",
+      "execution_timeout": "3600"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": "Job pai-dev-isaac-lab-smoke-jdoe-20260101120000 submitted successfully. Job ID: 6f1c2a3b-0000-4000-8000-0000000000b1",
+      "success": true
+    }
+  }
+}

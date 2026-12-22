@@ -1,0 +1,67 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/virtual_desktops/instance_type_specs",
+    "params": {
+      "instance_types": "g6e.4xlarge,g6.4xlarge,g7.8xlarge"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": {
+        "g6e.4xlarge": {
+          "type": "g6e.4xlarge",
+          "vcpu": 16,
+          "mem_mib": 131072,
+          "mem_gib": 128,
+          "hibernation_supported": false,
+          "gpu": 1,
+          "gpu_name": "NVIDIA L40S",
+          "gpu_manufacturer": "NVIDIA",
+          "gpu_mem_gib": 45,
+          "gpu_frac": null,
+          "arch": "x86_64",
+          "clock_ghz": 3.4,
+          "cpu_mfr": "AMD",
+          "disk": "600 GB SSD"
+        },
+        "g6.4xlarge": {
+          "type": "g6.4xlarge",
+          "vcpu": 16,
+          "mem_mib": 65536,
+          "mem_gib": 64,
+          "hibernation_supported": false,
+          "gpu": 1,
+          "gpu_name": "NVIDIA L4",
+          "gpu_manufacturer": "NVIDIA",
+          "gpu_mem_gib": 22,
+          "gpu_frac": null,
+          "arch": "x86_64",
+          "clock_ghz": 3.4,
+          "cpu_mfr": "AMD",
+          "disk": "600 GB SSD"
+        },
+        "g7.8xlarge": {
+          "type": "g7.8xlarge",
+          "vcpu": 32,
+          "mem_mib": 131072,
+          "mem_gib": 128,
+          "hibernation_supported": false,
+          "gpu": 1,
+          "gpu_name": "NVIDIA RTX PRO 4500",
+          "gpu_manufacturer": "NVIDIA",
+          "gpu_mem_gib": 32,
+          "gpu_frac": null,
+          "arch": "x86_64",
+          "clock_ghz": 3.9,
+          "cpu_mfr": "Intel",
+          "disk": "930 GB SSD"
+        }
+      },
+      "success": true
+    }
+  }
+}

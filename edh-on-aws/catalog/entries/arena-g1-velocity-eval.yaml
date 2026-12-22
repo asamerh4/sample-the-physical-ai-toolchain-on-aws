@@ -1,0 +1,59 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: arena-g1-velocity-eval
+version: 1
+title: Arena G1 velocity evaluation
+summary: Scores an Isaac Lab G1 velocity policy in Isaac Lab Arena (four runs - success and fall rates, velocity errors) and uploads the report.
+family: arena
+category: evaluation
+maturity: preview
+maturity_note: Ran live through EDH on AWS Batch (2026-12-21) on a 1500-iteration G1 policy (success rate 1.0 in all four Arena runs); it writes no run record yet.
+enabled_by_default: true
+# Without RESULTS_PREFIX the script uploads to arena-results/<job id>, which the entry role may not write, so the
+# entry needs the run contract (it renders RESULTS_PREFIX); without the layer the deployment skips it.
+image: {key: arena-g1-velocity, contract: v1, requires_contract: true}
+entrypoint: {cmd: []}                       # the image CMD runs the evaluation
+resources: {gpus: 1, gpu_memory_min_gib: 24, rt_cores: true, vcpus: 16, memory_mib: 122880, shm_mib: 16384, scratch_gib: 50}
+backends:
+  preferred: [batch, eks]
+  batch: {component: isaac-lab, retry_on_host_failure: true}
+  eks: {pool: gpu, cpu: 14, memory_gib: 110}
+  local:
+    supported: false                        # the script uploads even outside AWS Batch; on once it uploads only with RESULTS_PREFIX
+    requires_aws: true                      # the script reads its checkpoint from S3
+    collect: [/tmp/g1vel/out]
+    dev_mounts: [{src: isaac-lab-arena-on-aws/g1-velocity, dst: /workspace/g1-velocity}]
+settings:
+  num_episodes: {env: NUM_EPISODES, type: integer, min: 1, max: 1000, default: 16, help: Episodes per evaluation run.}
+  num_envs: {env: NUM_ENVS, type: integer, min: 1, max: 64, default: 16, help: Parallel environments.}
+inputs:
+  checkpoint:                               # no scopes: only the prefixes of producer runs pass the check and the role
+    kinds: [rl-checkpoint]
+    format: bucket-prefix
+    env_bucket: DATA_BUCKET
+    env_prefix: CHECKPOINT_PREFIX
+    required: true
+    flag: --checkpoint
+    require:
+      - {attribute: framework, equals: rsl_rl}
+      - {attribute: task, matches: '^Isaac-Velocity-(Flat|Rough)-G1-v[0-9]+$', severity: warning}
+    help: A succeeded run of isaac-lab-ppo (run id or @last:isaac-lab-ppo), or its s3://<checkpoints-bucket>/edh-runs/isaac-lab-ppo/<run id>/ prefix.
+constants:
+  REGION: "{aws.region}"
+  AWS_REGION: "{aws.region}"
+  AWS_DEFAULT_REGION: "{aws.region}"
+rules:
+  - {rule: same-bucket, input: checkpoint, message: "The evaluation reads its checkpoint from and writes its report to one bucket (DATA_BUCKET), so the checkpoint must be in the outputs bucket - a run of isaac-lab-ppo, or a copy there."}
+presets:
+  eval: {max_runtime: 1h, expected: {duration: 10m, source: inferred}}
+default_preset: eval
+portal_preset: eval
+limits: {max_runtime: 2h, startup_allowance: 20m}
+outputs:
+  env: {RESULTS_PREFIX: "{outputs.prefix}/results"}
+  local_dir: /tmp/g1vel/out
+  collect_on_failure: [/tmp/g1vel]
+  artifacts: [{name: report, glob: "results/**", kind: arena-results}]
+  metrics: {log_pattern: '^G1VEL_RUN (?P<json>\{.*\})$', format: json-lines, result: "{run}: success {success_rate}, falls {fall_rate}"}
+produces: [{kind: arena-results}]
+policy: {allow_command_override: false, allow_unlisted_env: false}

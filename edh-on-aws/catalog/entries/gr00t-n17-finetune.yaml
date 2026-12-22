@@ -1,0 +1,94 @@
+apiVersion: pai.edh/job-catalog-v1
+kind: Workload
+id: gr00t-n17-finetune
+version: 1
+title: GR00T N1.7 fine-tune, 1 GPU
+summary: Fine-tunes NVIDIA GR00T N1.7 on a LeRobot v2 dataset with the image's Batch entrypoint, offline from staged model archives by default.
+family: gr00t
+category: training
+maturity: preview
+maturity_note: The 15-step smoke ran live through EDH on AWS Batch (2026-12-21) with the Hugging Face token mapped; the full fine-tune is not tested live.
+enabled_by_default: true
+image: {key: gr00t-training-n17, contract: v1}
+entrypoint: {cmd: [batch-train]}            # the dispatcher matches the basename of $1
+resources:
+  gpus: 1
+  gpu_memory_min_gib: 32
+  vcpus: 16
+  memory_mib: 122880
+  shm_mib: 16384
+  scratch_gib: 200
+  ulimits:
+    - {name: memlock, soft: -1, hard: -1}
+    - {name: stack, soft: 67108864, hard: 67108864}
+backends:
+  preferred: [batch, eks]
+  batch: {component: gr00t, retry_on_host_failure: true}
+  eks: {pool: gpu, cpu: 14, memory_gib: 110}
+  local:                                    # needs AWS credentials whenever the archives are configured or the dataset is in S3
+    supported: true
+    min_gpu_memory_gib: 32
+    collect: [/opt/ml/model]
+    dev_mounts:
+      - {src: containers/gr00t-training/batch-train-entrypoint-n17.sh, dst: /opt/ml/code/batch-train}
+      - {src: containers/gr00t-training/train_entrypoint_n17.py, dst: /opt/ml/code/train_entrypoint.py}
+settings:
+  max_steps: {env: MAX_STEPS, type: integer, min: 1, max: 200000, default: 5000, unit: steps, help: Optimizer steps.}
+  batch_size: {env: BATCH_SIZE, type: integer, min: 1, max: 512, default: 2, help: Global batch size before accumulation; divisible by the GPU count.}
+  grad_accum_steps: {env: GRAD_ACCUM_STEPS, type: integer, min: 1, max: 64, default: 8, help: Gradient accumulation steps.}
+  embodiment: {env: EMBODIMENT_CONFIG, type: enum, choices: [g1_dex3, ur3], default: g1_dex3, help: "Must match the dataset: g1_dex3 for the G1 Dex3 teleoperation data, ur3 for data from pai groot convert."}
+  tune_visual: {env: TUNE_VISUAL, type: boolean, format: "01", default: false, advanced: true, help: Train the vision tower too; needs 4 GPUs (gr00t-n17-finetune-4gpu).}
+inputs:
+  dataset:
+    kinds: [lerobot-dataset]
+    format: s3-prefix
+    env: DATASET_S3_URI
+    scopes: [datasets]
+    required: true
+    default: "{adoption.gr00t_n17_dataset}"
+    flag: --dataset
+    help: LeRobot v2 dataset prefix with meta/modality.json, for example s3://<datasets-bucket>/groot-data/pick_place_data/.
+    local: {mount: /opt/ml/input/data/training, unset: [DATASET_S3_URI]}
+constants:
+  BASE_MODEL: nvidia/GR00T-N1.7-3B
+  GROOT_BASE_MODEL_ARCHIVE_S3_URI: "{adoption.gr00t_n17_base_model_archive}"
+  GROOT_BASE_MODEL_SHA256: "{adoption.gr00t_n17_base_model_sha256}"
+  COSMOS_REASON2_ARCHIVE_S3_URI: "{adoption.cosmos_reason2_archive}"
+  COSMOS_REASON2_SHA256: "{adoption.cosmos_reason2_sha256}"
+  AWS_REGION: "{aws.region}"
+  AWS_DEFAULT_REGION: "{aws.region}"
+constant_groups:
+  offline_archives:
+    members: [GROOT_BASE_MODEL_ARCHIVE_S3_URI, GROOT_BASE_MODEL_SHA256, COSMOS_REASON2_ARCHIVE_S3_URI, COSMOS_REASON2_SHA256]
+    required: false
+    message: Stage all four archive values or none; the entrypoint refuses a partial set.
+reads_constants: [GROOT_BASE_MODEL_ARCHIVE_S3_URI, COSMOS_REASON2_ARCHIVE_S3_URI]
+warn_unless:                                # PAI's entrypoint and guide say nvidia/GR00T-N1.7-3B is not gated
+  any_of: ["group:offline_archives", "secret:hf_token"]
+  message: Without the offline archives every run downloads the base model and its Cosmos-Reason2 backbone from Hugging Face (needs internet egress; a token only if your account needs one).
+rules:
+  - {rule: divisible, setting: batch_size, by: gpus, message: "--batch-size must be divisible by the GPU count."}
+  - {rule: requires-gpus, setting: tune_visual, equals: true, min: 4, message: "--tune-visual needs 4 GPUs - use gr00t-n17-finetune-4gpu."}
+presets:
+  smoke: {settings: {max_steps: 15, batch_size: 2, grad_accum_steps: 8}, max_runtime: 1h, expected: {duration: 8m, source: documented}, note: "The 15-step run took about 17 minutes end to end on 2026-12-21: about 1 minute waiting for capacity, 8.5 minutes pulling the image, 7 minutes running."}
+  full: {settings: {max_steps: 5000}, max_runtime: 14h, expected: {duration: 12h, source: inferred}}
+default_preset: smoke
+portal_preset: smoke
+limits: {max_runtime: 24h, startup_allowance: 30m}
+outputs:
+  env: {CHECKPOINT_BUCKET: "{outputs.bucket}", CHECKPOINT_PREFIX: "{outputs.prefix}"}
+  local_dir: /opt/ml/model
+  collect_on_failure: [/opt/ml/model]
+  artifacts:
+    - {name: final, glob: "*.safetensors", kind: gr00t-checkpoint}
+    - {name: checkpoints, glob: "checkpoint-*/**"}
+    - {name: processor, glob: "processor/**"}
+    - {name: metadata, glob: training_metadata.json}
+  metrics: {file: training_metadata.json, format: json, result: "embodiment {embodiment_config}, {max_steps} steps"}
+produces:
+  - {kind: gr00t-checkpoint, attributes: {model: n17, embodiment: "{settings.embodiment}"}}
+secrets:
+  hf_token: {ref: hf-token, env: HF_TOKEN_SECRET_ID, required: false, help: Only where the offline archives are not staged; a dedicated read-only fine-grained token.}
+next:
+  - {entry: arena-g1-dex3-eval, input: checkpoint, when: {embodiment: g1_dex3}}
+policy: {allow_command_override: false, allow_unlisted_env: false}

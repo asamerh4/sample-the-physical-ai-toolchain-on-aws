@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Boot unit of PAI desktop images: match the X configuration to this instance's NVIDIA GPUs.
+#
+# EDH writes /etc/X11/xorg.conf (nvidia-xconfig --preserve-busid --enable-all-gpus) only right after its
+# bootstrap installed the NVIDIA driver itself. A desktop created from a PAI image already carries EDH's driver,
+# so EDH skips that step there, and a resized desktop keeps its old configuration. This unit runs the same
+# command whenever no configuration exists or its BusIDs differ from the GPUs of this instance (another size or
+# family). It never installs, changes or removes a driver, and it does nothing on instances without one.
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+command -v nvidia-smi >/dev/null 2>&1 || exit 0
+command -v nvidia-xconfig >/dev/null 2>&1 || exit 0
+
+gpus="$(timeout 30 nvidia-smi --query-gpu=pci.bus_id --format=csv,noheader 2>/dev/null || true)"
+want=()
+while IFS= read -r pci; do
+  pci="${pci//[[:space:]]/}"
+  # 00000000:00:1E.0 (hexadecimal domain:bus:device.function) -> PCI:0:30:0 (decimal bus:device:function)
+  [[ "$pci" =~ ^[0-9A-Fa-f]{4,8}:([0-9A-Fa-f]{2}):([0-9A-Fa-f]{2})\.([0-7])$ ]] || continue
+  want+=("PCI:$((16#${BASH_REMATCH[1]})):$((16#${BASH_REMATCH[2]})):${BASH_REMATCH[3]}")
+done <<<"$gpus"
+(( ${#want[@]} > 0 )) || exit 0
+
+wanted="$(printf '%s\n' "${want[@]}" | sort -u)"
+if [[ -f /etc/X11/xorg.conf ]]; then
+  have="$(sed -n 's/^[[:space:]]*BusID[[:space:]]*"\([^"]*\)".*/\1/p' /etc/X11/xorg.conf | sort -u)"
+  if [[ "$have" == "$wanted" ]]; then
+    exit 0
+  fi
+fi
+rm -f /etc/X11/xorg.conf /etc/X11/XF86Config*
+nvidia-xconfig --preserve-busid --enable-all-gpus
+echo "pai-xconfig-busid: X configuration written for GPU(s) ${want[*]}"

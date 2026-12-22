@@ -1,0 +1,16 @@
+{
+  "source": "Written from the EDH 26.11.0 handler code (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/containers/batch/job_queue",
+    "params": {}
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": {
+      "success": false,
+      "message": "Feature not available on this EDH cluster. Please contact your Administrator to enable it."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:run-plan-v1",
+  "title": "PAI EDH run plan (pai edh run --dry-run --plan-out FILE)",
+  "description": "The exact request of a dry run, replayed byte for byte by 'pai edh run --from-plan FILE'. 'used_by' is set after the plan was submitted, so a second submit needs --again.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "entry", "backend", "request", "created_at"],
+  "properties": {
+    "schema": {"const": "pai.edh/run-plan-v1"},
+    "run_id": {"$ref": "urn:pai:edh:run-v1#/$defs/runId"},
+    "entry": {
+      "type": "object", "additionalProperties": false, "required": ["id", "version", "digest"],
+      "properties": {"id": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+                     "version": {"type": "integer", "minimum": 1},
+                     "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}
+    },
+    "backend": {"enum": ["batch", "eks", "local"]},
+    "request": {"type": "object", "description": "The exact EDH form, or the local runtime's argv and environment names."},
+    "definition_revision": {"type": ["string", "null"], "description": "The ACTIVE revision ARN on Batch."},
+    "image": {"type": ["object", "null"]},
+    "price": {"type": ["object", "null"]},
+    "record": {"type": ["object", "null"], "description": "The local run record the submit will write."},
+    "created_at": {"type": "string", "format": "date-time"},
+    "used_by": {"oneOf": [{"$ref": "urn:pai:edh:run-v1#/$defs/runId"}, {"type": "null"}]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+ "_source": "EDH 26.11.0 admin endpoint refusal (GET /api/dcv/hardware_profiles); EDH sends the same body for a user who is not an EDH admin and for a token whose scope lacks the path",
+ "body": {
+  "message": "Not authorized",
+  "success": false
+ },
+ "status": 401
+}

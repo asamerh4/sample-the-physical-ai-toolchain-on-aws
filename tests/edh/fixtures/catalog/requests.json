@@ -1,0 +1,854 @@
+{
+  "arena-g1-dex3-eval": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "arena-g1-dex3-eval-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"gate0\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "1800"
+        },
+        {
+          "name": "EPISODES",
+          "value": "1"
+        },
+        {
+          "name": "SEED",
+          "value": "7"
+        },
+        {
+          "name": "SAMPLES",
+          "value": "4"
+        },
+        {
+          "name": "MODE",
+          "value": "gate0"
+        },
+        {
+          "name": "CHECKPOINT_S3_URI",
+          "value": "s3://example-checkpoints-bucket/edh-runs/gr00t-n17-finetune/x/"
+        },
+        {
+          "name": "START_POSE_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/data/chunk-000/episode_000000.parquet"
+        }
+      ],
+      "batch-legacy": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "arena-g1-dex3-eval-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"gate0\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "1800"
+        },
+        {
+          "name": "EPISODES",
+          "value": "1"
+        },
+        {
+          "name": "SEED",
+          "value": "7"
+        },
+        {
+          "name": "SAMPLES",
+          "value": "4"
+        },
+        {
+          "name": "MODE",
+          "value": "gate0"
+        },
+        {
+          "name": "CHECKPOINT_S3_URI",
+          "value": "s3://example-checkpoints-bucket/edh-runs/gr00t-n17-finetune/x/"
+        },
+        {
+          "name": "START_POSE_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/data/chunk-000/episode_000000.parquet"
+        },
+        {
+          "name": "RESULTS_S3_URI",
+          "value": "s3://example-checkpoints-bucket/edh-runs/arena-g1-dex3-eval/arena-g1-dex3-eval-261218-091205-0a1b/results"
+        }
+      ],
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "arena-g1-dex3-eval-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"gate0\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "arena-g1-dex3-eval"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "1800"
+        },
+        {
+          "name": "EPISODES",
+          "value": "1"
+        },
+        {
+          "name": "SEED",
+          "value": "7"
+        },
+        {
+          "name": "SAMPLES",
+          "value": "4"
+        },
+        {
+          "name": "MODE",
+          "value": "gate0"
+        },
+        {
+          "name": "CHECKPOINT_S3_URI",
+          "value": "s3://example-checkpoints-bucket/edh-runs/gr00t-n17-finetune/x/"
+        },
+        {
+          "name": "START_POSE_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/data/chunk-000/episode_000000.parquet"
+        }
+      ]
+    },
+    "max_runtime_s": 1800,
+    "preset": "gate0",
+    "run_id": "arena-g1-dex3-eval-261218-091205-0a1b"
+  },
+  "arena-g1-velocity-eval": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "arena-g1-velocity-eval-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"eval\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "NUM_EPISODES",
+          "value": "16"
+        },
+        {
+          "name": "NUM_ENVS",
+          "value": "16"
+        },
+        {
+          "name": "DATA_BUCKET",
+          "value": "example-checkpoints-bucket"
+        },
+        {
+          "name": "CHECKPOINT_PREFIX",
+          "value": "edh-runs/isaac-lab-ppo/isaac-lab-ppo-261218-091205-7f3a/"
+        }
+      ],
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "arena-g1-velocity-eval-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"eval\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "arena-g1-velocity-eval"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "NUM_EPISODES",
+          "value": "16"
+        },
+        {
+          "name": "NUM_ENVS",
+          "value": "16"
+        },
+        {
+          "name": "DATA_BUCKET",
+          "value": "example-checkpoints-bucket"
+        },
+        {
+          "name": "CHECKPOINT_PREFIX",
+          "value": "edh-runs/isaac-lab-ppo/isaac-lab-ppo-261218-091205-7f3a/"
+        }
+      ]
+    },
+    "max_runtime_s": 3600,
+    "preset": "eval",
+    "run_id": "arena-g1-velocity-eval-261218-091205-0a1b"
+  },
+  "arena-smoke": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "arena-smoke-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"default\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        }
+      ],
+      "batch-legacy": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "arena-smoke-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"default\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        }
+      ],
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "arena-smoke-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"default\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "arena-smoke"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        }
+      ]
+    },
+    "max_runtime_s": 3600,
+    "preset": "default",
+    "run_id": "arena-smoke-261218-091205-0a1b"
+  },
+  "cosmos3-nano-generate": {
+    "forms": {
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "cosmos3-nano-generate-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"default\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "cosmos3-nano-generate"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "PROMPT",
+          "value": "A robot arm places a cube in a bin."
+        },
+        {
+          "name": "SEED",
+          "value": "100"
+        },
+        {
+          "name": "NUM_INFERENCE_STEPS",
+          "value": "35"
+        },
+        {
+          "name": "INPUT_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/clip.mp4"
+        }
+      ]
+    },
+    "max_runtime_s": 3600,
+    "preset": "default",
+    "run_id": "cosmos3-nano-generate-261218-091205-0a1b"
+  },
+  "gpu-check": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gpu-check-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"default\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "900"
+        }
+      ],
+      "batch-legacy": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gpu-check-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"default\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "900"
+        }
+      ],
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gpu-check-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"default\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "gpu-check"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "900"
+        }
+      ]
+    },
+    "max_runtime_s": 900,
+    "preset": "default",
+    "run_id": "gpu-check-261218-091205-0a1b"
+  },
+  "gpu-check-gr00t": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gpu-check-gr00t-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"default\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "900"
+        }
+      ]
+    },
+    "max_runtime_s": 900,
+    "preset": "default",
+    "run_id": "gpu-check-gr00t-261218-091205-0a1b"
+  },
+  "gr00t-n16-finetune": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n16-finetune-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "10"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "2"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "1"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/ur3/"
+        }
+      ],
+      "batch-legacy": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n16-finetune-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "10"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "2"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "1"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/ur3/"
+        },
+        {
+          "name": "CHECKPOINT_BUCKET",
+          "value": "example-checkpoints-bucket"
+        },
+        {
+          "name": "CHECKPOINT_PREFIX",
+          "value": "edh-runs/gr00t-n16-finetune/gr00t-n16-finetune-261218-091205-0a1b"
+        }
+      ],
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n16-finetune-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "gr00t-n16-finetune"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "10"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "2"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "1"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/ur3/"
+        }
+      ]
+    },
+    "max_runtime_s": 3600,
+    "preset": "smoke",
+    "run_id": "gr00t-n16-finetune-261218-091205-0a1b"
+  },
+  "gr00t-n17-finetune": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n17-finetune-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "15"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "2"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "8"
+        },
+        {
+          "name": "EMBODIMENT_CONFIG",
+          "value": "g1_dex3"
+        },
+        {
+          "name": "TUNE_VISUAL",
+          "value": "0"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/"
+        }
+      ],
+      "batch-legacy": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n17-finetune-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "15"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "2"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "8"
+        },
+        {
+          "name": "EMBODIMENT_CONFIG",
+          "value": "g1_dex3"
+        },
+        {
+          "name": "TUNE_VISUAL",
+          "value": "0"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/"
+        },
+        {
+          "name": "CHECKPOINT_BUCKET",
+          "value": "example-checkpoints-bucket"
+        },
+        {
+          "name": "CHECKPOINT_PREFIX",
+          "value": "edh-runs/gr00t-n17-finetune/gr00t-n17-finetune-261218-091205-0a1b"
+        }
+      ],
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n17-finetune-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "gr00t-n17-finetune"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "15"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "2"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "8"
+        },
+        {
+          "name": "EMBODIMENT_CONFIG",
+          "value": "g1_dex3"
+        },
+        {
+          "name": "TUNE_VISUAL",
+          "value": "0"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/"
+        }
+      ]
+    },
+    "max_runtime_s": 3600,
+    "preset": "smoke",
+    "run_id": "gr00t-n17-finetune-261218-091205-0a1b"
+  },
+  "gr00t-n17-finetune-4gpu": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n17-finetune-4gpu-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "15"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "8"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "2"
+        },
+        {
+          "name": "EMBODIMENT_CONFIG",
+          "value": "g1_dex3"
+        },
+        {
+          "name": "TUNE_VISUAL",
+          "value": "0"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/"
+        }
+      ],
+      "batch-legacy": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n17-finetune-4gpu-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "15"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "8"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "2"
+        },
+        {
+          "name": "EMBODIMENT_CONFIG",
+          "value": "g1_dex3"
+        },
+        {
+          "name": "TUNE_VISUAL",
+          "value": "0"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/"
+        },
+        {
+          "name": "CHECKPOINT_BUCKET",
+          "value": "example-checkpoints-bucket"
+        },
+        {
+          "name": "CHECKPOINT_PREFIX",
+          "value": "edh-runs/gr00t-n17-finetune-4gpu/gr00t-n17-finetune-4gpu-261218-091205-0a1b"
+        }
+      ],
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "gr00t-n17-finetune-4gpu-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "gr00t-n17-finetune-4gpu"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "3600"
+        },
+        {
+          "name": "MAX_STEPS",
+          "value": "15"
+        },
+        {
+          "name": "BATCH_SIZE",
+          "value": "8"
+        },
+        {
+          "name": "GRAD_ACCUM_STEPS",
+          "value": "2"
+        },
+        {
+          "name": "EMBODIMENT_CONFIG",
+          "value": "g1_dex3"
+        },
+        {
+          "name": "TUNE_VISUAL",
+          "value": "0"
+        },
+        {
+          "name": "DATASET_S3_URI",
+          "value": "s3://example-datasets-bucket/groot-data/pick/"
+        }
+      ]
+    },
+    "max_runtime_s": 3600,
+    "preset": "smoke",
+    "run_id": "gr00t-n17-finetune-4gpu-261218-091205-0a1b"
+  },
+  "isaac-lab-ppo": {
+    "forms": {
+      "batch": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "isaac-lab-ppo-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "1800"
+        },
+        {
+          "name": "TASK",
+          "value": "Isaac-Velocity-Flat-G1-v0"
+        },
+        {
+          "name": "NUM_ENVS",
+          "value": "256"
+        },
+        {
+          "name": "MAX_ITERATIONS",
+          "value": "10"
+        },
+        {
+          "name": "FRAMEWORK",
+          "value": "rsl_rl"
+        }
+      ],
+      "batch-legacy": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "isaac-lab-ppo-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "1800"
+        },
+        {
+          "name": "TASK",
+          "value": "Isaac-Velocity-Flat-G1-v0"
+        },
+        {
+          "name": "NUM_ENVS",
+          "value": "256"
+        },
+        {
+          "name": "MAX_ITERATIONS",
+          "value": "10"
+        },
+        {
+          "name": "FRAMEWORK",
+          "value": "rsl_rl"
+        },
+        {
+          "name": "CHECKPOINT_BUCKET",
+          "value": "example-checkpoints-bucket"
+        },
+        {
+          "name": "CHECKPOINT_PREFIX",
+          "value": "edh-runs/isaac-lab-ppo/isaac-lab-ppo-261218-091205-0a1b"
+        }
+      ],
+      "eks": [
+        {
+          "name": "PAI_RUN_ID",
+          "value": "isaac-lab-ppo-261218-091205-0a1b"
+        },
+        {
+          "name": "PAI_RUN_META",
+          "value": "{\"v\":1,\"cli\":\"0.1.0\",\"git\":null,\"dirty\":null,\"preset\":\"smoke\",\"parents\":[],\"pipeline\":null,\"step\":null,\"label\":null,\"by\":\"jdoe\",\"submitted\":\"2026-12-18T09:12:05Z\"}"
+        },
+        {
+          "name": "PAI_EDH_PROFILE",
+          "value": "isaac-lab-ppo"
+        },
+        {
+          "name": "PAI_EDH_TIMEOUT_SECONDS",
+          "value": "1800"
+        },
+        {
+          "name": "TASK",
+          "value": "Isaac-Velocity-Flat-G1-v0"
+        },
+        {
+          "name": "NUM_ENVS",
+          "value": "256"
+        },
+        {
+          "name": "MAX_ITERATIONS",
+          "value": "10"
+        },
+        {
+          "name": "FRAMEWORK",
+          "value": "rsl_rl"
+        }
+      ]
+    },
+    "max_runtime_s": 1800,
+    "preset": "smoke",
+    "run_id": "isaac-lab-ppo-261218-091205-0a1b"
+  }
+}

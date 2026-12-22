@@ -1,0 +1,18 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/cost_management/budget",
+    "params": {
+      "project_name": "pai"
+    }
+  },
+  "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": {
+      "message": " Project  pai not found or deactivated  (Request ID: 00000000-0000-4000-8000-00000000a702)",
+      "success": false
+    }
+  }
+}

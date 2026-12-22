@@ -1,0 +1,3 @@
+# Local settings and run logs of the newcomer test
+newcomer.env.local
+laptop/*.log

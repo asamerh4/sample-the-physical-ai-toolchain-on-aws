@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pai:edh:job-catalog-v1:pipeline",
+  "title": "PAI EDH job catalog: Pipeline (pipelines/<id>.yaml)",
+  "description": "A DAG of catalog entries. 'set' and 'inputs' may use {params.<name>}; an input may bind {steps.<step>.outputs}, which also makes the step depend on that step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "id", "version", "title", "steps"],
+  "properties": {
+    "apiVersion": {"const": "pai.edh/job-catalog-v1"},
+    "kind": {"const": "Pipeline"},
+    "id": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+    "version": {"type": "integer", "minimum": 1, "maximum": 100000},
+    "title": {"type": "string", "minLength": 3, "maxLength": 80},
+    "params": {
+      "type": "object", "maxProperties": 16,
+      "propertyNames": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/settingKey"},
+      "additionalProperties": {"$ref": "#/$defs/param"}
+    },
+    "steps": {
+      "type": "object", "minProperties": 1, "maxProperties": 20,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,19}$"},
+      "additionalProperties": {"$ref": "#/$defs/step"}
+    }
+  },
+  "$defs": {
+    "param": {
+      "type": "object", "additionalProperties": false, "required": ["type"],
+      "properties": {
+        "type": {"enum": ["string", "integer", "boolean", "s3-uri", "s3-prefix", "enum"]},
+        "default": {"type": ["string", "integer", "boolean"]},
+        "required": {"type": "boolean"},
+        "min": {"type": "integer"},
+        "max": {"type": "integer"},
+        "choices": {"type": "array", "minItems": 2, "maxItems": 32, "uniqueItems": true,
+                    "items": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,64}$"}},
+        "help": {"type": "string", "maxLength": 300}
+      },
+      "allOf": [{"if": {"properties": {"type": {"const": "enum"}}}, "then": {"required": ["choices"]}}]
+    },
+    "step": {
+      "type": "object", "additionalProperties": false, "required": ["entry"],
+      "properties": {
+        "entry": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/id"},
+        "preset": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/presetName"},
+        "backend": {"enum": ["auto", "batch", "eks", "local"]},
+        "set": {"type": "object", "maxProperties": 40,
+                "propertyNames": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/settingKey"},
+                "additionalProperties": {"type": ["string", "integer", "boolean"]}},
+        "inputs": {"type": "object", "maxProperties": 8,
+                   "propertyNames": {"$ref": "urn:pai:edh:job-catalog-v1:workload#/$defs/settingKey"},
+                   "additionalProperties": {"type": "string", "maxLength": 1024}},
+        "after": {"type": "array", "maxItems": 20, "uniqueItems": true,
+                  "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,19}$"}},
+        "max_runtime": {"type": "string", "pattern": "^[1-9][0-9]{0,5}[smh]$"}
+      }
+    }
+  }
+}

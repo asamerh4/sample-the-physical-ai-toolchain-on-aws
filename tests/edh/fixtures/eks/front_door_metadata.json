@@ -1,0 +1,105 @@
+{
+ "_comment": "The front door's metadata, /<project_name>/edh/eks/<cluster_name>, as edh-on-aws/modules/eks-front-door (metadata.tf) writes it; `pai edh init --refresh` turns it into the team's edh.eks record (eks_backend.team_record). Placeholder values only.",
+ "value": {
+  "schema": "pai-edh-eks/1",
+  "cluster": "pai-dev-gpu",
+  "kubernetes_version": "1.36",
+  "engine": "native",
+  "namespace": "edh-jobs",
+  "submitter_group": "pai-edh-submitters",
+  "viewer_group": null,
+  "service_account": "pai-edh-job",
+  "priority_class": "pai-edh-jobs",
+  "edh_cluster_ids": [
+   "edh-example"
+  ],
+  "job_role_arn": "arn:aws:iam::111122223333:role/pai-dev-edh-eks-pai-dev-gpu-job",
+  "policies": {
+   "mutating": "pai-edh-job-shape",
+   "validating": "pai-edh-job-guard"
+  },
+  "pools": {
+   "gpu": {
+    "instance_types": [
+     "g6e.4xlarge",
+     "g7.4xlarge"
+    ],
+    "gpus_per_node": 1,
+    "max_nodes": 2
+   }
+  },
+  "limits": {
+   "max_cpu": 16,
+   "max_memory_gib": 128,
+   "max_job_seconds": 86400,
+   "job_ttl_seconds": 86400
+  },
+  "quota": {
+   "gpus": 2,
+   "cpu": 32,
+   "memory_gib": 256,
+   "jobs": 100,
+   "pods": 10
+  },
+  "outputs": {
+   "bucket": "physical-ai-dev-checkpoints-111122223333",
+   "prefix": "edh-runs/"
+  },
+  "profiles": {
+   "gpu-check": {
+    "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+    "tag_uri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1",
+    "gpus": 1,
+    "cpu": 4,
+    "memory_gib": 16,
+    "pool": "gpu",
+    "max_runtime_s": 1800,
+    "default_runtime_s": 900,
+    "allowed_env": [
+     "PAI_RUN_ID",
+     "PAI_RUN_META"
+    ],
+    "allow_command": false,
+    "write_prefix": "edh-runs/gpu-check/"
+   },
+   "isaac-lab-ppo": {
+    "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab@sha256:3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c0a1b2c3d3f9c",
+    "tag_uri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/isaac-lab:3.0.0-run1",
+    "gpus": 1,
+    "cpu": 14,
+    "memory_gib": 100,
+    "pool": "gpu",
+    "max_runtime_s": 28800,
+    "default_runtime_s": 1800,
+    "allowed_env": [
+     "FRAMEWORK",
+     "MAX_ITERATIONS",
+     "NUM_ENVS",
+     "PAI_RUN_ID",
+     "PAI_RUN_META",
+     "TASK"
+    ],
+    "allow_command": false,
+    "write_prefix": "edh-runs/isaac-lab-ppo/"
+   },
+   "cosmos-debug": {
+    "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/cosmos3@sha256:b7e1d2c3a4f5b7e1d2c3a4f5b7e1d2c3a4f5b7e1d2c3a4f5b7e1d2c3a4f5b7e1",
+    "tag_uri": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/physical-ai/cosmos3:nano-run1",
+    "gpus": 1,
+    "cpu": 8,
+    "memory_gib": 60,
+    "pool": "gpu",
+    "max_runtime_s": 3600,
+    "default_runtime_s": 1800,
+    "allowed_env": [
+     "PROMPT",
+     "SEED"
+    ],
+    "allow_command": true,
+    "write_prefix": "edh-runs/cosmos-debug/"
+   }
+  },
+  "log_group": null,
+  "ready": true
+ }
+}

@@ -1,0 +1,38 @@
+{
+  "allow": {
+    "/api/user/tokens": ["GET"],
+    "/api/user/tokens/*": ["POST", "DELETE"],
+    "/api/user/tokens/policy": ["GET"],
+    "/api/user/resources_permissions": ["GET"],
+    "/api/ldap/user": ["GET"],
+    "/api/cost_management/budget": ["GET"],
+    "/api/cost_management/pricing": ["GET"],
+    "/api/dcv/virtual_desktops/list": ["GET"],
+    "/api/dcv/virtual_desktops/session_state": ["GET"],
+    "/api/dcv/virtual_desktops/instance_type_specs": ["GET"],
+    "/api/dcv/virtual_desktops/connection_file": ["GET"],
+    "/api/dcv/virtual_desktops/create": ["POST"],
+    "/api/dcv/virtual_desktops/start": ["PUT"],
+    "/api/dcv/virtual_desktops/stop": ["PUT"],
+    "/api/dcv/virtual_desktops/schedule": ["PUT"],
+    "/api/dcv/virtual_desktops/resize": ["PUT"],
+    "/api/dcv/virtual_desktops/delete": ["DELETE"],
+    "/api/dcv/session_sharing/grants": ["GET"],
+    "/api/dcv/session_sharing/profiles": ["GET"],
+    "/api/dcv/session_sharing/users/search": ["GET"],
+    "/api/containers/batch/job_queue": ["GET"],
+    "/api/containers/batch/job_definition": ["GET"],
+    "/api/containers/batch/jobs": ["GET"],
+    "/api/containers/batch/job": ["POST", "DELETE"],
+    "/api/containers/eks/list_clusters": ["GET"],
+    "/api/containers/eks/jobs": ["GET"],
+    "/api/containers/eks/job": ["POST", "DELETE"],
+    "/api/containers/ecr/repository": ["GET"]
+  },
+  "deny": {
+    "/api/admin/*": ["*"],
+    "/api/user/tokens": ["POST"],
+    "/api/user/api_key": ["*"],
+    "/api/user/run_command": ["*"]
+  }
+}

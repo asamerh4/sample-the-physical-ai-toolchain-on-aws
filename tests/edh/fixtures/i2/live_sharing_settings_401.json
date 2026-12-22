@@ -1,0 +1,16 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/session_sharing/settings",
+    "params": null
+  },
+  "response": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": {
+      "success": false,
+      "message": "Not authorized"
+    }
+  }
+}

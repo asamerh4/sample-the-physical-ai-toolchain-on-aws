@@ -1,0 +1,222 @@
+{
+  "schema": "pai.edh.desktop-catalog/1",
+  "_comment": "The SSM Command documents that render.py builds from this folder. Step kinds: always (runs on every call), revision (a setup stage: skipped when its done marker holds the current revision and its quick check passes), addon (an add-on body: converges, its info file holds the revision), finally (the last step; runs even after a failed step), op (the only step of a read-or-signal document). onFailure exit stops the document (the finally step still runs); none lets later steps run, and a step whose prerequisite failed or is missing refuses with exit 69. uses: versions.env keys rendered into the step as PIN_ lines (part of its revision). site: site-file values rendered as SITE_ lines (only pai_cli_* and isaac_lab_image_* are part of a revision). requires: stages, or the always step owner, that must be in place. gpu: the step needs an NVIDIA GPU and reports not-run without one. reach: what the preflight checks for reachability before the stage runs (pin:KEY takes the host of a URL pin, site:KEY that of a site value, host:NAME a host name, aws:SERVICE the service endpoint in the desktop's Region).",
+  "parameters": {
+    "run_id": {
+      "type": "String",
+      "default": "manual",
+      "allowedPattern": "^[a-z0-9][a-z0-9-]{2,62}$",
+      "description": "Run id that groups the steps, logs, the PAI job lease and cancel. pai edh desktop install sets pai-<UTC time>-<6 hex>; manual takes an id from SSM's command id."
+    },
+    "stages": {
+      "type": "String",
+      "default": "all",
+      "allowedPattern": "^(all|[a-z]{3,12}(,[a-z]{3,12}){0,5})$",
+      "description": "Setup stages to consider: all, or a comma list of base, isaacsim, isaaclab, containers, pai. Steps without a revision always run."
+    },
+    "mode_setup": {
+      "type": "String",
+      "default": "install",
+      "allowedValues": ["install", "repair", "bake"],
+      "description": "install skips stages that are up to date; repair runs the selected stages in full; bake is accepted only on a PAI image builder."
+    },
+    "mode_addon": {
+      "type": "String",
+      "default": "install",
+      "allowedValues": ["install", "repair", "remove"],
+      "description": "install skips an add-on that is up to date; repair converges it in full; remove takes it off the desktop."
+    },
+    "smoke": {
+      "type": "String",
+      "default": "no",
+      "allowedValues": ["no", "yes"],
+      "description": "yes runs the deep checks: Isaac Sim headless and a few Isaac Lab training iterations as a dedicated system account. Needs AcceptEula=yes."
+    },
+    "accept_eula": {
+      "type": "String",
+      "default": "no",
+      "allowedValues": ["no", "yes"],
+      "description": "yes accepts NVIDIA's Omniverse licence for the smoke-test processes only, never system-wide."
+    },
+    "cancel_run": {
+      "type": "String",
+      "default": "current",
+      "allowedPattern": "^(current|[a-z0-9][a-z0-9-]{2,62})$",
+      "description": "The PAI job to stop: current (the running one, else the waiting one) or a run id."
+    },
+    "log_step": {
+      "type": "String",
+      "default": "s99-finish",
+      "allowedValuesFrom": "steps",
+      "description": "The step whose local log to show."
+    },
+    "log_run": {
+      "type": "String",
+      "default": "last",
+      "allowedPattern": "^(last|[a-z0-9][a-z0-9-]{2,62})$",
+      "description": "The run whose log to show: last, or a run id."
+    },
+    "log_lines": {
+      "type": "String",
+      "default": "200",
+      "allowedPattern": "^[1-9][0-9]{0,2}$",
+      "description": "How many of the last lines to show (1 to 999)."
+    }
+  },
+  "documents": {
+    "setup": {
+      "runtime": "library",
+      "kind": "setup",
+      "target": "desktop-or-builder",
+      "summary": "Isaac Sim 6.2, Isaac Lab 3.0, rootless containers with CDI and the pai CLI on an EDH GPU desktop",
+      "parameters": {"RunId": "run_id", "Stages": "stages", "Mode": "mode_setup", "Smoke": "smoke", "AcceptEula": "accept_eula"},
+      "steps": [
+        {"name": "s00-prepare", "file": "steps/00-prepare.sh", "kind": "always", "timeout": 2100, "onFailure": "exit"},
+        {"name": "s10-preflight", "file": "steps/10-preflight.sh", "kind": "always", "timeout": 3600, "onFailure": "exit",
+         "uses": ["EDH_TESTED_VERSION", "DRIVER_MIN_MAJOR", "DRIVER_TESTED_BRANCH", "MIN_FREE_FIRST_GB", "MIN_FREE_RERUN_GB"]},
+        {"name": "s20-base", "file": "stages/20-base.sh", "kind": "revision", "stage": "base", "timeout": 2400, "onFailure": "exit",
+         "uses": ["BASE_APT_PACKAGES", "UV_VERSION", "UV_URL", "UV_SHA256"],
+         "reach": ["pin:UV_URL", "host:release-assets.githubusercontent.com"]},
+        {"name": "s25-owner", "file": "steps/25-owner.sh", "kind": "always", "stage": "owner", "timeout": 600, "onFailure": "exit",
+         "requires": ["base"],
+         "site": ["edh_endpoint", "edh_tls_pin_sha256", "edh_ca_bundle_b64", "edh_region", "subid_base", "subid_uid_offset", "directory_max_id"]},
+        {"name": "s30-isaacsim", "file": "stages/30-isaacsim.sh", "kind": "revision", "stage": "isaacsim", "timeout": 5400, "gpu": true,
+         "requires": ["base"],
+         "uses": ["ISAAC_SIM_VERSION", "ISAAC_SIM_ARCHIVE_URL", "ISAAC_SIM_ARCHIVE_SHA256", "ISAAC_SIM_ARCHIVE_GB", "MIN_RESERVE_GB"],
+         "site": ["isaacsim_archive_mirror_s3_uri"],
+         "reach": ["pin:ISAAC_SIM_ARCHIVE_URL"]},
+        {"name": "s40-isaaclab", "file": "stages/40-isaaclab.sh", "kind": "revision", "stage": "isaaclab", "timeout": 5400, "gpu": true,
+         "requires": ["base", "isaacsim"],
+         "uses": ["ISAAC_SIM_VERSION", "ISAAC_SIM_ARCHIVE_SHA256", "ISAAC_LAB_REPOSITORY", "ISAAC_LAB_VERSION", "ISAAC_LAB_COMMIT",
+                  "ISAAC_LAB_EXTRAS", "UV_VERSION", "MIN_RESERVE_GB"],
+         "reach": ["pin:ISAAC_LAB_HOSTS"]},
+        {"name": "s50-containers", "file": "stages/50-containers.sh", "kind": "revision", "stage": "containers", "timeout": 1800, "gpu": true,
+         "requires": ["base", "owner"],
+         "uses": ["CONTAINER_APT_PACKAGES", "NVIDIA_CTK_VERSION", "NVIDIA_CTK_REPO", "NVIDIA_CTK_KEY_URL", "NVIDIA_CTK_KEY_FINGERPRINT"],
+         "reach": ["pin:NVIDIA_CTK_REPO"]},
+        {"name": "s60-pai", "file": "stages/60-pai.sh", "kind": "revision", "stage": "pai", "timeout": 1800,
+         "requires": ["base"],
+         "site": ["pai_cli_repository", "pai_cli_commit", "pai_cli_artifact_s3_uri", "pai_cli_artifact_sha256"],
+         "reach": ["site:pai_cli_repository", "host:pypi.org", "host:files.pythonhosted.org"]},
+        {"name": "s70-owner-trees", "file": "steps/70-owner-trees.sh", "kind": "always", "timeout": 1800,
+         "requires": ["owner"]},
+        {"name": "s90-verify", "file": "steps/90-verify.sh", "kind": "always", "timeout": 2700,
+         "uses": ["DRIVER_MIN_MAJOR", "DRIVER_TESTED_BRANCH"]},
+        {"name": "s99-finish", "file": "steps/99-finish.sh", "kind": "finally", "timeout": 300}
+      ]
+    },
+    "addon-ros2": {
+      "runtime": "library",
+      "kind": "addon",
+      "target": "desktop",
+      "summary": "ROS 2 Jazzy from packages.ros.org, started through pai-ros2-shell and never sourced system-wide",
+      "parameters": {"RunId": "run_id", "Mode": "mode_addon"},
+      "steps": [
+        {"name": "s00-prepare", "file": "steps/00-prepare.sh", "kind": "always", "timeout": 2100, "onFailure": "exit"},
+        {"name": "s10-check", "file": "addons/10-check.sh", "kind": "always", "timeout": 600, "onFailure": "exit", "requires": ["base"],
+         "uses": ["DRIVER_MIN_MAJOR", "MIN_FREE_RERUN_GB"]},
+        {"name": "s20-ros2", "file": "addons/ros2.sh", "kind": "addon", "stage": "ros2", "timeout": 3600, "onFailure": "exit",
+         "uses": ["ROS2_APT_SOURCE_URL", "ROS2_APT_SOURCE_SHA256", "ROS2_KEY_FINGERPRINT", "ROS2_APT_PACKAGES"],
+         "reach": ["pin:ROS2_APT_SOURCE_URL", "host:raw.githubusercontent.com"]},
+        {"name": "s99-finish", "file": "steps/99-finish.sh", "kind": "finally", "timeout": 300}
+      ]
+    },
+    "addon-docker": {
+      "runtime": "library",
+      "kind": "addon",
+      "target": "desktop",
+      "summary": "Docker Engine, rootless for the desktop owner only; the root daemon stays off and nobody joins the docker group",
+      "parameters": {"RunId": "run_id", "Mode": "mode_addon"},
+      "steps": [
+        {"name": "s00-prepare", "file": "steps/00-prepare.sh", "kind": "always", "timeout": 2100, "onFailure": "exit"},
+        {"name": "s10-check", "file": "addons/10-check.sh", "kind": "always", "timeout": 600, "onFailure": "exit", "requires": ["base", "containers"],
+         "uses": ["DRIVER_MIN_MAJOR", "MIN_FREE_RERUN_GB"]},
+        {"name": "s20-docker", "file": "addons/docker.sh", "kind": "addon", "stage": "docker", "timeout": 1800, "onFailure": "exit",
+         "uses": ["DOCKER_VERSION", "DOCKER_CONTAINERD_VERSION", "DOCKER_BUILDX_VERSION", "DOCKER_COMPOSE_VERSION", "DOCKER_REPO",
+                  "DOCKER_KEY_URL", "DOCKER_KEY_FINGERPRINT"],
+         "reach": ["pin:DOCKER_REPO"]},
+        {"name": "s99-finish", "file": "steps/99-finish.sh", "kind": "finally", "timeout": 300}
+      ]
+    },
+    "addon-isaaclab-image": {
+      "runtime": "library",
+      "kind": "addon",
+      "target": "desktop",
+      "summary": "the team's PAI Isaac Lab container image, pulled by digest into the desktop owner's rootless Podman storage",
+      "parameters": {"RunId": "run_id", "Mode": "mode_addon"},
+      "steps": [
+        {"name": "s00-prepare", "file": "steps/00-prepare.sh", "kind": "always", "timeout": 2100, "onFailure": "exit"},
+        {"name": "s10-check", "file": "addons/10-check.sh", "kind": "always", "timeout": 600, "onFailure": "exit", "requires": ["base", "containers"],
+         "uses": ["DRIVER_MIN_MAJOR", "MIN_FREE_RERUN_GB"]},
+        {"name": "s20-isaaclab-image", "file": "addons/isaaclab-image.sh", "kind": "addon", "stage": "isaaclab-image", "timeout": 3600,
+         "onFailure": "exit", "uses": ["MIN_RESERVE_GB"], "site": ["isaac_lab_image_repository", "isaac_lab_image_tag"],
+         "reach": ["aws:api.ecr", "aws:s3"]},
+        {"name": "s99-finish", "file": "steps/99-finish.sh", "kind": "finally", "timeout": 300}
+      ]
+    },
+    "status": {
+      "runtime": "inline",
+      "kind": "op",
+      "target": "desktop-or-builder",
+      "summary": "one JSON line with the state of the PAI software, EDH's bootstrap, the GPU driver, the kernel guard and the PAI jobs",
+      "helper": ["status"],
+      "log": false,
+      "parameters": {},
+      "steps": [
+        {"name": "status", "file": "ops/status.sh", "kind": "op", "timeout": 60,
+         "uses": ["EDH_TESTED_VERSION", "DRIVER_MIN_MAJOR", "DRIVER_TESTED_BRANCH"]}
+      ]
+    },
+    "cancel": {
+      "runtime": "inline",
+      "kind": "op",
+      "target": "desktop-or-builder",
+      "summary": "stops one PAI job (queued or running) and never a service",
+      "helper": ["ops"],
+      "log": false,
+      "parameters": {"RunId": "cancel_run"},
+      "steps": [
+        {"name": "cancel", "file": "ops/cancel.sh", "kind": "op", "timeout": 60}
+      ]
+    },
+    "logs": {
+      "runtime": "inline",
+      "kind": "op",
+      "target": "desktop-or-builder",
+      "summary": "the tail of one step's local log, for callers without CloudWatch output",
+      "helper": ["ops"],
+      "log": false,
+      "parameters": {"Step": "log_step", "RunId": "log_run", "Lines": "log_lines"},
+      "steps": [
+        {"name": "logs", "file": "ops/logs.sh", "kind": "op", "timeout": 30}
+      ]
+    },
+    "image-prepare": {
+      "runtime": "library",
+      "kind": "image",
+      "target": "bake-desktop",
+      "summary": "for PAI maintainers, on a desktop of the image-bake project only: waits for EDH's bootstrap, checks EDH's GPU driver and kernel and installs the X boot unit (no package, kernel or driver change, no reboot)",
+      "parameters": {"RunId": "run_id"},
+      "steps": [
+        {"name": "s00-prepare", "file": "steps/00-prepare.sh", "kind": "always", "timeout": 2100, "onFailure": "exit"},
+        {"name": "s10-kernel", "file": "image/prepare.sh", "kind": "always", "timeout": 3600, "onFailure": "exit",
+         "uses": ["DRIVER_MIN_MAJOR", "EDH_TESTED_VERSION"],
+         "embed": ["image/pai-xconfig-busid", "image/pai-xconfig-busid.service"]},
+        {"name": "s99-finish", "file": "steps/99-finish.sh", "kind": "finally", "timeout": 300}
+      ]
+    },
+    "image-generalize": {
+      "runtime": "inline",
+      "kind": "image",
+      "target": "builder-or-bake-desktop",
+      "summary": "for PAI maintainers: removes per-instance and per-owner state before an image capture and keeps the installed software and its done markers",
+      "helper": [],
+      "log": false,
+      "parameters": {"RunId": "run_id"},
+      "steps": [
+        {"name": "generalize", "file": "image/generalize.sh", "kind": "op", "timeout": 600,
+         "uses": ["ISAAC_SIM_VERSION", "ISAAC_LAB_VERSION", "ISAAC_LAB_COMMIT", "DRIVER_MIN_MAJOR"]}
+      ]
+    }
+  }
+}

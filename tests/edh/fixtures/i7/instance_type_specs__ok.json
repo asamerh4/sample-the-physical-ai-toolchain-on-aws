@@ -1,0 +1,82 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only); g6e.2xlarge, g6e.8xlarge and g6e.12xlarge added from the same shape",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/virtual_desktops/instance_type_specs",
+    "params": {}
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "success": true,
+      "message": {
+        "g6e.2xlarge": {
+          "type": "g6e.2xlarge",
+          "vcpu": 8,
+          "mem_mib": 65536,
+          "mem_gib": 64,
+          "hibernation_supported": false,
+          "gpu": 1,
+          "gpu_name": "NVIDIA L40S",
+          "gpu_manufacturer": "NVIDIA",
+          "gpu_mem_gib": 45,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        },
+        "g6e.4xlarge": {
+          "type": "g6e.4xlarge",
+          "vcpu": 16,
+          "mem_mib": 131072,
+          "mem_gib": 128,
+          "hibernation_supported": false,
+          "gpu": 1,
+          "gpu_name": "NVIDIA L40S",
+          "gpu_manufacturer": "NVIDIA",
+          "gpu_mem_gib": 45,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        },
+        "g6e.8xlarge": {
+          "type": "g6e.8xlarge",
+          "vcpu": 32,
+          "mem_mib": 262144,
+          "mem_gib": 256,
+          "hibernation_supported": false,
+          "gpu": 1,
+          "gpu_name": "NVIDIA L40S",
+          "gpu_manufacturer": "NVIDIA",
+          "gpu_mem_gib": 45,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        },
+        "g6e.12xlarge": {
+          "type": "g6e.12xlarge",
+          "vcpu": 48,
+          "mem_mib": 393216,
+          "mem_gib": 384,
+          "hibernation_supported": false,
+          "gpu": 4,
+          "gpu_name": "NVIDIA L40S",
+          "gpu_manufacturer": "NVIDIA",
+          "gpu_mem_gib": 45,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        },
+        "g7.8xlarge": {
+          "type": "g7.8xlarge",
+          "vcpu": 32,
+          "mem_mib": 131072,
+          "mem_gib": 128,
+          "hibernation_supported": false,
+          "gpu": 1,
+          "gpu_name": "NVIDIA RTX PRO 4500",
+          "gpu_manufacturer": "NVIDIA",
+          "gpu_mem_gib": 32,
+          "gpu_frac": null,
+          "arch": "x86_64"
+        }
+      }
+    }
+  }
+}

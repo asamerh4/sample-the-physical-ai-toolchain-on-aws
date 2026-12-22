@@ -1,0 +1,75 @@
+{
+  "_comment": "Captured from an EDH 26.11.0 cluster with a scoped token (GET only) and sanitized: account, cluster, stack, role and request identifiers are placeholders.",
+  "request": {
+    "method": "GET",
+    "path": "/api/containers/batch/job_definition",
+    "params": {
+      "status": "ACTIVE"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": [
+        {
+          "jobDefinitionName": "edh-demo-default-hello-world",
+          "jobDefinitionArn": "arn:aws:batch:us-east-1:111122223333:job-definition/edh-demo-default-hello-world:1",
+          "revision": 1,
+          "status": "ACTIVE",
+          "type": "container",
+          "parameters": {},
+          "containerProperties": {
+            "image": "public.ecr.aws/amazonlinux/amazonlinux:2023",
+            "command": [
+              "echo",
+              "Hello World!"
+            ],
+            "executionRoleArn": "arn:aws:iam::111122223333:role/edh-demo-HelloWorldContainerExecutionRole-EXAMPLE",
+            "volumes": [],
+            "environment": [],
+            "mountPoints": [],
+            "readonlyRootFilesystem": false,
+            "ulimits": [],
+            "resourceRequirements": [
+              {
+                "value": "512",
+                "type": "MEMORY"
+              },
+              {
+                "value": "0.25",
+                "type": "VCPU"
+              }
+            ],
+            "secrets": [],
+            "networkConfiguration": {
+              "assignPublicIp": "DISABLED"
+            },
+            "fargatePlatformConfiguration": {
+              "platformVersion": "LATEST"
+            },
+            "runtimePlatform": {
+              "operatingSystemFamily": "LINUX",
+              "cpuArchitecture": "X86_64"
+            }
+          },
+          "tags": {
+            "aws:cloudformation:stack-name": "edh-demo",
+            "aws:cloudformation:stack-id": "arn:aws:cloudformation:us-east-1:111122223333:stack/edh-demo/00000000-0000-0000-0000-000000000000",
+            "edh:visibility:edh-demo": "true",
+            "edh:ClusterId": "edh-demo",
+            "edh:CreatedOn": "2026-01-01 00:00:00.000000+00:00",
+            "aws:cloudformation:logical-id": "HelloWorldJobDefB44CE3A8",
+            "edh:Version": "26.11.0"
+          },
+          "propagateTags": false,
+          "platformCapabilities": [
+            "FARGATE"
+          ],
+          "containerOrchestrationType": "ECS"
+        }
+      ],
+      "success": true
+    }
+  }
+}

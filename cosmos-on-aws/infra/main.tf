@@ -12,6 +12,11 @@ data "aws_caller_identity" "current" {
       condition     = length(var.eks_control_plane_subnet_ids) == 0 || var.vpc_id != ""
       error_message = "eks_control_plane_subnet_ids requires vpc_id and private_subnet_ids to be set."
     }
+    # No default reaches a cluster: whoever deploys it decides who may reach its public API endpoint.
+    precondition {
+      condition     = !var.enable_eks_cluster || var.eks_endpoint_public_access_cidrs != null
+      error_message = "Set eks_endpoint_public_access_cidrs: [] for a private-only API endpoint (then run Terraform inside the VPC), or the administrators' CIDRs. The public endpoint is never open to every address."
+    }
   }
 }
 

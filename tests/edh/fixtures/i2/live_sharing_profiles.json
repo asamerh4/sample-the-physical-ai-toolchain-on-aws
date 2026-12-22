@@ -1,0 +1,74 @@
+{
+  "source": "EDH 26.11.0 live GET, recorded 2026-12-17 and sanitized (placeholders only)",
+  "request": {
+    "method": "GET",
+    "path": "/api/dcv/session_sharing/profiles",
+    "params": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": [
+        {
+          "updated_at": "2026-12-17T16:34:05.504673+00:00",
+          "enabled": true,
+          "profile_name": "View Only",
+          "created_at": "2026-12-17T16:34:05.504673+00:00",
+          "updated_by": "system",
+          "actor_role": "admin",
+          "created_by": "system",
+          "permissions": [
+            "display",
+            "pointer",
+            "audio-out"
+          ],
+          "is_default": true,
+          "pk": "00000000-0000-4000-8000-000000000a01",
+          "sk": "PROFILE"
+        },
+        {
+          "enabled": true,
+          "updated_at": "2026-12-17T16:34:05.504673+00:00",
+          "profile_name": "Collaborate",
+          "created_at": "2026-12-17T16:34:05.504673+00:00",
+          "updated_by": "system",
+          "actor_role": "admin",
+          "created_by": "system",
+          "permissions": [
+            "display",
+            "pointer",
+            "keyboard",
+            "mouse",
+            "clipboard-copy",
+            "clipboard-paste",
+            "file-download",
+            "file-upload",
+            "audio-in",
+            "audio-out",
+            "webcam"
+          ],
+          "is_default": true,
+          "pk": "00000000-0000-4000-8000-000000000a02",
+          "sk": "PROFILE"
+        },
+        {
+          "updated_at": "2026-12-17T16:34:05.504673+00:00",
+          "enabled": true,
+          "profile_name": "Full Control",
+          "created_at": "2026-12-17T16:34:05.504673+00:00",
+          "updated_by": "system",
+          "actor_role": "admin",
+          "created_by": "system",
+          "permissions": [
+            "builtin"
+          ],
+          "is_default": true,
+          "pk": "00000000-0000-4000-8000-000000000a03",
+          "sk": "PROFILE"
+        }
+      ],
+      "success": true
+    }
+  }
+}

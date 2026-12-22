@@ -19,8 +19,14 @@ def doctor():
     3. PassRole permission likely available (heuristic, no actual call)
     4. isaac-lab image exists in ECR
     5. Foundation stack exists
+
+    When the optional EDH integration is configured (edh block in config.json,
+    PAI_EDH_* variables or a `pai edh login`), an EDH section follows. Its
+    findings are warnings and do not change the result; the full report, which
+    fails on them, is `pai edh doctor --aws`.
     """
     all_pass = True
+    arn = None
     region = config.resolve_region()
 
     helpers.heading("AWS Physical AI Toolchain — Preflight Check")
@@ -141,6 +147,10 @@ def doctor():
     else:
         helpers.warn("        Skipping (region check failed)")
 
+    # Optional: the EDH integration, only when it is configured (read-only, token-based checks). Its findings
+    # are warnings: they never change this preflight's result (`pai edh doctor` fails on them).
+    _edh_section(arn)
+
     # Summary
     helpers.heading("\nPreflight Check Summary")
     if all_pass:
@@ -148,6 +158,26 @@ def doctor():
     else:
         helpers.error("❌ Some checks failed — fix issues above before launching jobs")
         sys.exit(1)
+
+
+def _edh_section(identity_arn) -> bool:
+    """Run the EDH checks when EDH is configured, as warnings. Returns False when an EDH check failed.
+
+    The result is for information only: `pai doctor` keeps its exit semantics (the AWS prerequisites above).
+    """
+    try:
+        from pai.edh import cmd_doctor as edh_doctor
+    except ImportError:
+        return True  # the optional EDH integration is not installed
+    if not edh_doctor.edh_configured():
+        return True
+    helpers.info("\n[EDH] Checking the EDH integration (read-only; findings are warnings)...")
+    try:
+        return edh_doctor.pai_doctor_section(identity_arn)
+    except Exception as e:  # noqa: BLE001 - a broken optional section must not hide the checks above
+        helpers.warn(f"        WARNING: EDH checks could not run: {edh_doctor.scrub(e)}")
+        helpers.info("        Remediation: run `pai edh doctor` for details")
+        return False
 
 
 def register(cli: click.Group):

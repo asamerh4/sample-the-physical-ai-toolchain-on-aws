@@ -96,8 +96,25 @@ cd cosmos-on-aws/infra
 terraform init -upgrade   # pulls the eks module + downgrades the AWS provider to <6.0.0
 terraform apply \
   -var="aws_region=<REGION>" \
-  -var="enable_eks_cluster=true"
+  -var="enable_eks_cluster=true" \
+  -var='eks_endpoint_public_access_cidrs=[]'
 ```
+
+`eks_endpoint_public_access_cidrs` is required with `enable_eks_cluster=true`. With `[]`, the cluster API has only
+its private endpoint, so Terraform, `kubectl` and Helm must run from inside the VPC. That can be a workstation whose
+security group is in `eks_cluster_api_ingress_security_group_ids`, a VPN, or a CI runner in the VPC.
+
+To reach the API from outside the VPC instead, list your administrators' CIDRs, for example
+`-var='eks_endpoint_public_access_cidrs=["<your CIDR>/32"]'`. The root refuses `0.0.0.0/0` and `::/0`.
+
+The default Kubernetes version is 1.37, with cluster-autoscaler chart 9.61.0. EKS upgrades one minor version at a
+time, so for an existing cluster, pin `eks_kubernetes_version` to its current version and step up one version per
+apply.
+
+To run Engineering Development Hub (EDH) jobs on this cluster, set `eks_edh_node_groups` and `edh_cluster_ids` as
+well. This root gives the cluster's creator no access, so the role that runs Terraform must be in
+`eks_admin_principal_arns`. [Run jobs on your Amazon EKS cluster](../edh-on-aws/docs/run-on-eks.md) describes how to
+connect the cluster to EDH.
 
 This creates:
 - The EKS control plane + OIDC provider
@@ -167,6 +184,7 @@ Autoscaling only works once the GPU node group's launch template is correctly ta
 ```bash
 terraform apply \
   -var="aws_region=<REGION>" -var="enable_eks_cluster=true" \
+  -var='eks_endpoint_public_access_cidrs=[]' \
   -var="eks_gpu_capacity_reservation_id=<CR_ID>" \
   -var="eks_gpu_availability_zone=<AZ>"
 ```
@@ -303,7 +321,7 @@ aws eks update-nodegroup-config --cluster-name <CLUSTER_NAME> \
 **Delete the entire cluster** when you're done with EKS entirely (stops control-plane billing too):
 ```bash
 cd cosmos-on-aws/infra
-terraform destroy -var="aws_region=<REGION>" -var="enable_eks_cluster=true"
+terraform destroy -var="aws_region=<REGION>" -var="enable_eks_cluster=true" -var='eks_endpoint_public_access_cidrs=[]'
 ```
 
 The Capacity Block itself expires automatically at its end time regardless of node group state.

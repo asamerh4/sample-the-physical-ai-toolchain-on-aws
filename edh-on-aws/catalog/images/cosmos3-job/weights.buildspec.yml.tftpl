@@ -1,0 +1,18 @@
+version: 0.2
+# The weights build of edh-on-aws/infra (cosmos3_weights_build = true). Terraform renders the files of
+# edh-on-aws/catalog/images/cosmos3-job into this buildspec, so the build needs no source and no S3 read rights.
+env:
+  shell: bash
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - mkdir -p /tmp/cosmos3-job && cd /tmp/cosmos3-job
+      - echo "${stage_weights}" | base64 -d | gunzip > stage_weights.py
+      - echo "${versions}" | base64 -d | gunzip > versions.env
+      - echo "${requirements}" | base64 -d | gunzip > stage-weights.requirements.txt
+      - python3 -m venv /tmp/hf && /tmp/hf/bin/pip install --quiet --require-hashes --no-deps -r /tmp/cosmos3-job/stage-weights.requirements.txt
+  build:
+    commands:
+      - cd /tmp/cosmos3-job && COSMOS3_STAGE_DIR=/tmp/cosmos3-stage /tmp/hf/bin/python -u stage_weights.py

@@ -1,0 +1,415 @@
+{
+  "_comment": "Hand-written from edh-on-aws/infra/batch_front_door.tf for cluster edh-demo and prefix pai-dev- (names, tags, revisions), in the shape EDH 26.11.0 returns (see the live_* fixtures).",
+  "request": {
+    "method": "GET",
+    "path": "/api/containers/batch/job_definition",
+    "params": {
+      "status": "ACTIVE"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "message": [
+        {
+          "jobDefinitionName": "pai-dev-isaac-lab-smoke",
+          "jobDefinitionArn": "arn:aws:batch:us-east-1:111122223333:job-definition/pai-dev-isaac-lab-smoke:2",
+          "revision": 2,
+          "status": "ACTIVE",
+          "type": "container",
+          "parameters": {},
+          "retryStrategy": {
+            "attempts": 2,
+            "evaluateOnExit": [
+              {
+                "onStatusReason": "Host EC2*",
+                "action": "retry"
+              },
+              {
+                "onReason": "*",
+                "action": "exit"
+              }
+            ]
+          },
+          "timeout": {
+            "attemptDurationSeconds": 3600
+          },
+          "containerProperties": {
+            "image": "registry.example.com/physical-ai/isaac-lab@sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "resourceRequirements": [
+              {
+                "value": "1",
+                "type": "GPU"
+              },
+              {
+                "value": "16",
+                "type": "VCPU"
+              },
+              {
+                "value": "60000",
+                "type": "MEMORY"
+              }
+            ],
+            "environment": [
+              {
+                "name": "FRAMEWORK",
+                "value": "rsl_rl"
+              },
+              {
+                "name": "MAX_ITERATIONS",
+                "value": "10"
+              },
+              {
+                "name": "NUM_ENVS",
+                "value": "256"
+              },
+              {
+                "name": "PROC_PER_NODE",
+                "value": "1"
+              },
+              {
+                "name": "TASK",
+                "value": "Isaac-Velocity-Flat-G1-v0"
+              }
+            ],
+            "linuxParameters": {
+              "sharedMemorySize": 16384,
+              "devices": [],
+              "tmpfs": []
+            },
+            "logConfiguration": {
+              "logDriver": "awslogs",
+              "options": {
+                "awslogs-group": "/aws/batch/pai-dev-front-door",
+                "awslogs-region": "us-east-1",
+                "awslogs-stream-prefix": "isaac-lab"
+              },
+              "secretOptions": []
+            },
+            "volumes": [],
+            "mountPoints": [],
+            "ulimits": [],
+            "secrets": [],
+            "command": [
+              "batch-train"
+            ]
+          },
+          "tags": {
+            "Project": "physical-ai",
+            "Environment": "dev",
+            "Component": "edh-batch-front-door",
+            "pai:protected": "true",
+            "edh:visibility:edh-demo": "true",
+            "pai:instance-type": "g6e.4xlarge",
+            "pai:queue": "pai-dev-gpu",
+            "pai:workload": "isaac-lab"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "containerOrchestrationType": "ECS"
+        },
+        {
+          "jobDefinitionName": "pai-dev-isaac-lab-smoke",
+          "jobDefinitionArn": "arn:aws:batch:us-east-1:111122223333:job-definition/pai-dev-isaac-lab-smoke:1",
+          "revision": 1,
+          "status": "ACTIVE",
+          "type": "container",
+          "parameters": {},
+          "retryStrategy": {
+            "attempts": 2,
+            "evaluateOnExit": [
+              {
+                "onStatusReason": "Host EC2*",
+                "action": "retry"
+              },
+              {
+                "onReason": "*",
+                "action": "exit"
+              }
+            ]
+          },
+          "timeout": {
+            "attemptDurationSeconds": 3600
+          },
+          "containerProperties": {
+            "image": "registry.example.com/physical-ai/isaac-lab@sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "resourceRequirements": [
+              {
+                "value": "1",
+                "type": "GPU"
+              },
+              {
+                "value": "16",
+                "type": "VCPU"
+              },
+              {
+                "value": "60000",
+                "type": "MEMORY"
+              }
+            ],
+            "environment": [
+              {
+                "name": "FRAMEWORK",
+                "value": "rsl_rl"
+              },
+              {
+                "name": "MAX_ITERATIONS",
+                "value": "10"
+              },
+              {
+                "name": "NUM_ENVS",
+                "value": "256"
+              },
+              {
+                "name": "PROC_PER_NODE",
+                "value": "1"
+              },
+              {
+                "name": "TASK",
+                "value": "Isaac-Velocity-Flat-G1-v0"
+              }
+            ],
+            "linuxParameters": {
+              "sharedMemorySize": 16384,
+              "devices": [],
+              "tmpfs": []
+            },
+            "logConfiguration": {
+              "logDriver": "awslogs",
+              "options": {
+                "awslogs-group": "/aws/batch/pai-dev-front-door",
+                "awslogs-region": "us-east-1",
+                "awslogs-stream-prefix": "isaac-lab"
+              },
+              "secretOptions": []
+            },
+            "volumes": [],
+            "mountPoints": [],
+            "ulimits": [],
+            "secrets": [],
+            "command": [
+              "batch-train"
+            ]
+          },
+          "tags": {
+            "Project": "physical-ai",
+            "Environment": "dev",
+            "Component": "edh-batch-front-door",
+            "pai:protected": "true",
+            "edh:visibility:edh-demo": "true",
+            "pai:instance-type": "g6e.4xlarge",
+            "pai:queue": "pai-dev-gpu",
+            "pai:workload": "isaac-lab"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "containerOrchestrationType": "ECS"
+        },
+        {
+          "jobDefinitionName": "pai-dev-gr00t-smoke",
+          "jobDefinitionArn": "arn:aws:batch:us-east-1:111122223333:job-definition/pai-dev-gr00t-smoke:1",
+          "revision": 1,
+          "status": "ACTIVE",
+          "type": "container",
+          "parameters": {},
+          "retryStrategy": {
+            "attempts": 2,
+            "evaluateOnExit": [
+              {
+                "onStatusReason": "Host EC2*",
+                "action": "retry"
+              },
+              {
+                "onReason": "*",
+                "action": "exit"
+              }
+            ]
+          },
+          "timeout": {
+            "attemptDurationSeconds": 3600
+          },
+          "containerProperties": {
+            "image": "registry.example.com/physical-ai/gr00t-training@sha256:c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "resourceRequirements": [
+              {
+                "value": "1",
+                "type": "GPU"
+              },
+              {
+                "value": "16",
+                "type": "VCPU"
+              },
+              {
+                "value": "120000",
+                "type": "MEMORY"
+              }
+            ],
+            "environment": [
+              {
+                "name": "BASE_MODEL",
+                "value": "nvidia/GR00T-N1.6-3B"
+              },
+              {
+                "name": "BATCH_SIZE",
+                "value": "2"
+              },
+              {
+                "name": "DATASET_S3_URI",
+                "value": "s3://example-datasets/groot-data/demo/"
+              },
+              {
+                "name": "GRAD_ACCUM_STEPS",
+                "value": "1"
+              },
+              {
+                "name": "MAX_STEPS",
+                "value": "10"
+              }
+            ],
+            "linuxParameters": {
+              "sharedMemorySize": 32768,
+              "devices": [],
+              "tmpfs": []
+            },
+            "logConfiguration": {
+              "logDriver": "awslogs",
+              "options": {
+                "awslogs-group": "/aws/batch/pai-dev-front-door",
+                "awslogs-region": "us-east-1",
+                "awslogs-stream-prefix": "gr00t"
+              },
+              "secretOptions": []
+            },
+            "volumes": [],
+            "mountPoints": [],
+            "ulimits": [],
+            "secrets": [],
+            "command": [
+              "batch-train"
+            ]
+          },
+          "tags": {
+            "Project": "physical-ai",
+            "Environment": "dev",
+            "Component": "edh-batch-front-door",
+            "pai:protected": "true",
+            "edh:visibility:edh-demo": "true",
+            "pai:instance-type": "g6e.4xlarge",
+            "pai:queue": "pai-dev-gpu",
+            "pai:workload": "gr00t"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "containerOrchestrationType": "ECS"
+        },
+        {
+          "jobDefinitionName": "pai-dev-isaac-lab-mnp",
+          "jobDefinitionArn": "arn:aws:batch:us-east-1:111122223333:job-definition/pai-dev-isaac-lab-mnp:1",
+          "revision": 1,
+          "status": "ACTIVE",
+          "type": "multinode",
+          "parameters": {},
+          "nodeProperties": {
+            "numNodes": 2,
+            "mainNode": 0,
+            "nodeRangeProperties": [
+              {
+                "targetNodes": "0:",
+                "container": {
+                  "image": "registry.example.com/physical-ai/isaac-lab@sha256:d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+                  "resourceRequirements": [
+                    {
+                      "value": "1",
+                      "type": "GPU"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "timeout": {
+            "attemptDurationSeconds": 7200
+          },
+          "tags": {
+            "Project": "physical-ai",
+            "Environment": "dev",
+            "Component": "edh-batch-front-door",
+            "pai:protected": "true",
+            "edh:visibility:edh-demo": "true",
+            "pai:instance-type": "g6e.12xlarge",
+            "pai:workload": "isaac-lab"
+          },
+          "propagateTags": true,
+          "platformCapabilities": [
+            "EC2"
+          ],
+          "containerOrchestrationType": "ECS"
+        },
+        {
+          "jobDefinitionName": "edh-demo-default-hello-world",
+          "jobDefinitionArn": "arn:aws:batch:us-east-1:111122223333:job-definition/edh-demo-default-hello-world:1",
+          "revision": 1,
+          "status": "ACTIVE",
+          "type": "container",
+          "parameters": {},
+          "containerProperties": {
+            "image": "public.ecr.aws/amazonlinux/amazonlinux:2023",
+            "command": [
+              "echo",
+              "Hello World!"
+            ],
+            "executionRoleArn": "arn:aws:iam::111122223333:role/edh-demo-HelloWorldContainerExecutionRole-EXAMPLE",
+            "volumes": [],
+            "environment": [],
+            "mountPoints": [],
+            "readonlyRootFilesystem": false,
+            "ulimits": [],
+            "resourceRequirements": [
+              {
+                "value": "512",
+                "type": "MEMORY"
+              },
+              {
+                "value": "0.25",
+                "type": "VCPU"
+              }
+            ],
+            "secrets": [],
+            "networkConfiguration": {
+              "assignPublicIp": "DISABLED"
+            },
+            "fargatePlatformConfiguration": {
+              "platformVersion": "LATEST"
+            },
+            "runtimePlatform": {
+              "operatingSystemFamily": "LINUX",
+              "cpuArchitecture": "X86_64"
+            }
+          },
+          "tags": {
+            "aws:cloudformation:stack-name": "edh-demo",
+            "aws:cloudformation:stack-id": "arn:aws:cloudformation:us-east-1:111122223333:stack/edh-demo/00000000-0000-0000-0000-000000000000",
+            "edh:visibility:edh-demo": "true",
+            "edh:ClusterId": "edh-demo",
+            "edh:CreatedOn": "2026-01-01 00:00:00.000000+00:00",
+            "aws:cloudformation:logical-id": "HelloWorldJobDefB44CE3A8",
+            "edh:Version": "26.11.0"
+          },
+          "propagateTags": false,
+          "platformCapabilities": [
+            "FARGATE"
+          ],
+          "containerOrchestrationType": "ECS"
+        }
+      ],
+      "success": true
+    }
+  }
+}
