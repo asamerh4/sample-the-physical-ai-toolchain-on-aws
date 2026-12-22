@@ -1,0 +1,31 @@
+# Values for PAI's Cosmos 3 server chart (cosmos-on-aws/charts/cosmos3, unchanged) on the EDH GPU pool of the EKS
+# front door. cosmos-service.sh passes this file plus the Region and the image; nothing here is account-specific.
+#
+# Placement: the EDH pool's nodes carry the label pai.edh/pool=<pool> and two NoSchedule taints. The front door's
+# admission policies apply only to the namespace edh-jobs, so this server runs in its own namespace (cosmos) and
+# shares the pool with EDH jobs: it holds one of the pool's nodes while it runs.
+model:
+  variant: nano
+  # The chart accepts only the archive checksum PAI validated, so the server loads Cosmos 3 Nano and its pinned
+  # guardrails from Hugging Face at start, with the token of the hf-token Secret (cosmos-service.sh creates it).
+  requireLocalWeights: false
+  archiveS3Uri: ""
+  archiveSha256: ""
+gpu:
+  count: 1
+serviceAccount:
+  name: cosmos3
+nodeSelector:
+  node.kubernetes.io/purpose: null   # drop the chart's default selector (Helm merges maps); EDH pool nodes lack it
+  pai.edh/pool: gpu
+tolerations:
+  - key: nvidia.com/gpu
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+  - key: pai.edh/dedicated
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+sharedMemory:
+  sizeLimit: 16Gi

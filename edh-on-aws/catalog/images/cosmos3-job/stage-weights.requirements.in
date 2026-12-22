@@ -1,0 +1,5 @@
+# Input of stage-weights.requirements.txt, the hashed lock that the weights build installs (pip --require-hashes).
+# Regenerate from this folder:
+#   uv pip compile stage-weights.requirements.in --generate-hashes --python-version 3.12 \
+#     --python-platform x86_64-manylinux_2_28 -o stage-weights.requirements.txt
+huggingface_hub[hf_xet]>=0.34,<2

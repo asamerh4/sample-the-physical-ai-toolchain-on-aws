@@ -1252,6 +1252,41 @@ class FakeEks(types.SimpleNamespace):
         self.calls.append(("cancel_job", name))
 
 
+def _cosmos_with_a_deployment_default() -> dict:
+    lock = make_lock()
+    compiled = lock["entries"]["cosmos3-nano-generate"]["compiled"]
+    compiled["inputs"] = {"input_clip": {"kinds": ["video"], "format": "s3-uri", "env": "INPUT_S3_URI",
+                                         "scopes": ["datasets"], "required": True, "flag": "--input-clip",
+                                         "default": "{adoption.cosmos_default_input_clip}"}}
+    return lock
+
+
+def test_an_eks_run_takes_the_front_doors_default_for_a_deployment_valued_input(edh, monkeypatch):
+    fake = FakeEks()
+    monkeypatch.setattr(cmd_run, "eks_backend", lambda: fake)
+    harness = Harness(lock=_cosmos_with_a_deployment_default())
+    dry = harness.run("cosmos3-nano-generate", "--prompt", "a red cube", "--dry-run")
+    assert dry.exit_code == 0, dry.output
+    assert "input     --input-clip the deployment's default (the EKS front door sets it)" in dry.output
+    result = harness.run("cosmos3-nano-generate", "--prompt", "a red cube", "--yes", "--json")
+    assert result.exit_code == 0, result.output
+    record = cmd_run.read_record(doc(result)["data"]["run_id"])
+    names = [e["name"] for e in json.loads(record["request"]["envVars"])]
+    assert "INPUT_S3_URI" not in names, "the admission policy sets the deployment's default; the CLI never guesses it"
+    explicit = harness.run("cosmos3-nano-generate", "--prompt", "a red cube", "--yes", "--json",
+                           "--input-clip", "s3://example-datasets-bucket/groot-data/clip.mp4")
+    sent = {e["name"]: e["value"] for e in json.loads(cmd_run.read_record(doc(explicit)["data"]["run_id"])["request"]["envVars"])}
+    assert sent["INPUT_S3_URI"] == "s3://example-datasets-bucket/groot-data/clip.mp4"
+
+
+def test_a_deployment_valued_input_is_still_required_where_no_front_door_fills_it(edh, monkeypatch):
+    fake = FakeEks(state="not-deployed")
+    monkeypatch.setattr(cmd_run, "eks_backend", lambda: fake)
+    result = Harness(lock=_cosmos_with_a_deployment_default()).run("cosmos3-nano-generate", "--prompt", "a red cube",
+                                                                    "--yes", "--json")
+    assert result.exit_code != 0
+
+
 def test_eks_backend_gets_the_entry_values_and_submits_through_the_interface(edh, monkeypatch):
     fake = FakeEks()
     monkeypatch.setattr(cmd_run, "eks_backend", lambda: fake)

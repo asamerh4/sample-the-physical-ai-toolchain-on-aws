@@ -28,10 +28,10 @@ images:
   arena-base:
     repository: "{project}/isaac-lab"
     tag: arena-base-0.2.1-torchfix
-  cosmos3-job:          # the environment-driven Cosmos job image (not built yet)
-    repository: "{project}/cosmos3-job"
-    tag_pattern: '^nano-[0-9a-f]{12}$'
-    python: python3
+  cosmos3-job:          # images/cosmos3-job (ENTRYPOINT cosmos3_job.py, CMD [generate]), built by its build.sh
+    repository: "{project}/cosmos3"     # the Cosmos repository of the Foundation; build.sh never moves a tag
+    tag_pattern: '^cosmos3-job-[0-9a-f]{12}$'
+    python: /usr/bin/python3            # the base image's Python 3.12, which has boto3
 scopes:
   # Named read scopes: an input that lists a scope may read <bucket>/<prefix>*; the job role is compiled from them.
   # Deployments extend or replace them with catalog_s3_scopes (edh-on-aws/infra).

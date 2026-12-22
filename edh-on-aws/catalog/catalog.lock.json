@@ -33,7 +33,7 @@
     ]
   },
   "base": null,
-  "catalog_digest": "sha256:411c2994cbe4d5e3a9ca467372f9d1071e43e60ff183427cad206cbf3f4f6816",
+  "catalog_digest": "sha256:d8e9d3fde6af59f791c87f998f6571b10eac9dd78487b0184626d9a4b933e2da",
   "disabled": [],
   "entries": {
     "arena-g1-dex3-eval": {
@@ -683,7 +683,7 @@
           }
         },
         "maturity": "preview",
-        "maturity_note": "66 episodes in 191 s on a workstation; no Batch run recorded yet.",
+        "maturity_note": "Ran live through EDH on AWS Batch (2026-12-21) on a 1500-iteration G1 policy (success rate 1.0 in all four Arena runs); it writes no run record yet.",
         "preset_notes": {},
         "summary": "Scores an Isaac Lab G1 velocity policy in Isaac Lab Arena (four runs - success and fall rates, velocity errors) and uploads the report.",
         "title": "Arena G1 velocity evaluation"
@@ -885,11 +885,13 @@
           "batch": false,
           "eks": {
             "cpu": 14,
-            "memory_gib": 100,
+            "memory_gib": 110,
             "pool": "gpu"
           },
           "local": {
-            "collect": [],
+            "collect": [
+              "/scratch/cosmos3/out"
+            ],
             "dev_mounts": [],
             "min_gpu_memory_gib": 44,
             "requires_aws": true,
@@ -906,7 +908,7 @@
               "COSMOS_ARCHIVE_S3_URI",
               "COSMOS_ARCHIVE_SHA256"
             ],
-            "message": "Stage the Nano weights archive and set both adoption values.",
+            "message": "Stage the weights bundle (images/cosmos3-job/README.md) and set both adoption values.",
             "required": true
           }
         },
@@ -917,7 +919,8 @@
           "COSMOS_ARCHIVE_SHA256": "{adoption.cosmos3_nano_sha256}",
           "COSMOS_MODEL": "nano",
           "HF_HUB_OFFLINE": "1",
-          "REQUIRE_LOCAL_WEIGHTS": "true"
+          "REQUIRE_LOCAL_WEIGHTS": "true",
+          "TRANSFORMERS_OFFLINE": "1"
         },
         "default_preset": "default",
         "derived": {
@@ -927,15 +930,22 @@
             "cosmos_default_input_clip"
           ],
           "contract": {
-            "collect_on_failure": [],
-            "default_runtime_s": 2700,
+            "collect_on_failure": [
+              "/scratch/cosmos3/out"
+            ],
+            "default_runtime_s": 3600,
             "entry": "cosmos3-nano-generate",
             "entrypoint": null,
             "log_sync_seconds": null,
-            "max_runtime_s": 3600,
+            "max_runtime_s": 7200,
             "observe": {
-              "metrics": null,
-              "progress": null
+              "metrics": {
+                "file": "result.json",
+                "format": "json",
+                "log_pattern": null,
+                "result": "{summary}"
+              },
+              "progress": "^COSMOS3_PROGRESS (?P<current>[0-9]+)/(?P<total>[0-9]+) "
             },
             "outputs": {
               "base": "edh-runs/cosmos3-nano-generate",
@@ -943,17 +953,18 @@
               "env": {
                 "OUTPUT_S3_PREFIX": "{outputs.uri}"
               },
-              "local_dir": null
+              "local_dir": "/scratch/cosmos3/out"
             },
             "record_env": [
               "PROMPT",
               "SEED",
+              "NUM_INFERENCE_STEPS",
               "INPUT_S3_URI"
             ],
             "records": "{records.uri}",
             "startup_s": 2400,
             "sync_interval_seconds": null,
-            "upload_grace_seconds": null,
+            "upload_grace_seconds": 180,
             "v": 1
           },
           "env": {
@@ -963,6 +974,7 @@
               "COSMOS_ARCHIVE_S3_URI",
               "COSMOS_ARCHIVE_SHA256",
               "HF_HUB_OFFLINE",
+              "TRANSFORMERS_OFFLINE",
               "AWS_REGION",
               "AWS_DEFAULT_REGION"
             ],
@@ -975,7 +987,8 @@
             "secrets": [],
             "settings": [
               "PROMPT",
-              "SEED"
+              "SEED",
+              "NUM_INFERENCE_STEPS"
             ]
           },
           "input_defaults": [
@@ -988,19 +1001,23 @@
             {
               "name": "SEED",
               "value": "100"
+            },
+            {
+              "name": "NUM_INFERENCE_STEPS",
+              "value": "35"
             }
           ],
           "presets": {
             "default": {
               "expected_s": 1800,
-              "max_runtime_s": 2700
+              "max_runtime_s": 3600
             }
           },
           "runtime": {
-            "default_runtime_s": 2700,
-            "max_runtime_s": 3600,
+            "default_runtime_s": 3600,
+            "max_runtime_s": 7200,
             "startup_s": 2400,
-            "upload_grace_s": null
+            "upload_grace_s": 180
           }
         },
         "enabled_by_default": false,
@@ -1013,7 +1030,9 @@
           "contract": "v1",
           "key": "cosmos3-job",
           "requires_contract": false,
-          "requires_features": []
+          "requires_features": [
+            "cosmos3-job=v1"
+          ]
         },
         "inputs": {
           "input_clip": {
@@ -1031,8 +1050,9 @@
           }
         },
         "limits": {
-          "max_runtime": "1h",
-          "startup_allowance": "40m"
+          "max_runtime": "2h",
+          "startup_allowance": "40m",
+          "upload_grace": "3m"
         },
         "next": [],
         "order": {
@@ -1042,6 +1062,7 @@
             "COSMOS_ARCHIVE_S3_URI",
             "COSMOS_ARCHIVE_SHA256",
             "HF_HUB_OFFLINE",
+            "TRANSFORMERS_OFFLINE",
             "AWS_REGION",
             "AWS_DEFAULT_REGION"
           ],
@@ -1053,20 +1074,41 @@
           ],
           "settings": [
             "prompt",
-            "seed"
+            "seed",
+            "steps"
           ]
         },
         "outputs": {
           "artifacts": [
             {
-              "glob": "*.mp4",
+              "glob": "generated.mp4",
               "kind": "video",
               "name": "video"
+            },
+            {
+              "glob": "reference.mp4",
+              "name": "reference"
+            },
+            {
+              "glob": "result.json",
+              "name": "result"
             }
           ],
-          "collect_on_failure": [],
+          "collect_on_failure": [
+            "/scratch/cosmos3/out"
+          ],
           "env": {
             "OUTPUT_S3_PREFIX": "{outputs.uri}"
+          },
+          "local_dir": "/scratch/cosmos3/out",
+          "metrics": {
+            "file": "result.json",
+            "format": "json",
+            "result": "{summary}"
+          },
+          "progress": {
+            "log_pattern": "^COSMOS3_PROGRESS (?P<current>[0-9]+)/(?P<total>[0-9]+) ",
+            "unit": "stage"
           }
         },
         "policy": {
@@ -1078,9 +1120,9 @@
           "default": {
             "expected": {
               "duration": "30m",
-              "source": "documented"
+              "source": "inferred"
             },
-            "max_runtime": "45m",
+            "max_runtime": "60m",
             "settings": {}
           }
         },
@@ -1098,7 +1140,7 @@
         "resources": {
           "gpu_memory_min_gib": 44,
           "gpus": 1,
-          "scratch_gib": 200,
+          "scratch_gib": 100,
           "shm_mib": 16384
         },
         "rules": [],
@@ -1123,12 +1165,26 @@
             "portal": true,
             "required": false,
             "type": "integer"
+          },
+          "steps": {
+            "advanced": true,
+            "default": 35,
+            "env": "NUM_INFERENCE_STEPS",
+            "flag": "--steps",
+            "max": 50,
+            "min": 10,
+            "portal": true,
+            "required": false,
+            "type": "integer",
+            "unit": "steps"
           }
         },
-        "version": 1
+        "version": 2
       },
-      "digest": "sha256:b5cf8b07bbd07eaa1fac93e58bde0e47d4c3007ad857b623ea89a9b118cc442c",
+      "digest": "sha256:6940859665a0b21f0489225c4ae34edb20d129a2de54e55827a2391255498fa2",
       "docs": {
+        "description": "One job makes one clip with PAI's validated settings (189 frames, 1280x720, 24 fps). A cold run waits for a GPU node, pulls the image (about 30 GB), restores the weights bundle from S3 (about 54 GiB) and loads it, then generates for about 10 to 12 minutes. It needs a GPU with at least 44 GiB (L40S class or larger). The prompt is visible in EDH's logs and in the run record.",
+        "docs": "edh-on-aws/catalog/images/cosmos3-job/README.md",
         "help": {
           "inputs": {
             "input_clip": "Reference clip, for example a wrist-camera episode of a LeRobot dataset."
@@ -1136,19 +1192,22 @@
           "secrets": {},
           "settings": {
             "prompt": "Text prompt. It is visible in EDH's logs and in the run record, so never confidential text.",
-            "seed": "Random seed."
+            "seed": "Random seed.",
+            "steps": "Diffusion steps. 35 is PAI's validated value; fewer finish sooner with less detail."
           }
         },
-        "maturity": "needs-change",
-        "maturity_note": "Needs the environment-driven cosmos3-job image; Nano is not runtime-tested on EKS.",
-        "preset_notes": {},
-        "summary": "Restores the Cosmos 3 Nano weights offline, serves them with vLLM-Omni inside the job, generates one clip from a reference video and a prompt, and uploads both.",
+        "maturity": "experimental",
+        "maturity_note": "PAI validated Cosmos 3 Nano on EC2 g6e.4xlarge (L40S). This shape (offline bundle, run contract, the EKS front door) is new.",
+        "preset_notes": {
+          "default": "One clip, 189 frames at 1280x720, 35 steps. On a fresh node, restoring and loading the weights comes before 10 to 12 minutes of generation."
+        },
+        "summary": "Generates one new clip from a reference video and a text prompt with NVIDIA Cosmos 3 Nano (vLLM-Omni inside the job, weights from a staged offline bundle) and uploads the clip, the reference and a result file.",
         "title": "Cosmos 3 Nano video-to-video generation, 1 GPU"
       },
       "extends": null,
-      "marker": "v1/1/b5cf8b07bbd0",
+      "marker": "v1/2/6940859665a0",
       "origin": "builtin",
-      "version": 1
+      "version": 2
     },
     "gpu-check": {
       "compiled": {
@@ -2266,9 +2325,9 @@
           }
         },
         "maturity": "preview",
-        "maturity_note": "PAI's own 15-step smoke ran on AWS Batch as a raw submission outside the catalog; this shape (job role, digest, run contract, shared memory) is not yet run.",
+        "maturity_note": "The 15-step smoke ran live through EDH on AWS Batch (2026-12-21) with the Hugging Face token mapped; the full fine-tune is not tested live.",
         "preset_notes": {
-          "smoke": "The validated 15-step run: about 30 minutes end to end, most of it capacity wait and a 22.6 GB pull."
+          "smoke": "The 15-step run took about 17 minutes end to end on 2026-12-21: about 1 minute waiting for capacity, 8.5 minutes pulling the image, 7 minutes running."
         },
         "summary": "Fine-tunes NVIDIA GR00T N1.7 on a LeRobot v2 dataset with the image's Batch entrypoint, offline from staged model archives by default.",
         "title": "GR00T N1.7 fine-tune, 1 GPU"
@@ -3069,7 +3128,7 @@
           }
         },
         "maturity": "preview",
-        "maturity_note": "The Batch shape is PAI's documented guide definition; no end-to-end Batch run is recorded yet.",
+        "maturity_note": "Ran live through EDH on AWS Batch (2026-12-21) with the G1 smoke and full presets and the UR10 reach task; EKS and local runs not tested live.",
         "preset_notes": {
           "smoke": "Proves the training path and uploads a small checkpoint."
         },
@@ -3099,9 +3158,9 @@
       "tag": "arena-g1-velocity"
     },
     "cosmos3-job": {
-      "python": "python3",
-      "repository": "{project}/cosmos3-job",
-      "tag_pattern": "^nano-[0-9a-f]{12}$"
+      "python": "/usr/bin/python3",
+      "repository": "{project}/cosmos3",
+      "tag_pattern": "^cosmos3-job-[0-9a-f]{12}$"
     },
     "gr00t-training-n16": {
       "python": "/usr/bin/python3",
@@ -3330,7 +3389,7 @@
   "sources": [
     {
       "path": "edh-on-aws/catalog/catalog.yaml",
-      "sha256": "a21215ab78f8be908bc2678ae85cc41556d88cb98cc414b87b142a7be0a3cb43"
+      "sha256": "e756922d04b5ec75a341d28b49afc5c4d72cef932d21f8ac880e182b7bc4ba3c"
     },
     {
       "path": "edh-on-aws/catalog/entries/arena-g1-dex3-eval.yaml",
@@ -3338,7 +3397,7 @@
     },
     {
       "path": "edh-on-aws/catalog/entries/arena-g1-velocity-eval.yaml",
-      "sha256": "5060da8f97a4c8f860a96e486cd4e0bef8881d20689b6ee71227c09253fd4460"
+      "sha256": "3976d9a5506af161d696b841cdb6eedd172d2a12427c8a1ad3db6baeb648b777"
     },
     {
       "path": "edh-on-aws/catalog/entries/arena-smoke.yaml",
@@ -3346,7 +3405,7 @@
     },
     {
       "path": "edh-on-aws/catalog/entries/cosmos3-nano-generate.yaml",
-      "sha256": "9422e139b9709c4c2666547b7866cb27f5c9aa3f79cd93103ebfe5d610335ee9"
+      "sha256": "a0bbc55036d7cfb913244fc3901db82823bc5985dc2cc7218aae6c7471bfd35a"
     },
     {
       "path": "edh-on-aws/catalog/entries/gpu-check-gr00t.yaml",
@@ -3366,11 +3425,11 @@
     },
     {
       "path": "edh-on-aws/catalog/entries/gr00t-n17-finetune.yaml",
-      "sha256": "fd991e590a1244365546ac3dda276e2fc70edc9c43493e95a5fa2829a87f1a24"
+      "sha256": "f28a605a912bd9028f078a67908c7e1b6c99cb7d8b927112f2d95f2ab125b646"
     },
     {
       "path": "edh-on-aws/catalog/entries/isaac-lab-ppo.yaml",
-      "sha256": "626b1986cc77b0791442a22d1840e330f7088e156a0c37d2489bb8f3d9af8a5a"
+      "sha256": "5091613418f45f0085db49de967e19b84c7554c25eb74f72f2d85067b5eaa586"
     },
     {
       "path": "edh-on-aws/catalog/pipelines/g1-velocity-train-eval.yaml",

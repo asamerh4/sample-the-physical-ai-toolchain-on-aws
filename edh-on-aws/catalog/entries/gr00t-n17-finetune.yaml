@@ -7,7 +7,7 @@ summary: Fine-tunes NVIDIA GR00T N1.7 on a LeRobot v2 dataset with the image's B
 family: gr00t
 category: training
 maturity: preview
-maturity_note: PAI's own 15-step smoke ran on AWS Batch as a raw submission outside the catalog; this shape (job role, digest, run contract, shared memory) is not yet run.
+maturity_note: The 15-step smoke ran live through EDH on AWS Batch (2026-12-21) with the Hugging Face token mapped; the full fine-tune is not tested live.
 enabled_by_default: true
 image: {key: gr00t-training-n17, contract: v1}
 entrypoint: {cmd: [batch-train]}            # the dispatcher matches the basename of $1
@@ -70,7 +70,7 @@ rules:
   - {rule: divisible, setting: batch_size, by: gpus, message: "--batch-size must be divisible by the GPU count."}
   - {rule: requires-gpus, setting: tune_visual, equals: true, min: 4, message: "--tune-visual needs 4 GPUs - use gr00t-n17-finetune-4gpu."}
 presets:
-  smoke: {settings: {max_steps: 15, batch_size: 2, grad_accum_steps: 8}, max_runtime: 1h, expected: {duration: 8m, source: documented}, note: "The validated 15-step run: about 30 minutes end to end, most of it capacity wait and a 22.6 GB pull."}
+  smoke: {settings: {max_steps: 15, batch_size: 2, grad_accum_steps: 8}, max_runtime: 1h, expected: {duration: 8m, source: documented}, note: "The 15-step run took about 17 minutes end to end on 2026-12-21: about 1 minute waiting for capacity, 8.5 minutes pulling the image, 7 minutes running."}
   full: {settings: {max_steps: 5000}, max_runtime: 14h, expected: {duration: 12h, source: inferred}}
 default_preset: smoke
 portal_preset: smoke

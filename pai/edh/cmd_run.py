@@ -1360,6 +1360,12 @@ def bind_inputs(ctx, out, settings, client, catalog: Catalog, entry: Entry, raw:
             if _PLACEHOLDER.match(default):
                 deployed = deployed_env.get(str(spec.get("env") or ""))
                 value = deployed if deployed and not _PLACEHOLDER.match(deployed) else None
+                if value is None and state is not None and state.backend == "eks" and state.ready:
+                    # The EKS front door holds the deployment's value: its admission policy sets the profile's
+                    # default for a variable the Job leaves out, so the run takes it without the CLI seeing it.
+                    bound[key] = {"uri": None, "from_run": None, "kind": (spec.get("kinds") or [None])[0],
+                                  "env": {}, "default": "deployment"}
+                    continue
             else:
                 value = default
         if value is None:
@@ -1391,7 +1397,7 @@ def bind_inputs(ctx, out, settings, client, catalog: Catalog, entry: Entry, raw:
         bound[key] = {"uri": uri, "from_run": source, "kind": (spec.get("kinds") or [None])[0],
                       "env": _input_env(spec, uri)}
     for rule in entry.rules:
-        if rule.get("rule") == "same-bucket" and rule.get("input") in bound:
+        if rule.get("rule") == "same-bucket" and (bound.get(rule.get("input")) or {}).get("uri"):
             bucket = (split_s3(bound[rule["input"]]["uri"]) or ("",))[0]
             if outputs and bucket != outputs:
                 raise BatchFailure(EXIT_USAGE, rule.get("message") or f"{rule['input']} must be in the outputs bucket")
@@ -1674,7 +1680,8 @@ def make_record(plan: Plan, settings, client) -> dict:
     record = {
         "schema": RUN_SCHEMA, "run_id": plan.run_id, "label": plan.label, "entry": plan.entry.ref(),
         "preset": plan.preset, "settings": dict(plan.values),
-        "inputs": {k: {"uri": v["uri"], "from_run": v["from_run"], "kind": v["kind"]} for k, v in plan.inputs.items()},
+        "inputs": {k: {"uri": v["uri"], "from_run": v["from_run"], "kind": v["kind"],
+                       **({"default": v["default"]} if v.get("default") else {})} for k, v in plan.inputs.items()},
         "parents": list(plan.parents), "rerun_of": plan.rerun_of, "pipeline": None,
         "backend": {"kind": plan.backend, "queue": state.detail.get("queue"),
                     "definition_arn": state.detail.get("definition_arn"), "revision": state.detail.get("revision"),
@@ -1730,7 +1737,8 @@ def summary_lines(plan: Plan, settings, states: Mapping | None = None) -> list:
         lines.append(f"settings  {shown}")
     for key, item in plan.inputs.items():
         origin = f" (run {item['from_run']})" if item.get("from_run") else ""
-        lines.append(f"input     {setting_flag(key, entry.inputs[key])} {item['uri']}{origin}")
+        value = item["uri"] or "the deployment's default (the EKS front door sets it)"
+        lines.append(f"input     {setting_flag(key, entry.inputs[key])} {value}{origin}")
     if plan.dependencies:
         lines.append(f"after     {', '.join(plan.dependencies)}")
     lines.append(f"runtime   max {human_duration(plan.max_runtime_s)} (+ up to {human_duration(entry.startup_s)} "

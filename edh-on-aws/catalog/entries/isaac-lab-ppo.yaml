@@ -7,7 +7,7 @@ summary: Trains a locomotion policy with Isaac Lab reinforcement learning (rsl_r
 family: isaac-lab
 category: training
 maturity: preview
-maturity_note: The Batch shape is PAI's documented guide definition; no end-to-end Batch run is recorded yet.
+maturity_note: Ran live through EDH on AWS Batch (2026-12-21) with the G1 smoke and full presets and the UR10 reach task; EKS and local runs not tested live.
 enabled_by_default: true
 image: {key: isaac-lab, contract: v1}
 entrypoint: {cmd: [batch-train]}            # on PATH; the image ENTRYPOINT is empty

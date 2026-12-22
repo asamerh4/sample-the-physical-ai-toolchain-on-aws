@@ -269,7 +269,7 @@
         },
         {
           "name": "PAI_EDH_TIMEOUT_SECONDS",
-          "value": "2700"
+          "value": "3600"
         },
         {
           "name": "PROMPT",
@@ -280,12 +280,16 @@
           "value": "100"
         },
         {
+          "name": "NUM_INFERENCE_STEPS",
+          "value": "35"
+        },
+        {
           "name": "INPUT_S3_URI",
           "value": "s3://example-datasets-bucket/groot-data/clip.mp4"
         }
       ]
     },
-    "max_runtime_s": 2700,
+    "max_runtime_s": 3600,
     "preset": "default",
     "run_id": "cosmos3-nano-generate-261218-091205-0a1b"
   },

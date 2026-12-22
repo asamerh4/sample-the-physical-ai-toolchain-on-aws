@@ -757,3 +757,63 @@ run "builtin_lock_parity" {
     error_message = "Every entry must carry the compiler's derived values: ${join(", ", local.catalog_underived)}."
   }
 }
+
+# ------------------------------------------------------------------------- Cosmos 3 Nano weights build (opt-in)
+
+run "cosmos3_weights_build_is_off_by_default" {
+  command         = plan
+  expect_failures = [check.op_n1_cidr_associated, check.op_i1_guardrail_attached, check.op_c1_portal_certificate, check.catalog_hints, check.catalog_input_defaults]
+
+  assert {
+    condition     = length(aws_codebuild_project.cosmos3_weights) == 0 && length(aws_iam_role.cosmos3_weights) == 0 && output.cosmos3_weights_start_command == null
+    error_message = "The weights build exists only with cosmos3_weights_build = true."
+  }
+}
+
+run "cosmos3_weights_build_reads_one_secret_and_writes_one_prefix" {
+  command         = plan
+  expect_failures = [check.op_n1_cidr_associated, check.op_i1_guardrail_attached, check.op_c1_portal_certificate, check.catalog_input_defaults]
+
+  variables {
+    cosmos3_weights_build = true
+    catalog_secrets       = { hf-token = "arn:aws:secretsmanager:us-east-1:111122223333:secret:physical-ai/hf-token-AbCdEf" }
+  }
+
+  assert {
+    condition = (
+      length(jsondecode(aws_iam_role_policy.cosmos3_weights[0].policy).Statement) == 3 &&
+      one([for s in jsondecode(aws_iam_role_policy.cosmos3_weights[0].policy).Statement : s.Resource if s.Sid == "ReadTheHuggingFaceToken"]) == "arn:aws:secretsmanager:us-east-1:111122223333:secret:physical-ai/hf-token-AbCdEf" &&
+      one([for s in jsondecode(aws_iam_role_policy.cosmos3_weights[0].policy).Statement : s.Resource if s.Sid == "WriteTheBundle"]) == "arn:aws:s3:::physical-ai-dev-datasets-111122223333/cosmos3-assets/archives/*" &&
+      !strcontains(aws_iam_role_policy.cosmos3_weights[0].policy, "Delete") &&
+      !strcontains(aws_iam_role_policy.cosmos3_weights[0].policy, "s3:ListBucket") &&
+      !strcontains(aws_iam_role_policy.cosmos3_weights[0].policy, "\"*\"")
+    )
+    error_message = "The build role reads exactly the token secret and writes only objects under cosmos3-assets/archives/ (no delete, no listing, no wildcard resource)."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_iam_role.cosmos3_weights[0].assume_role_policy).Statement[0].Principal.Service == "codebuild.amazonaws.com" &&
+      jsondecode(aws_iam_role.cosmos3_weights[0].assume_role_policy).Statement[0].Condition.ArnLike["aws:SourceArn"] == "arn:aws:codebuild:us-east-1:111122223333:project/physical-ai-dev-cosmos3-weights" &&
+      aws_iam_role.cosmos3_weights[0].tags["pai:protected"] == "true"
+    )
+    error_message = "Only this CodeBuild project may assume the role, and the role carries the guardrail tag."
+  }
+  assert {
+    condition = (
+      aws_codebuild_project.cosmos3_weights[0].source[0].type == "NO_SOURCE" &&
+      strcontains(aws_codebuild_project.cosmos3_weights[0].source[0].buildspec, "--require-hashes") &&
+      { for v in aws_codebuild_project.cosmos3_weights[0].environment[0].environment_variable : v.name => v.value }["COSMOS3_STAGE_S3_PREFIX"] == "s3://physical-ai-dev-datasets-111122223333/cosmos3-assets/archives" &&
+      aws_codebuild_project.cosmos3_weights[0].environment[0].privileged_mode != true
+    )
+    error_message = "The build carries its files in the buildspec, installs only hashed packages, writes to the archive prefix and is not privileged."
+  }
+}
+
+run "cosmos3_weights_build_needs_the_token" {
+  command         = plan
+  expect_failures = [aws_iam_role.cosmos3_weights, check.op_n1_cidr_associated, check.op_i1_guardrail_attached, check.op_c1_portal_certificate, check.catalog_hints, check.catalog_input_defaults]
+
+  variables {
+    cosmos3_weights_build = true
+  }
+}

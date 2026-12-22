@@ -66,7 +66,7 @@
     "local": {
       "backend": "local",
       "detail": "this entry cannot run on this machine yet",
-      "fix": "66 episodes in 191 s on a workstation; no Batch run recorded yet.",
+      "fix": "Ran live through EDH on AWS Batch (2026-12-21) on a 1500-iteration G1 policy (success rate 1.0 in all four Arena runs); it writes no run record yet.",
       "reason": "unsupported",
       "state": "-"
     }

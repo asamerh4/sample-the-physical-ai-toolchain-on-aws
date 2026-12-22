@@ -7,7 +7,7 @@ summary: Scores an Isaac Lab G1 velocity policy in Isaac Lab Arena (four runs - 
 family: arena
 category: evaluation
 maturity: preview
-maturity_note: 66 episodes in 191 s on a workstation; no Batch run recorded yet.
+maturity_note: Ran live through EDH on AWS Batch (2026-12-21) on a 1500-iteration G1 policy (success rate 1.0 in all four Arena runs); it writes no run record yet.
 enabled_by_default: true
 # Without RESULTS_PREFIX the script uploads to arena-results/<job id>, which the entry role may not write, so the
 # entry needs the run contract (it renders RESULTS_PREFIX); without the layer the deployment skips it.

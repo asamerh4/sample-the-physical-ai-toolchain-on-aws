@@ -49,7 +49,7 @@ OFF_BY_DEFAULT = {"gr00t-n17-finetune-4gpu", "gr00t-n16-finetune", "arena-g1-dex
 MATURITY = {"gpu-check": "preview", "gpu-check-gr00t": "preview", "isaac-lab-ppo": "preview",
             "gr00t-n17-finetune": "preview", "gr00t-n17-finetune-4gpu": "experimental",
             "gr00t-n16-finetune": "experimental", "arena-g1-velocity-eval": "preview",
-            "arena-g1-dex3-eval": "needs-change", "arena-smoke": "preview", "cosmos3-nano-generate": "needs-change"}
+            "arena-g1-dex3-eval": "needs-change", "arena-smoke": "preview", "cosmos3-nano-generate": "experimental"}
 
 
 # ---------------------------------------------------------------------------------------------------- helpers

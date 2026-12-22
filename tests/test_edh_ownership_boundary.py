@@ -430,11 +430,14 @@ def test_edh_infra_creates_its_guardrail_unattached():
     unit = load_unit(REPO / EDH_INFRA_ROOT)
     policies = [b for b in unit.blocks if b.kind == "resource" and b.labels[0] == "aws_iam_policy"]
     assert any(b.labels[1] == "guardrail" for b in policies)
-    # The only attachment in this root is the inline policy of each catalog job role, a role this root creates;
-    # every policy meant for EDH's roles stays unattached (the one-time setup attaches it).
+    # The only attachments in this root are inline policies of roles this root creates (each catalog job role, and
+    # the opt-in Cosmos weights build); every policy meant for EDH's roles stays unattached (the one-time setup
+    # attaches it).
     attachments = [b for b in unit.blocks if b.kind == "resource" and b.labels[0] in IAM_ATTACH_TYPES]
-    assert [b.labels for b in attachments] == [["aws_iam_role_policy", "catalog_job"]]
-    assert _owned(attachments[0].attrs.get("role", ""), unit, ("aws_iam_role",), attachments[0])
+    assert sorted(b.labels for b in attachments) == [["aws_iam_role_policy", "catalog_job"],
+                                                      ["aws_iam_role_policy", "cosmos3_weights"]]
+    for attachment in attachments:
+        assert _owned(attachment.attrs.get("role", ""), unit, ("aws_iam_role",), attachment)
 
 
 def test_edh_infra_creates_every_policy_for_edh_roles_and_users_unattached():
