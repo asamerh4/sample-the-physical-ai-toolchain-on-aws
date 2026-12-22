@@ -1,71 +1,105 @@
 # The pai CLI on every EDH desktop (shared `/apps`, environment modules)
 
-PAI maintainers install the `pai` CLI and the PAI Python environments once into EDH's shared `/apps`
-file system. Every EDH desktop then has them, with nothing to install per user.
+Status (2026-12-21): [not tested live](../README.md#validation-status). Nothing on this page has run on a live
+cluster yet.
 
-**Users, on any EDH desktop:**
+> **Optional.** You do not need this to start. Run `pai` on your own computer. On a desktop, the `pai` stage of
+> `pai edh desktop install` already puts a CLI in `/opt/pai/cli/<commit>-<revision>`, with the shim
+> `/usr/local/bin/pai` ([PAI desktop software](../desktop/README.md#setup-stages)).
+
+What you get: one shared copy of the `pai` CLI in `/apps`, the folder that EDH (Engineering Development Hub) shares
+with every desktop of the cluster. Desktops of each platform that you sync load it with `module load pai`, with
+nothing to install on each desktop.
+
+It helps in three cases:
+
+- desktops that cannot run the PAI install, which needs Ubuntu 24.04 on x86_64, such as Amazon Linux 2023 desktops;
+- a team that wants one maintained `pai` version for everyone;
+- the Isaac Lab Arena evaluation CLI, which comes as its own module, `pai-arena`.
+
+## Use it on a desktop
+
+Environment modules are a tool that adds software to your shell with `module load`. On a desktop without the PAI
+install, run:
 
 ```bash
-module load pai          # or, without environment modules: . /apps/pai/current/activate
-pai edh login            # once; the CLI keeps and renews your token
+# not tested live
+module use /apps/pai/modulefiles
+module load pai
+pai edh login
 ```
 
-`module load pai` picks the default version. The EDH settings of the cluster (cluster id, portal URL, TLS pin or
-CA bundle) come with it, so `pai edh login` asks only for your user name and password. If `module` does not find
-`pai`, run `module use /apps/pai/modulefiles` once, or ask for `z90-pai-modules.sh` (below) in the desktop image.
+`module load pai` picks the default version. The cluster's EDH settings come with it, so `pai edh login` asks only
+for your user name and password. `module use` lasts for the current shell. Without environment modules, run
+`. /apps/pai/current/activate` instead of the two `module` lines.
+
+On a desktop with the PAI install, `pai` is already on your PATH. To use the shared copy there instead, run
+`. /apps/pai/current/activate`.
 
 ## One-time setup (an EDH administrator)
 
-Create the shared folder for the PAI maintainers' directory group (here `pai-image-owners`), with the setgid bit
-so that everything below it keeps that group:
+Create the shared folder once, on any desktop of the cluster. In EDH, `sudo` on a desktop needs EDH administrator
+rights. Give the folder to the group of the people who publish versions, here `pai-image-owners`, an optional group
+of runbook step OP-C6. It is the same group as for [image bakes](../images/pai-isaacsim6/README.md#permissions). The
+setgid bit (`2775`) keeps that group on everything below the folder.
 
 ```bash
-sudo install -d -m 2775 -g pai-image-owners /apps/pai
+sudo install -d -m 2775 -g pai-image-owners /apps/pai     # not tested live
 ```
 
-That is the only EDH-side step. Optionally, add [`z90-pai-modules.sh`](z90-pai-modules.sh) to `/etc/profile.d/`
-in desktop images, so `module load pai` works without `module use`. Desktops need the
-`environment-modules` package (or Lmod) for `module`; the `activate` script works without it.
+That is the only step that needs administrator rights. Two optional details:
+
+- `module` needs the `environment-modules` package or Lmod. The PAI install's base stage adds `environment-modules`.
+  The `activate` script needs neither.
+- [`z90-pai-modules.sh`](z90-pai-modules.sh) in `/etc/profile.d/` lets `module load pai` find the module without
+  `module use`. For one user, append it to `~/.bashrc`. The PAI install writes its own `z90-pai-modules.sh`, which
+  adds `/apps/pai/modulefiles` when that folder exists at install time.
 
 ## Sync a version (PAI maintainer)
 
-On an EDH desktop, as yourself (never as root), from a PAI checkout at the commit you want to publish:
+Run it on a desktop, as yourself, never as root. You need to be in the group above, which may write to `/apps/pai`.
+Use a PAI checkout without uncommitted changes, at the commit you want to publish.
 
 ```bash
-edh-on-aws/env/pai-env-sync.sh           # one command, also on a desktop without pai installed
-pai edh env sync                         # the same, when pai is already installed
+# not tested live
 pai edh env sync --dry-run               # the plan only
+pai edh env sync                         # install the checkout's commit
 pai edh env status --verify              # versions, platforms, default; checks this desktop's environment
 ```
 
-`sync` installs the checkout's commit as one version, `<pai version>-<short commit>`:
+On a desktop without `pai`, run `edh-on-aws/env/pai-env-sync.sh` instead of `pai edh env sync`. It takes the same
+options.
 
-| Path | What |
+`sync` installs the checkout's commit as one version, named `<pai version>-<short commit>`. At the end, it prints a
+line such as `installed: pai <version> for <platform> in /apps/pai/<version>`, the default version, and the two lines
+that users run. `status --verify` exits 9 when a check fails.
+
+| Path | What it holds |
 |---|---|
-| `/apps/pai/<version>/src/` | The repository at that commit (`git archive`), with the cluster's EDH settings in its `config.json` |
-| `/apps/pai/<version>/<platform>/envs/pai/` | A Python environment with the `pai` CLI, per desktop platform (for example `ubuntu24.04-x86_64`) |
-| `/apps/pai/<version>/<platform>/manifest.json` | Written last: commit, Python, packages (`envs/<env>/pai-freeze.txt`) |
-| `/apps/pai/<version>/activate` | For desktops without environment modules |
-| `/apps/pai/modulefiles/pai/<version>` | The environment module (Tcl; Environment Modules and Lmod) |
-| `/apps/pai/current`, `modulefiles/pai/.version` | The default version |
+| `/apps/pai/<version>/src/` | The repository at that commit, with the cluster's EDH settings in its `config.json` |
+| `/apps/pai/<version>/<platform>/envs/pai/` | The Python environment with `pai`, per platform, for example `ubuntu24.04-x86_64` |
+| `/apps/pai/modulefiles/pai/<version>` | The environment module, for Environment Modules and Lmod |
+| `/apps/pai/current` | The default version |
 
-- **Platforms.** A virtual environment works only on the operating system it was built on. Run `sync` once on a
-  desktop of each platform your desktops use (Ubuntu 24.04 and Amazon Linux 2023 desktops are two platforms).
-  Or build once on a conda-forge Python with `--conda <conda or mamba>`: a `conda-<machine>` environment serves
-  every Linux platform of that machine type.
-- **Default version.** It moves to a new version once that version is installed for every platform synced
-  before, so no desktop platform is left without it. `--set-default` moves it now, `--no-set-default` keeps it.
-- **Versions are immutable.** A version is one commit; `sync` refuses a checkout with uncommitted changes, and a
-  second `sync` of the same commit and platform changes nothing. `--prune` removes versions beyond the newest two
-  (N and N-1) and the default; desktops still using a removed version lose it, so it asks first.
-- **Reproducible.** `--constraints /apps/pai/<version>/<platform>/envs/pai/pai-freeze.txt` rebuilds the same
-  package versions elsewhere.
-- **More environments.** [`environments.json`](environments.json) lists them. `--env pai-arena` adds the Isaac
-  Lab Arena evaluation CLI (`module load pai-arena`).
-- **What it never writes.** User names, tokens, passwords or AWS profiles. The shared `config.json` gets only the
-  cluster id, portal URL, TLS pin or a copy of the CA bundle, and the Region, taken from your own settings
-  (`--no-edh-settings` skips them).
+- **One platform per sync.** A Python environment runs only on the operating system it was built on, so sync on a
+  desktop of each platform. `--conda <conda or mamba>` builds one environment for every Linux platform of that CPU
+  type.
+- **The default version** moves once the new version exists for every platform synced before. `--set-default` moves
+  it now, and `--no-set-default` keeps it.
+- **Versions never change.** One version is one commit, and a second sync on the same platform installs nothing.
+  `--prune` removes all versions except the newest two and the default, after it asks.
+- **Settings, never secrets.** The shared `config.json` gets the cluster id, portal URL, TLS pin or CA bundle, and
+  Region from your settings, unless you pass `--no-edh-settings`. It never gets user names, tokens, passwords or AWS
+  profiles.
+- **More environments.** [`environments.json`](environments.json) lists them. `--env pai-arena` adds the Isaac Lab
+  Arena evaluation CLI.
 
-Maintainers need Python 3.10 or newer with `venv` on the desktop (Ubuntu 24.04: `python3-venv`; Amazon Linux 2023:
-`python3.11`) and pip access to PyPI (or `PIP_INDEX_URL`). `sync` takes a lock, so two maintainers cannot
-write at the same time. If a sync is interrupted, the next one cleans up and starts that platform again.
+You need Python 3.10 or newer with `venv`. The PAI install's base stage adds `python3.12-venv`; on Amazon Linux 2023,
+it is the `python3.11` package. You also need pip access to PyPI, or `PIP_INDEX_URL`. A lock stops two syncs at once,
+and the next sync cleans up after an interrupted one.
+
+## Next
+
+- [Get a GPU desktop with Isaac Sim and Isaac Lab](../docs/gpu-desktop.md)
+- [PAI desktop software: the install's stages](../desktop/README.md)
+- [Bake a desktop image (optional)](../images/pai-isaacsim6/README.md)

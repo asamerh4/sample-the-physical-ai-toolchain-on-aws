@@ -101,13 +101,17 @@ terraform apply \
 ```
 
 `eks_endpoint_public_access_cidrs` is required with `enable_eks_cluster=true`. `[]` keeps the cluster API on its
-private endpoint only: run Terraform, `kubectl` and Helm from inside the VPC (a workstation in the VPC with its
-security group in `eks_cluster_api_ingress_security_group_ids`, a VPN, or a CI runner in the VPC). Otherwise list
-your administrators' CIDRs, for example `-var='eks_endpoint_public_access_cidrs=["<your CIDR>/32"]'`; `0.0.0.0/0`
-and `::/0` are refused. Before this change the public endpoint was open to every address.
+private endpoint only, so run Terraform, `kubectl` and Helm from inside the VPC. For example, use a workstation
+whose security group is in `eks_cluster_api_ingress_security_group_ids`, a VPN, or a CI runner in the VPC.
+Otherwise list your administrators' CIDRs, for example `-var='eks_endpoint_public_access_cidrs=["<your CIDR>/32"]'`;
+`0.0.0.0/0` and `::/0` are refused.
 
-The default Kubernetes version is 1.37 (cluster-autoscaler chart 9.61.0). EKS upgrades one minor version at a time:
-an existing cluster pins `eks_kubernetes_version` to its current version and steps up one version per apply.
+The default Kubernetes version is 1.37 (cluster-autoscaler chart 9.61.0). EKS upgrades one minor version at a time.
+For an existing cluster, pin `eks_kubernetes_version` to its current version, then step up one version per apply.
+
+To run EDH (Engineering Development Hub) jobs on this cluster, this root also takes `eks_edh_node_groups` and
+`edh_cluster_ids`. The role that runs Terraform must be in `eks_admin_principal_arns`, because this root gives the
+cluster's creator no access. See [Run jobs on your Amazon EKS cluster](../edh-on-aws/docs/run-on-eks.md).
 
 This creates:
 - The EKS control plane + OIDC provider

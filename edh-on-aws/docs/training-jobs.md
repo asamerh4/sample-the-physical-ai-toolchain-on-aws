@@ -1,279 +1,293 @@
-# Run PAI training through EDH
+# Train and evaluate on AWS with your EDH sign-in
 
-This is the developer guide for engineers who run PAI training and evaluation jobs through EDH: from a laptop or an
-EDH desktop, with your EDH sign-in, on PAI's AWS Batch compute (the Batch front door) or on a PAI EKS cluster (the
-EKS front door), or on your own desktop's GPU (`--local`). Every job is an entry of the PAI **job catalog**
-([`edh-on-aws/catalog/`](../catalog/)): a reviewed recipe with typed settings, presets, a time limit and its outputs.
-EDH records you as the owner of every job and shows you only your own jobs.
+Status (2026-12-21): partly tested live ([validation status](../README.md#validation-status)). Runs on AWS Batch
+are tested live. The EDH portal, local runs and pipelines are not tested live.
 
-Before this guide: an account and `pai edh login` ([onboarding.md](onboarding.md)), and a team whose PAI
-administrator deployed the front door ([one-time setup](one-time-setup.md#batch-front-door-and-the-job-catalog)).
+## What you get
 
-## Your first job in three commands
+You run ready-made GPU jobs on AWS Batch with only your EDH sign-in. Your first job takes about 10 minutes and costs
+less than $1 at list prices.
 
-```bash
-pai edh catalog                      # what you can run here, where, and what a smoke run costs
-pai edh run gpu-check --watch        # a 1-GPU job through EDH; exit 0 when it succeeded
-pai edh runs show @last              # the run: state, settings, outputs, logs
-```
+## Words on this page
 
-`pai edh run <entry>` without a preset uses the entry's default preset, usually a short smoke run. It prints the
-plan (entry, backend, preset, settings, time limit, price per hour and the expected and maximum cost) and asks before
-it submits; `--yes` skips the question, `--dry-run` prints the exact EDH request and submits nothing.
+- **EDH** (Engineering Development Hub) is the portal in your AWS account that gives you GPU desktops and runs your
+  jobs. EDH records you as the owner of every job and shows you only your own jobs.
+- The **job catalog** holds the ready-made jobs. An **entry** is one job. A **preset** is its size: `smoke` is a
+  short test, `full` is the real run.
+- A **backend** is the service that runs a job: AWS Batch, or your own Amazon EKS cluster.
+- A **run id** is the name of one run. pai prints it when the run starts.
 
-## What can I run here?
+## Before you start
 
-`pai edh catalog` lists every entry with its state on each backend:
+- You can sign in: [README Start here](../README.md#start-here).
+- Training through EDH is set up on your cluster. When you work alone, you did that in
+  [Turn on training through EDH](one-time-setup.md#turn-on-training-through-edh).
+- AWS credentials are optional. [What works with which identity](#what-works-with-which-identity) lists the few
+  tasks that need them.
 
-| State | Meaning |
-|---|---|
-| `ready` | Deployed and visible to you: `pai edh run` submits it |
-| `ready (drift)` | Deployed from another catalog version than your checkout: it runs; `--require-current` refuses it |
-| `ready (legacy)` | Deployed without the run contract: it runs, but without run records, status or failure outputs |
-| `not-deployed` | The PAI administrator has not deployed it; the reason and the fix are shown |
-| `not-visible` | Deployed, but EDH does not show it to you (visibility tag, allow-list) |
-| `disabled` | The queue or definition is switched off |
-| `not-allowed` | A feature flag or your token's scope stops it (`pai edh login` refreshes the scope) |
-| `unreachable` | EDH could not list the backend; try later |
+## Your first job
 
-`pai edh catalog show <entry>` shows the settings, presets, inputs and outputs, and `--portal` the values for the
-EDH portal's form. The built-in entries:
+These four steps run the GPU check. For any other entry, follow its
+[step-by-step tutorial](tutorials/README.md).
 
-| Entry | What it does | GPUs | Backends | On by default |
-|---|---|---|---|---|
-| `gpu-check` | Proves the whole path in about ten minutes (token, visibility, submit policy, compute, image pull, GPU) | 1 | Batch, EKS, local | yes |
-| `gpu-check-gr00t` | The GPU check on the GR00T compute environment | 1 | Batch, local | yes |
-| `isaac-lab-ppo` | Trains a locomotion policy with Isaac Lab reinforcement learning (rsl_rl PPO) in headless Isaac Sim | 1 | Batch, EKS, local | yes |
-| `arena-g1-velocity-eval` | Scores an Isaac Lab G1 velocity policy in Isaac Lab Arena and uploads the report | 1 | Batch, EKS | yes |
-| `arena-smoke` | One zero-action Arena episode with cameras: proves Isaac Sim rendering on the compute | 1 | Batch, EKS, local | yes |
-| `gr00t-n17-finetune` | Fine-tunes NVIDIA GR00T N1.7 on a LeRobot v2 dataset, offline from staged model archives | 1 | Batch, EKS, local | yes |
-| `gr00t-n17-finetune-4gpu` | The N1.7 fine-tune on one 4-GPU instance | 4 | Batch, EKS | no (experimental) |
-| `gr00t-n16-finetune` | Fine-tunes GR00T N1.6 on a UR3 dataset | 1 | Batch, EKS, local | no (experimental) |
-| `arena-g1-dex3-eval` | Scores a GR00T N1.7 g1_dex3 checkpoint in the Arena G1 blue-box task | 1 | Batch, EKS, local | no (needs an image change) |
-| `cosmos3-nano-generate` | Cosmos 3 Nano video-to-video generation of one clip | 1 | EKS, local | no (needs an image change) |
+1. See what you can run here.
 
-Entries that are off by default are deployed only when the PAI administrator lists them in `catalog_enabled`; a
-team can add its own entries with an overlay ([`catalog/README.md`](../catalog/README.md)).
+   ```bash
+   pai edh catalog    # tested live
+   ```
 
-## Examples per entry
+   It lists the entries that are on, with their state on each backend, the expected cost of a default run and
+   their maturity. The row of `gpu-check` reads `ready` under BATCH.
 
-```bash
-# GPU check: the first job on a new cluster, on Batch, EKS or this desktop
-pai edh run gpu-check --watch
-pai edh run gpu-check --backend eks --watch
-pai edh run gpu-check-gr00t --watch                 # accounts with GR00T but without Isaac Lab
+2. Preview the job. A dry run shows the plan and submits nothing.
 
-# Isaac Lab PPO: smoke (10 iterations, 256 environments), then a full run
-pai edh run isaac-lab-ppo --watch
-pai edh run isaac-lab-ppo --preset full --max-iterations 3000 --num-envs 4096 --watch
-pai edh run isaac-lab-ppo --task Isaac-Velocity-Rough-G1-v0 --framework skrl
+   ```bash
+   pai edh run gpu-check --dry-run    # tested live
+   ```
 
-# Arena: score the checkpoint of a PPO run (a run id, or @last:<entry>)
-pai edh run arena-g1-velocity-eval --checkpoint @last:isaac-lab-ppo --watch
-pai edh run arena-smoke --watch
+   The plan names the entry, where it runs, the image, the time limit, the price per hour, and the expected and
+   maximum cost. It ends with the exact request that pai would send to EDH.
 
-# GR00T N1.7: smoke (15 steps), then a full fine-tune on your dataset
-pai edh run gr00t-n17-finetune --watch
-pai edh run gr00t-n17-finetune --preset full --dataset s3://<datasets bucket>/<prefix>/ --max-steps 5000
-pai edh run gr00t-n17-finetune-4gpu --preset full --tune-visual true          # when deployed
+3. Run the job and follow it to the end.
 
-# GR00T N1.6 and the Dex3 evaluation (when deployed)
-pai edh run gr00t-n16-finetune --dataset s3://<datasets bucket>/<prefix>/
-pai edh run arena-g1-dex3-eval --checkpoint @last:gr00t-n17-finetune
+   ```bash
+   pai edh run gpu-check --watch    # tested live
+   ```
 
-# Cosmos 3 Nano on the EKS front door (when deployed)
-pai edh run cosmos3-nano-generate --prompt "a robot picks a red cube" --input-clip s3://<bucket>/<clip>.mp4
-```
+   pai asks before it submits; `--yes` skips the question. It prints the run id, then one line per state.
 
-`pai edh run <entry> --help` lists the entry's own settings with their ranges and defaults, and its presets. Settings
-are typed flags (`--max-iterations 3000`); `--set KEY=VALUE` sets any setting or input by its catalog key (for
-scripts). Inputs take an S3 URI or the run id of an earlier run whose outputs have the right kind
-(`--checkpoint <run id>`); a producer that has not finished yet becomes a job dependency (Batch).
+   In the live test, the job waited about 1 minute for a GPU, pulled its image in 7.5 to 8.5 minutes and ran for
+   seconds. The command exited 0. With AWS credentials, pai also prints the result: `GPU NVIDIA L40S, CUDA 12.8`.
 
-## Running an entry
+4. Read the run record: what pai saves about the run.
 
-| You want | Use |
-|---|---|
-| Starting values | `--preset smoke` or `--preset full`; setting flags win over the preset |
-| Another time limit | `--max-runtime 2h` (outputs are uploaded before the limit); above the preset's limit only with `--allow-long`, never above the entry's limit |
-| Another backend | `--backend batch`, `--backend eks` (`--cluster <name>` when several clusters offer the entry), `--local` |
-| Your own run id or a label | `--name my-ppo-1`, `--label "lr sweep 3"` (never confidential: labels are visible to the team) |
-| Start after another run | `--after <run id>` (Batch only) |
-| Only the request | `--dry-run --json --plan-out plan.json`, then `pai edh run --from-plan plan.json --yes` |
+   ```bash
+   pai edh runs show <run id>    # tested live
+   ```
 
-The price comes from the AWS Price List API with your AWS credentials, else from EDH's pricing endpoint with your
-token: expected cost = (expected run time + start-up) × hourly price; the cap = attempts × (time limit + start-up) ×
-hourly price. Prices are On-Demand list prices before discounts.
+   Use the run id that step 3 printed. You see the owner (you), the state, the settings, the outputs with their
+   expiry date and a cost estimate.
 
-Never pass secrets in settings: the values are visible in EDH's job description and logs, and the CLI refuses values
-that look like secrets. Entries that need a secret (a Hugging Face token, for example) read it from AWS Secrets
-Manager through their job role.
+The job also appears on the AWS Batch page of the EDH portal.
 
-## Following a run
+<!-- screenshot: 04-portal-batch-jobs.png -->
+> **Screenshot to come:** The EDH portal's AWS Batch jobs list, with your Succeeded jobs and you as their owner.
 
-```bash
-pai edh runs list                     # your runs, newest first (EDH's listing plus this computer's records)
-pai edh runs watch <run id>           # follow it; Ctrl-C stops watching, never the run
-pai edh runs logs <run id> --follow   # the job's log (CloudWatch with your AWS credentials, else the run records)
-pai edh runs show <run id>            # state, settings, inputs, outputs, timings, exit code
-pai edh runs cancel <run id>          # cancel a queued or running job of yours
-```
+## What you can run
 
-`RUN` may be a run id, `@last` or `@last:<entry>`. With `--watch` the exit code is the run's outcome:
+`pai edh catalog` shows the state of each entry on each backend:
 
-| Exit | Meaning |
-|---|---|
-| 0 | The run succeeded |
-| 10 | The run failed (`error.kind` says how: the workload's exit code, a time limit, a lost job, a dependency) |
-| 130 | You pressed Ctrl-C; nothing was cancelled and the run continues |
-| 2, 3, 4, 6, 7, 8 | Usage, sign-in or scope, not found or not ready, a wait limit, network, conflict (as in the [user guide](user-guide.md#8-scripts-and-agents)) |
+- `ready`: you can run it.
+- `not deployed`: the setup has not deployed it. `pai edh catalog show <entry>` says why.
+- `not-visible`: it is deployed, but EDH does not show it to you.
 
-## Results
+The other states are explained in [Fix a problem](troubleshooting.md#training-job-problems). These are the built-in
+entries:
 
-Every run writes its outputs to `s3://<outputs bucket>/edh-runs/<entry>/<run id>/` (deleted after 14 days unless
-kept), and its record, status and log parts to the team's run-records bucket. `pai edh runs artifacts <run id>`
-lists the outputs and their kinds (`rl-checkpoint`, `gr00t-checkpoint`, `eval-report`, `arena-results`, `video`);
-`pai edh runs keep <run id>` copies the artifacts with a kind, plus the metrics, to the models bucket
-(`edh.runs.modelsBucket`), where they are not deleted. On a desktop without your own AWS identity, the team's
-run-records read grant (bundle step `OP-I4`) lets `runs` read the records.
+| Entry | What it does | Tested live | Tutorial |
+|---|---|---|---|
+| `gpu-check` | Checks the whole path and prints the GPU it got | Yes, on Batch and EKS | [First GPU job](tutorials/first-gpu-job.md) |
+| `gpu-check-gr00t` | The same check on the GR00T compute | Yes | [First GPU job](tutorials/first-gpu-job.md) |
+| `isaac-lab-ppo` | Trains a policy with Isaac Lab reinforcement learning; by default a G1 humanoid learns to walk | Yes: smoke, full and UR10 reach | [G1 walking](tutorials/train-g1-walking.md), [UR10 reach](tutorials/train-ur10-reach.md) |
+| `arena-smoke` | Runs one Isaac Lab Arena episode with cameras, which proves that rendering works | Yes | [Score a G1 in Arena](tutorials/score-g1-in-arena.md) |
+| `arena-g1-velocity-eval` | Scores a G1 walking policy in Isaac Lab Arena | Yes; it writes no run record yet | [Score a G1 in Arena](tutorials/score-g1-in-arena.md) |
+| `gr00t-n17-finetune` | Fine-tunes NVIDIA GR00T N1.7 on your robot demonstrations | Smoke run only | [UR3 arm with GR00T](example-ur3-arm.md) |
+| `gr00t-n17-finetune-4gpu` | The same fine-tune on one 4-GPU instance; off by default | No | None |
+| `gr00t-n16-finetune` | Fine-tunes GR00T N1.6; off by default | No | None |
+| `arena-g1-dex3-eval` | Scores a GR00T G1 Dex3 checkpoint in Arena; off by default, needs an image change | No | None |
+| `cosmos3-nano-generate` | Generates a video clip with Cosmos 3 Nano, on EKS or locally | [See its status](run-on-eks.md#cosmos-video-generation) | None |
 
-## Iterating fast
+An entry that is off by default runs only after you deploy it ([Deploy an entry](#deploy-an-entry)). The catalog
+also chains entries into two pipelines
+([Chain jobs into a pipeline](#chain-jobs-into-a-pipeline-not-tested-live)). To add your own entry, see
+[Bring your own job into the catalog](catalog-onboarding.md).
 
-```bash
-pai edh runs rerun @last --set max_iterations=200          # the same run with one change, a new run id
-pai edh run isaac-lab-ppo --local --max-iterations 50 --mount-source
-pai edh run isaac-lab-ppo --local --dry-run                # the exact container command, starts nothing
-pai edh runs rerun @last --local --set max_iterations=200
-```
+## Follow a run and get its results
 
-`--local` runs the entry on this machine's GPU with rootless Podman (Docker as a fallback): the same image digest,
-command and environment as the deployed Batch definition, with the outputs in `~/pai-runs/<run id>/`
-(`edh.runs.localDir`, or `--out DIR`) instead of S3.
+| You want to | Command | Needs AWS credentials |
+|---|---|---|
+| List your runs of the last 7 days | `pai edh runs list` | No |
+| Follow a run to its end | `pai edh runs watch <run id>` | No |
+| See state, settings and outputs | `pai edh runs show <run id>` | No, except for the result line |
+| Read the end of the log | `pai edh runs logs <run id> --tail 50` | Yes |
+| List the outputs | `pai edh runs artifacts <run id>` | Yes |
+| Download some outputs | `pai edh runs artifacts <run id> --include '*.json' --download <folder>` | Yes |
+| Cancel a run | `pai edh runs cancel <run id>` | No |
 
-- From the deployment it takes the image digest and the deploy-time constants (Region, archives); without an EDH
-  sign-in, or for an entry that is not deployed, it uses the catalog's image tag in ECR with your AWS credentials,
-  and runs only entries whose constants need nothing but the Region.
-- The container gets the settings, constants and inputs by name, never on a command line. It never gets the EDH
-  token, AWS credentials (unless `--aws-profile NAME`, which mounts `~/.aws` read-only, or `--pass-env AWS_NAME`,
-  which passes one `AWS_*` variable by name), `--privileged`, ports or the host network.
-- An entry that reads S3 (an S3 input, staged archives) needs `--aws-profile NAME`; on an EDH desktop with rootless
-  Podman the desktop's role is used when it may read the data.
-- `--dataset ./dir` mounts a folder read-only where the entry reads it; the run id of an earlier local run feeds the
-  next local run. `--mount-source` bind-mounts the checkout's entrypoint and code over the image's (read-only).
-- Before anything starts it checks the container runtime, the CDI GPU devices (`pai edh container check`), the GPU
-  memory the entry needs and free disk. Results are in `<run dir>/outputs/<n>/` and the log in
-  `<run dir>/logs/container.log`; `pai edh runs show|logs|artifacts <run id>` work as for cloud runs; Ctrl-C stops the
-  container (exit 130).
-- No extra cloud cost; a desktop on workday hold keeps running while it is busy.
-- Entries without a local backend exit 4 (for example `arena-g1-velocity-eval`, whose script uploads its report even
-  outside AWS Batch until its image carries that change).
+Every command in this table was tested live on 2026-12-21, with explicit run ids. Add `--entry <entry>` to
+`pai edh runs list` to see the runs of one entry only.
 
-## Chains and pipelines
+`--watch` and `runs watch` exit 0 when the run succeeded and 10 when it failed. Ctrl-C (exit 130) stops only the
+watching; the run continues. The other exit codes are in
+[Scripts, agents and exit codes](commands.md#scripts-agents-and-exit-codes).
 
-A pipeline chains catalog entries. `pai edh pipeline list` and `show <id>` show the catalog's pipelines
-(`g1-velocity-train-eval`, `gr00t-n17-g1-train-eval`) and your pipeline runs on this machine; a pipeline file (YAML or
-JSON, `kind: Pipeline`) works the same way.
+Every run writes its outputs to `s3://<outputs bucket>/edh-runs/<entry>/<run id>/`. A failed or canceled run
+uploads what it wrote so far.
 
-```bash
-pai edh pipeline run g1-velocity-train-eval --set iterations=500 --watch
-pai edh pipeline status @last
-pai edh pipeline resume @last --watch
-pai edh pipeline cancel @last
-```
+> **Warning:** Outputs are deleted after 14 days. Download what you need with
+> `pai edh runs artifacts <run id> --download <folder>`, or keep them
+> ([Keep outputs longer](#keep-outputs-longer-not-tested-live)).
 
-- Before anything is sent, the CLI checks the whole pipeline (entries, presets, no cycles, input kinds, the entry
-  rules, readiness), pre-assigns every step's run id and shows one plan with the expected cost and the cap;
-  `--dry-run` prints the exact EDH forms and writes nothing.
-- When every step runs on AWS Batch, all steps are submitted at once with EDH's job dependencies, and nothing needs
-  to keep running on your machine; when a step fails, AWS Batch fails its dependants.
-- With a step on this machine (`backend: local`) the CLI starts each step when its parents have succeeded; without
-  `--watch` it starts what it can and exits, and `resume` continues. EKS steps are not supported in pipelines yet
-  (exit 4).
-- `resume` starts the steps that have not started and runs failed ones again with new run ids; it first looks every
-  run id up in EDH's listing, so nothing is submitted twice. `cancel` cancels the queued and running steps through EDH
-  and the steps not started yet.
-- Exit codes: 0 when every step succeeded, 10 with the failed step and its kind, 130 on Ctrl-C (nothing is
-  cancelled). Not used: EDH Workflows, HPC job chains, background processes.
+## Change the job
 
-## The EDH portal
+Add flags to `pai edh run <entry>`. A setting flag wins over the preset.
 
-**Batch.** In EDH's **AWS Batch** page, pick a `pai-<env>-<entry>` job definition and a PAI queue; the definition
-carries the entry's portal preset, and `pai edh catalog show <entry> --portal` prints the values to type. Portal runs
-get the same run records as CLI runs.
+| You want | Add | Tested live |
+|---|---|---|
+| The real run instead of the short test | `--preset full` | Yes |
+| Another Isaac Lab task | `--task Isaac-Reach-UR10-v0` | Yes |
+| More or fewer training iterations | `--max-iterations 1000` | Yes |
+| Your own dataset for GR00T | `--dataset s3://<datasets bucket>/groot-data/<prefix>/` | Yes |
+| GR00T settings that match your robot | `--embodiment ur3` | Yes |
+| To score an earlier training run | `--checkpoint <run id>` | Yes |
+| To run on your EKS cluster | `--backend eks` | Yes |
+| No question before the submit | `--yes` | Yes |
+| A longer time limit | `--max-runtime 2h --allow-long` | No |
+| Your own run id, or a label | `--name <run id>`, `--label "<text>"` | No |
+| Any setting by its catalog key | `--set KEY=VALUE` | No |
+| To start after another run (Batch only) | `--after <run id>` | No |
 
-**EKS.** In EDH's **Amazon EKS Containers** page:
+`pai edh run <entry> --help` lists the entry's settings with their ranges and defaults, and its presets.
 
-1. Pick the image as the profile's tag (`pai edh catalog show <entry> --portal` prints it).
-2. Namespace: `edh-jobs`.
-3. Job name: 1 to 51 characters, lowercase letters, digits and `-`, no dots.
-4. GPUs: the profile's exact count (the portal's default of 0 is refused).
-5. Leave CPUs and memory at 1 and 1 to get the profile's shape; an explicit memory must be at least the profile's.
-6. Set `PAI_EDH_PROFILE=<profile>` in the tab labelled "Override Entry Point" when one image serves several profiles.
-7. No command or argument override unless the profile allows it.
-8. Only the profile's settings, plus `PAI_EDH_TIMEOUT_SECONDS` of at least 60. Values are never secrets: EDH logs them.
-9. Outputs land at `s3://<outputs bucket>/edh-runs/<profile>/<job name>/`.
-10. Your jobs: `https://<portal>/containers/eks/list?namespace=edh-jobs` (bookmark it). Delete with
-    `pai edh eks cancel <name>` or EDH's own delete view. A refusal always states what to change.
+Before it submits, `pai edh run` shows the price per hour, the expected cost and the maximum cost. The expected
+cost is (expected run time + start-up allowance) × price per hour. The maximum is attempts × (time limit + start-up
+allowance) × price per hour.
 
-## The EKS front door from the CLI
+Prices are On-Demand list prices, before discounts, storage and data transfer.
 
-`pai edh run <entry> --backend eks` is the everyday way. For raw EKS jobs:
-
-```bash
-pai edh eks clusters                         # the clusters EDH shows you, and what your team's front doors offer
-pai edh eks submit --entry gpu-check         # a job from a profile (--image picks the profile by its image)
-pai edh eks submit --entry gpu-check --dry-run   # the exact form, nothing sent
-pai edh eks list                             # your EKS jobs, newest first
-pai edh eks show <name>
-pai edh eks logs <name> --follow             # CloudWatch when the front door ships logs; else kubectl or runs logs
-pai edh eks cancel <name>
-pai edh eks images                           # the images of your team's profiles (--all: every visible one)
-```
-
-The offer comes from the team settings `edh.eks`, which `pai edh init --refresh` writes from each front door's
-metadata. The rules: namespace `edh-jobs` (never `default`, `kube-*` or `osmo*`), Kubernetes 1.36 or later, the
-profile's image, GPU count and limits, job names of at most 51 lowercase characters, user names that are valid
-Kubernetes label values, and no secrets in the environment. `pai edh doctor` checks `eks.namespace`,
-`eks.user-label`, `eks.access`, `eks.clusters`, `eks.version` and `eks.reach`; with `--aws` also the cluster's
-version and endpoint (`eks.cluster:<name>`) and EDH's access entry (`eks.access-entry:<name>`).
-
-## Scripting and agents
-
-- `--json` on every command (or `PAI_EDH_OUTPUT=json`) prints one `pai.edh/v1` envelope; with `--watch`, one JSON
-  line per state change and the envelope last.
-- `--dry-run --json --plan-out plan.json` saves the exact request; `pai edh run --from-plan plan.json --yes` submits
-  exactly that and refuses a plan that was edited (a different run id or definition, unreadable values, a value that
-  looks like a secret); `--again` submits a used plan once more with a new run id.
-- The exit codes above are stable; `error.kind` names the failure.
+> **Warning:** Never put a secret in a setting, a label or a prompt. Their values are visible in the job
+> description and in EDH's logs, and pai refuses values that look like secrets. An entry that needs a secret, such
+> as a Hugging Face token, reads it from AWS Secrets Manager at run time.
 
 ## What works with which identity
 
-| You have | Works |
-|---|---|
-| Only your EDH sign-in (token) | `catalog`, `run` on Batch and EKS, `runs list`, `show`, `watch`, `cancel` and `rerun`, `pipeline` with Batch steps, `eks` commands, prices from EDH |
-| Also your own AWS identity | `runs logs` from CloudWatch, `runs artifacts` and `keep`, prices from the AWS Price List API, `--local` with S3 inputs (`--aws-profile`), `doctor --aws` |
-| An EDH desktop without your own AWS identity | Everything of the first row; `runs` reads the records through the desktop role when the team attached the read grant (`OP-I4`); `--local` with data the desktop role may read |
+EDH submits your jobs for you, so jobs need only your EDH sign-in.
 
-## Troubleshooting
+| What you have | What you can do |
+|---|---|
+| Only your EDH sign-in | See the catalog with prices, run and watch jobs, list, show and cancel your runs, list EKS clusters |
+| Also your own AWS credentials | Also read logs, list and download outputs, see each run's result line, and run `pai edh doctor --aws` |
+| An EDH desktop, without your own AWS identity | The first row. Logs and outputs too, if the setup gave the desktop's shared role read access to runs |
+
+These ran live without AWS credentials on 2026-12-21: `pai edh whoami`, `doctor`, `catalog`, `run` (with and
+without `--dry-run`), `runs list`, `runs show`, `eks clusters`, `desktop list` and `batch queues`.
+
+These also need AWS credentials: `pai edh desktop install`, `pai edh init --refresh`, image builds and deploying
+entries.
+
+## Start a job from the EDH portal (not tested live)
+
+To start an entry from the AWS Batch page of the EDH portal, print the values to type into its form:
+
+```bash
+pai edh catalog show <entry> --portal    # not tested live
+```
+
+Portal runs get run records too, and `pai edh runs list --source portal` lists them with their run ids. For EKS
+jobs, see [Start an EKS job from the EDH portal](run-on-eks.md#start-an-eks-job-from-the-edh-portal-not-tested-live).
+
+## Run on your desktop's GPU (not tested live)
+
+`--local` runs the same image, command and settings on the GPU of the computer you are on, usually your EDH
+desktop. It uses Podman, or Docker when Podman is missing. No cloud job starts, and the outputs stay in
+`~/pai-runs/<run id>/`.
+
+```bash
+pai edh run isaac-lab-ppo --local --dry-run    # not tested live
+pai edh run isaac-lab-ppo --local --max-iterations 50    # not tested live
+```
+
+The dry run prints the exact container command and starts nothing. An entry that reads data from Amazon S3 needs
+AWS credentials, for example `--aws-profile <name>`. An entry without a local backend, such as
+`arena-g1-velocity-eval`, stops with exit 4.
+
+The container setup is in [Containers on EDH desktops](../containers/README.md).
+
+## Chain jobs into a pipeline (not tested live)
+
+A pipeline runs entries in order and passes each step's outputs to the next step. The pipeline
+`g1-velocity-train-eval` trains a G1 walking policy with `isaac-lab-ppo` (preset `full`), then scores it with
+`arena-g1-velocity-eval`.
+
+```bash
+pai edh pipeline run g1-velocity-train-eval --dry-run    # not tested live
+pai edh pipeline run g1-velocity-train-eval --watch    # not tested live
+```
+
+The dry run checks the whole pipeline and shows one plan with the expected and the maximum cost. When every step
+runs on AWS Batch, pai submits all steps at once, so nothing needs to keep running on your computer.
+
+`pai edh pipeline status`, `resume` and `cancel` take the pipeline run id. Pipelines cannot use EKS steps yet. The
+second pipeline, `gr00t-n17-g1-train-eval`, needs `arena-g1-dex3-eval`, which is off by default.
+
+## Keep outputs longer (not tested live)
+
+`pai edh runs keep` copies a run's outputs into the versioned models bucket, where they are not deleted.
+
+```bash
+pai edh runs keep <run id>    # not tested live
+```
+
+By default it copies the entry's main results, such as the trained policy, and its metrics file. `--all` copies
+everything, intermediate checkpoints included. It needs your own AWS credentials with write access to the models
+bucket, and the team setting `edh.runs.modelsBucket`, which `pai edh init --refresh` writes.
+
+## If something goes wrong
 
 | You see | Do this |
 |---|---|
-| `not-deployed` in `pai edh catalog` | The reason says what is missing (an image lock, a component, an adoption value); ask the PAI administrator, who runs `pai edh admin catalog images --build --write-lock` and applies `edh-on-aws/infra` |
-| `not-visible` | The definition is deployed but EDH does not show it to you: the visibility tag or the Batch allow-list (`OP-C5`) |
-| `not-allowed`, or a scope warning in `pai edh doctor` | `pai edh login` once more: it creates a token with the current scope |
-| Exit 10 with `kind` `timeout` | The run hit its time limit: `--max-runtime` (with `--allow-long` above the preset) |
-| A Batch job stays `RUNNABLE` and then fails after about 10 minutes | The front door's queue cancels jobs that cannot be placed: the compute environment has no capacity or quota for the instance type |
-| `ready (drift)` | The deployed entry comes from another catalog version: pull the team's catalog, or ask for a new apply |
-| An EKS job is refused | The message names the rule (namespace, GPUs, image, environment name); `pai edh eks submit --dry-run` shows the form |
-| Something else | `pai edh doctor` (`catalog.*`, `batch.*`, `eks.*`), then send its `--json` output (it contains no secrets) to your PAI administrator |
+| `not deployed` in `pai edh catalog` | Read the reason in `pai edh catalog show <entry>`, then follow [Deploy an entry](#deploy-an-entry) |
+| A run waits in `RUNNABLE` for a long time | AWS has no free GPU of that type yet, or other jobs fill the compute environment. Wait: after 10 minutes the watch prints a hint |
+| A run is canceled after about 10 minutes in `RUNNABLE` | It asks for more vCPUs, memory or GPUs than the instance type has. Fit the entry's resources to it, then apply again |
+| No result line in `pai edh runs show` | The result comes from the run record, which needs your AWS credentials. `arena-g1-velocity-eval` writes no record yet |
+| A Franka task fails with a missing file | The catalog image's Isaac Lab 3.0.0-beta2 looks for the Franka model where NVIDIA no longer serves it. Use another task |
+
+A wait for capacity is never canceled. In the live test, one job waited 26 minutes for a `g6e.4xlarge`. For more
+problems and fixes, see [Fix a problem](troubleshooting.md#training-job-problems).
 
 ## Deploy an entry
 
-For the PAI administrator: compile and check the lock (`pai edh catalog compile --check` in CI; `pai edh catalog validate`
-for an overlay), lock its images (`pai edh admin catalog images --build --write-lock`), set adoption values and
-`catalog_enabled` in `edh-on-aws/infra`, apply it, and for EKS feed `terraform output -raw catalog_eks_profiles` into
-`edh-on-aws/eks`. The run contract for image authors (variables, exit codes 64, 124 and 143, the labels
-`ai.pai.run-contract` and `ai.pai.feature.*`, `--self-test`, the degraded mode) is in
-[`catalog/job-layer/README.md`](../catalog/job-layer/README.md); authoring entries and overlays, in
-[`catalog/README.md`](../catalog/README.md). A team overlay from the first YAML file to the first run is in
-[`catalog-onboarding.md`](catalog-onboarding.md).
+You deploy entries in `edh-on-aws/infra`, with AWS credentials. Do it when `pai edh catalog` shows
+`not deployed` for an entry you need, or after you add your own entry
+([Bring your own job into the catalog](catalog-onboarding.md)).
+
+1. Turn on an entry that is off by default: add it to `catalog_enabled` in `edh-on-aws/infra/terraform.tfvars`.
+   This list replaces the default set, so name every entry you want to keep.
+
+2. First build the entry's image into Amazon ECR, with the guide of its component. Then lock the images, so your
+   jobs run these exact image versions.
+
+   ```bash
+   pai edh admin catalog images <entry_ids> --project-name <project_name> --build --write-lock    # tested live
+   ```
+
+   `--build` adds the run recorder, a small layer that saves each run's record, logs and outputs. `--project-name`
+   is the `project_name` of your PAI deployment: it defaults to `physical-ai` and is not read from your settings.
+
+   The command writes the lock file `edh-on-aws/infra/catalog-images.auto.tfvars.json`. Git ignores it: never
+   commit it.
+
+3. If the entry needs values that only you can supply, set them in the same variable file.
+   `catalog_adoption_values` holds them, for example a dataset or a model archive.
+
+   `catalog_secrets` maps a secret's name, such as `hf-token`, to its ARN. Adoption values land in job definitions
+   that every EDH user of the cluster can read, so never put a secret there.
+
+4. Apply.
+
+   ```bash
+   terraform -chdir=edh-on-aws/infra apply    # tested live
+   ```
+
+   Then `pai edh catalog` shows the entry as `ready`. No EDH change and no new setup step are needed.
+
+To offer the entry on EKS too, apply `edh-on-aws/eks` again with the catalog's profiles
+([Connect your EKS cluster](run-on-eks.md#connect-your-eks-cluster-once)). The entry format is in
+[catalog/README.md](../catalog/README.md), and the run recorder in
+[catalog/job-layer/README.md](../catalog/job-layer/README.md).
+
+## Next
+
+- [Step-by-step tutorials for every catalog entry](tutorials/README.md)
+- [Run jobs on your Amazon EKS cluster](run-on-eks.md)
+- [Bring your own job into the catalog](catalog-onboarding.md)

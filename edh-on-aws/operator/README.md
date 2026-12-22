@@ -1,65 +1,121 @@
-# edh-on-aws/operator: the AWS steps of the one-time setup, never applied by PAI automation
+# edh-on-aws/operator: apply the EDH-side AWS changes of the one-time setup
 
-This Terraform root makes the AWS changes on the EDH side that the PAI integration needs. Whoever installs EDH and
-PAI in the account applies it once, as part of the one-time setup, with AWS credentials that may change EDH's VPC and
-roles, and keeps its state in their own backend. There is no ongoing operator role: after the setup, users do
-everything themselves. PAI's Terraform (`edh-on-aws/infra`) never writes anything that EDH owns; it renders the
-one-time setup instead (a runbook and its steps), and this root applies the AWS-resource steps of it exactly as
-rendered.
+Status (2026-12-21): [partly tested live](../README.md#validation-status). The apply ran live and made every change
+in the table below except the client allow-list entries. The runbook check, the revision swap and the teardown have
+no live run.
 
-| Bundle step | What this root does | File |
-|---|---|---|
-| OP-N1 | Associates the PAI secondary CIDR with the EDH VPC. PAI then creates its own private subnets in it. | `network.tf` |
-| OP-I1 | Attaches the PAI guardrail (deny only) to EDH's controller role and the recommended EDH roles. | `iam.tf` |
-| OP-I2 | Attaches the PAI Batch submit policy to EDH's controller role (only when the front door is on). | `iam.tf` |
-| OP-I3 | Attaches the PAI desktop policies to EDH's desktop role: the read-only ECR pull policy (with `enable_desktop_containers` in `edh-on-aws/infra`) and the desktop software read policy, which lets the PAI documents read their settings parameter and runtime library (with `enable_desktop_software`). | `iam.tf` |
-| OP-I4 | Optional: attaches the read-only policy for PAI run records and run outputs to EDH's desktop role, for `pai edh runs` on desktops without IAM Identity Center (with the job catalog in `edh-on-aws/infra`). | `iam.tf` |
-| OP-N8 | Adds client CIDRs to EDH's `<cluster_id>-Clients-IP_V4` prefix list (never `0.0.0.0/0`). | `prefix_lists.tf` |
+What you get: the AWS changes on the side of EDH (Engineering Development Hub) that PAI needs, made with one
+`terraform apply`. You run it once, with admin rights, during the [one-time setup](../docs/one-time-setup.md).
 
-The other steps of the setup (the desktop project and its budget, users and groups, overlays, account settings,
-optional PAI images and stacks) use the EDH admin portal, `pai edh` commands with an EDH administrator's own
-short-lived token, or the AWS CLI commands printed in the runbook.
+PAI's own Terraform, `edh-on-aws/infra`, never changes anything that EDH owns. Instead, it writes a setup runbook into
+`edh-on-aws/infra/build/`, and this folder applies the runbook's AWS changes exactly as written. Come back here when
+the runbook's AWS steps change: after you turn on an optional part, for a policy revision swap, or to remove PAI.
+
+## What it changes
+
+The guardrail is a deny-only policy that stops EDH's account-wide roles from changing PAI's tagged resources. EDH's
+controller role starts desktops and submits jobs. EDH's desktop role is the machine role that all desktops share.
+
+| Change | Runbook step | File | Status |
+|---|---|---|---|
+| Adds PAI's address range to EDH's network (VPC), for PAI's own private subnets | OP-N1 | `network.tf` | tested live |
+| Attaches the guardrail to EDH's controller role and to EDH's other roles with account-wide EC2 rights | OP-I1 | `iam.tf` | tested live, on eight EDH roles |
+| Attaches the Batch submit policy to EDH's controller role, when training through EDH is on | OP-I2 | `iam.tf` | tested live |
+| Attaches the desktop software read policy and, with containers on, the ECR pull policy to EDH's desktop role | OP-I3 | `iam.tf` | tested live |
+| Optional: attaches the run-records read policy to EDH's desktop role, for `pai edh runs` on desktops | OP-I4 | `iam.tf` | tested live |
+| Adds the ranges of `edh_clients_prefix_list_entries` (in `edh-on-aws/infra`) to EDH's client allow-list, `<cluster_id>-Clients-IP_V4` | OP-N8 | `prefix_lists.tf` | not tested live |
+
+The client allow-list is the list of address ranges that may reach EDH's portal and desktops. The runbook's other
+steps use the EDH portal, `pai edh` commands or printed AWS CLI commands. One of them is the recommended S3 endpoint
+for PAI's subnets (OP-N4).
 
 ## Use
 
-`edh-on-aws/infra` writes three files into `edh-on-aws/infra/build/`: the runbook
-(`<prefix>-<cluster_id>.bundle.md`), the steps (`.bundle.json`) and the inputs of this root
-(`.operator.tfvars.json`).
+You need `edh-on-aws/infra` applied, AWS credentials that may change EDH's VPC and IAM roles, and Terraform 1.10 or
+newer. Keep this folder's Terraform state in your own S3 bucket, apart from the state of `edh-on-aws/infra`. Fill in
+the bucket, Region and cluster id in `backend.tf` before `terraform init`. `<prefix>` is
+`<project_name>-<environment>`, `physical-ai-dev` by default.
+
+The folder itself accepts Terraform 1.9. The example backend, though, locks the state with an S3 lock file
+(`use_lockfile = true`), and that setting needs Terraform 1.10.
 
 ```bash
+# tested live: init, plan and apply (the S3 state backend has no live run)
+cd edh-on-aws/operator
 cp backend.tf.example backend.tf          # once: your own state bucket
-cp <prefix>-<cluster_id>.operator.tfvars.json bundle.auto.tfvars.json
+cp ../infra/build/<prefix>-<cluster_id>.operator.tfvars.json bundle.auto.tfvars.json
 terraform init
-terraform plan                            # review: only the bundle's steps appear
+terraform plan                            # review: only the runbook's steps appear
 terraform apply
-terraform output applied_bundle_digest    # the revision and digest that this apply implemented
 ```
 
-Then check the setup, read only: `pai edh admin bundle verify --aws`. Besides each attachment it simulates EDH's
-controller role with IAM's policy simulator (step OP-I1.1): a launch into a `pai:protected` capacity reservation is
-denied unless the reservation is also tagged `pai:capacity-use=edh-desktops`, and cancelling, modifying or re-tagging
-a reservation for desktops stays denied.
+Edit nothing in `bundle.auto.tfvars.json` by hand. Change `edh-on-aws/infra` instead, apply it, and copy the new
+inputs file here. Each runbook step also prints AWS CLI commands: use one way per step, not both.
 
-Safety checks built into the root:
+Then check the result. These commands only read:
 
-- Only PAI policies can be attached: every policy ARN must be under the IAM path `/<project_name>/` with a name
-  starting with `pai-`. AWS managed policies and any other customer policy are refused.
-- Each policy must still have exactly the content the bundle was rendered with (`policy_sha256`), so a policy that
-  changed after the bundle was rendered is not attached.
-- The bundle must match the cluster: same account, and the VPC that `/edh/<cluster_id>/configuration/VpcId` names.
-- Client prefix-list entries must be IPv4 CIDRs of /8 or longer; `0.0.0.0/0` is refused.
+```bash
+pai edh doctor --aws                       # tested live: simulates the guardrail with IAM
+pai edh admin bundle verify --aws          # not tested live: checks each attachment and its content
+terraform output applied_bundle_digest     # not tested live: run it in edh-on-aws/operator
+```
 
-## Policy revision swaps
+`doctor --aws` also checks your EDH sign-in, so the one-time setup runs it later, in
+[Sign in and check the whole setup](../docs/one-time-setup.md#sign-in-and-check-the-whole-setup). In the live test,
+its 29 checks passed. `bundle verify --aws` exits 9 while a required step is missing. `applied_bundle_digest` is the
+digest of the runbook that these inputs came from, shown at the top of the runbook.
 
-PAI never edits a policy that an EDH role carries. When a PAI release changes the content of a PAI policy, PAI
-creates a new revision (a new policy name) and the next bundle lists the previous one as superseded. This repeats
-step OP-I1 once for the new revision:
+## Safety checks
 
-1. `terraform apply` with the new inputs: the new revision is attached next to the old one.
-2. `pai edh admin bundle verify --aws` verifies it.
-3. `terraform apply -var detach_superseded=true`: the superseded revision is detached.
+`terraform plan` and `terraform apply` stop when:
 
-## Teardown
+- a policy is not PAI's own: under the IAM path `/<project_name>/`, with a name that starts with `pai-`;
+- a policy's content no longer matches the runbook (`policy_sha256`);
+- the EDH cluster is not in the account and Region of your credentials, or the inputs name a VPC other than the one
+  in `/edh/<cluster_id>/configuration/VpcId`;
+- a client entry is not IPv4, or is wider than /8 (such as `0.0.0.0/0`);
+- the prefix list is not `<cluster_id>-Clients-IP_V4`, or the new entries do not fit into it.
 
-Remove PAI first (the bundle's OP-T steps), then `terraform destroy` here: it detaches the policies and
-disassociates the CIDR. AWS refuses the disassociation while PAI subnets still exist in it.
+<a id="policy-revision-swaps"></a>
+
+## Policy revision swaps (not tested live)
+
+PAI never edits a policy in place while an EDH role carries it. New content gets a new policy name, called a
+revision. You need a swap when a PAI update changes the guardrail or the desktop read policy. It has five steps:
+
+1. In `edh-on-aws/infra`, add the old revision to `retained_guardrail_revisions` or
+   `retained_desktop_read_revisions`, and apply. The revision is the 8-character suffix of the policy name.
+2. In `edh-on-aws/operator`, copy the new inputs file and run `terraform apply`. It attaches the new revision next to
+   the old one.
+3. Check the new revision with `pai edh admin bundle verify --aws`.
+4. In `edh-on-aws/operator`, run `terraform apply -var detach_superseded=true`. It detaches the old revision.
+5. Remove the old revision from the list in `edh-on-aws/infra`, apply, and copy the new inputs file into
+   `edh-on-aws/operator`.
+
+<a id="teardown"></a>
+
+## Teardown (not tested live)
+
+Remove PAI first, in the order of the runbook's teardown steps
+([remove PAI from an EDH cluster](../docs/reference/operations.md#remove-pai-from-an-edh-cluster)). These steps touch
+EDH's side, once PAI's desktops and compute are gone:
+
+1. Detach PAI's policies from EDH's roles with the runbook's `aws iam detach-role-policy` lines, the guardrail last
+   (runbook step OP-T2). IAM refuses to delete a policy that is still attached, so `edh-on-aws/infra` cannot be
+   destroyed before this.
+2. Destroy `edh-on-aws/infra` (OP-T3).
+3. If you created the S3 endpoint (OP-N4), remove it with the command that the runbook prints.
+4. Destroy this folder (OP-T4). AWS refuses to remove PAI's address range while PAI subnets still exist in it, so
+   this comes last.
+
+```bash
+terraform destroy                          # not tested live: run it in edh-on-aws/operator
+```
+
+It removes the client entries, the address range and any attachment that is left.
+
+## Next
+
+- [Connect PAI to EDH once: the one-time setup](../docs/one-time-setup.md)
+- [The setup runbook, step by step](../docs/reference/setup-steps.md)
+- [How the guardrail protects PAI's resources](../docs/reference/security.md#the-guardrail)

@@ -755,7 +755,8 @@ class Doctor:
         details = {"default": option, "window": shown, "timezone": tz, "fallback_instance_types": fallback or None}
         if problems:
             self.add("cfg.availability", FAIL, _sentence("; ".join(problems)),
-                     "Fix the edh block in config.json (edh-on-aws/README.md#gpu-desktops-stacks-sizes-and-availability).", **details)
+                     "Fix the edh block in config.json (edh-on-aws/docs/reference/configuration.md"
+                     "#desktop-availability-stacks-and-capacity-fallback).", **details)
         elif notes:
             fix = ("Use workday hold (the default) or on-demand: `pai config set edh.availabilityDefault workday`."
                    if option == "always" else
