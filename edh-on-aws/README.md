@@ -23,8 +23,8 @@ EDH stays unmodified, the integration follows EDH upgrades without a fork.
 <img src="docs/images/architecture-overview.png" alt="One AWS account and Region. EDH owns the portal load balancer, the controller, the DCV connection proxy and the GPU desktops. The PAI Toolchain owns AWS Batch, Amazon EKS, the job catalog, Amazon S3, Amazon ECR, CloudWatch and AWS Budgets. Engineers reach desktops and jobs with their EDH sign-in; desktop installs use Systems Manager Run Command." width="1100"/>
 
 The overview separates what EDH owns from what the PAI Toolchain owns. Engineers use their EDH sign-in for desktops and jobs; the
-installer applies the few EDH-side changes once. The [architecture reference](docs/reference/architecture.md) details
-the desktop and job paths.
+installer applies the few EDH-side changes once. Diagrams of the
+desktop and job flows are in the [architecture reference](docs/reference/architecture.md).
 
 ## Quickstart
 
