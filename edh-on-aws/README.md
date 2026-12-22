@@ -2,7 +2,7 @@
 
 [Engineering Development Hub (EDH)](https://github.com/awslabs/engineering-development-hub) gives engineering teams
 DCV GPU desktops, directory sign-in, shared storage, budgets and a governed path to AWS Batch and Amazon EKS inside
-their own AWS account. This component brings the Physical AI Toolchain (PAI) onto that foundation: engineers sign in
+their own AWS account. This component brings the Physical AI Toolchain (PAI Toolchain) onto that foundation: engineers sign in
 with their EDH credentials, work in Isaac Sim and Isaac Lab on EDH desktops, and run Isaac Lab, GR00T, Isaac Lab
 Arena and Cosmos workloads as jobs that EDH submits on their behalf. EDH itself is not modified.
 
@@ -20,15 +20,15 @@ EDH stays unmodified, the integration follows EDH upgrades without a fork.
 
 ## Architecture
 
-<img src="docs/images/architecture-overview.png" alt="One AWS account and Region. EDH owns the portal load balancer, the controller, the DCV connection proxy and the GPU desktops. PAI owns AWS Batch, Amazon EKS, the job catalog, Amazon S3, Amazon ECR, CloudWatch and AWS Budgets. Engineers reach desktops and jobs with their EDH sign-in; desktop installs use Systems Manager Run Command." width="1100"/>
+<img src="docs/images/architecture-overview.png" alt="One AWS account and Region. EDH owns the portal load balancer, the controller, the DCV connection proxy and the GPU desktops. The PAI Toolchain owns AWS Batch, Amazon EKS, the job catalog, Amazon S3, Amazon ECR, CloudWatch and AWS Budgets. Engineers reach desktops and jobs with their EDH sign-in; desktop installs use Systems Manager Run Command." width="1100"/>
 
-The overview separates what EDH owns from what PAI owns. Engineers use their EDH sign-in for desktops and jobs; the
+The overview separates what EDH owns from what the PAI Toolchain owns. Engineers use their EDH sign-in for desktops and jobs; the
 installer applies the few EDH-side changes once. The [architecture reference](docs/reference/architecture.md) details
 the desktop and job paths.
 
 ## Quickstart
 
-Connecting PAI to an EDH cluster is a one-time task for an administrator; the [one-time setup](docs/one-time-setup.md)
+Connecting the PAI Toolchain to an EDH cluster is a one-time task for an administrator; the [one-time setup](docs/one-time-setup.md)
 walks through it and ends with a first job and a working desktop. After that, an engineer needs Python 3.10 or later,
 the portal URL, the cluster id and, while EDH serves its default self-signed certificate, the certificate's SHA-256
 fingerprint.
@@ -52,7 +52,7 @@ sequence on a fresh Ubuntu 24.04 instance.
 
 ## Appendix: documentation
 
-- [One-time setup](docs/one-time-setup.md): connecting PAI to an EDH cluster, from the Terraform roots to the first
+- [One-time setup](docs/one-time-setup.md): connecting the PAI Toolchain to an EDH cluster, from the Terraform roots to the first
   job and desktop.
 - [Onboarding](docs/onboarding.md): signing in, tokens and their renewal, adding and removing engineers.
 - [GPU desktops](docs/gpu-desktop.md): installing and updating the desktop software, availability options and cost.
