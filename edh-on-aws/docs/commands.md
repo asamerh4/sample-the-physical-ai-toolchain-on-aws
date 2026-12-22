@@ -1,125 +1,161 @@
-# All `pai edh` commands at a glance
+# Command reference
 
-Status (2026-12-21): partly tested live ([validation status](../README.md#validation-status)).
+This page lists the `pai edh` commands for everyday work, the conventions that scripts and agents rely on, and the
+full command tree. `pai edh <command> --help` explains any command in detail.
 
-## What you get
+In the commands, `<user>` is your EDH user name, `<desktop>` the name of your desktop and `<run id>` the id that a
+run prints when it starts.
 
-The commands that ran live, the exit codes and JSON output that scripts and agents rely on, and every `pai edh`
-command in one tree. `pai edh tree` prints that tree without any network access; it took 1 s in the newcomer test.
+## Sign in and check your setup
 
-## Start with these
+You need four values from the setup: the portal URL, the cluster id, your EDH user name and, while EDH serves its
+default self-signed certificate, the certificate's SHA-256 fingerprint, as in the [Quickstart](../README.md#quickstart).
 
-Every command in this section ran live. You need the `pai` CLI and four values from the setup: the portal URL, the
-cluster id, your EDH user name and the certificate pin ([Start here](../README.md#start-here)). In the commands,
-`<you>` is your EDH user name, `<desktop>` your desktop's name, and `<run id>` the name a run prints when it starts.
-
-Sign in once, then check your setup:
+Sign in with your EDH password:
 
 ```bash
-pai edh login --user <you> --endpoint <portal URL> --cluster-id <cluster id> --tls-pin <sha256>   # tested live
-pai edh login --user <you> --endpoint <portal URL> --cluster-id <cluster id> --tls-pin <sha256> --token-stdin   # tested live
-pai edh whoami         # tested live: your EDH user, cluster and token expiry
-pai edh doctor         # tested live: read-only checks, each failing check with its fix
-pai edh doctor --aws   # tested live: also the AWS side; needs your AWS credentials
-pai edh tree           # tested live: every command, with what it does
+pai edh login --user <user> --endpoint <portal URL> \
+  --cluster-id <cluster id> --tls-pin <sha256>
 ```
 
-Use one of the two `login` lines. The first asks for your EDH password. The second asks you to paste a token that
-you created on the portal page My API Tokens
-([sign in with a token](onboarding.md#sign-in-with-a-token-instead-of-a-password)). Both remember your user,
-portal, cluster and pin, so you type them only once. Leave out `--tls-pin` when the portal has a trusted
-certificate. `pai edh doctor` exits 0 when no check fails.
-
-Find and run a job:
+Or sign in with a token. This form asks you to paste a token that you created on the portal page My API Tokens, as
+[Onboarding](onboarding.md) explains:
 
 ```bash
-pai edh catalog                               # tested live: what you can run here, where, and what it costs
-pai edh run gpu-check --dry-run               # tested live: the exact request and its price; sends nothing
-pai edh run gpu-check --watch                 # tested live: submit, follow to the end, exit 0 on success
-pai edh run gpu-check --backend eks --watch   # tested live: the same job on your EKS cluster
-pai edh runs list                             # tested live: your runs, newest first
-pai edh runs show <run id>                    # tested live: state, settings, result, outputs, next step
-pai edh runs watch <run id>                   # tested live: follow a run again
-pai edh runs logs <run id>                    # tested live: its logs; needs your AWS credentials
-pai edh runs artifacts <run id>               # tested live: its outputs; needs your AWS credentials
-pai edh runs cancel <run id>                  # tested live: stop it; the outputs so far are uploaded
+pai edh login --user <user> --endpoint <portal URL> \
+  --cluster-id <cluster id> --tls-pin <sha256> --token-stdin
 ```
 
-A catalog entry is one ready-made job, such as `gpu-check`. `pai edh run` asks before it submits; `--yes` skips the
-question. In the live test, `gpu-check` waited about 1 minute for a GPU and pulled its image in 7.5 to 8.5 minutes.
-It printed `GPU NVIDIA L40S, CUDA 12.8`. `--backend eks` needs a connected EKS cluster and the team's EKS settings
-([Run jobs on your Amazon EKS cluster](run-on-eks.md)).
+Both remember your user, portal, cluster and pin, so you type them only once. Leave out `--tls-pin` when the portal
+has a trusted certificate.
 
-`runs show` prints the run record, what pai saves about a run. Without AWS credentials it has no result line,
-because the result is in the run record in Amazon S3. Commands that need your AWS credentials also need EDH's
-Region: see [What works with only your EDH sign-in](../README.md#what-works-with-only-your-edh-sign-in).
-
-Use your desktop and your team's own entries:
+Then check your setup:
 
 ```bash
-pai edh desktop list                                      # tested live: your desktops
-pai edh desktop install <desktop>                         # tested live: install or update the PAI software
-pai edh desktop install <desktop> --smoke --accept-eula   # tested live: the same, plus a short self-test
-pai edh catalog validate --overlay team-catalog           # tested live: check your team's entries
-pai edh catalog compile --overlay team-catalog --out team-catalog/catalog.lock.json   # tested live
+pai edh whoami         # your EDH user, cluster and token expiry
+pai edh doctor         # read-only checks, each failing check with its fix
+pai edh doctor --aws   # also the AWS side; needs your AWS credentials
+pai edh tree           # every command, with what it does
 ```
 
-`desktop install` runs on your computer with your own AWS credentials. It reaches the desktop through AWS Systems
-Manager. In the live test, a re-run with nothing to change took under 2 minutes. `--accept-eula` accepts NVIDIA's
-license for the self-test's process only. `team-catalog` is the folder with your team's own entries:
-[Bring your own job into the catalog](catalog-onboarding.md) shows how to write one. The setup commands are in the
-[one-time setup](one-time-setup.md).
+`pai edh doctor` exits 0 when no check fails. Its checks are explained in
+[Troubleshooting](troubleshooting.md#start-with-pai-edh-doctor).
 
-### Commands with no live run yet (not tested live)
+## Find and run a job
 
-These are in the CLI, but no live run is recorded. Where a line names a tested alternative, use it.
+An EDH Catalog job is a ready-made job, such as `gpu-check`. `pai edh run` asks before it submits, and `--yes` skips
+the question.
 
 ```bash
-pai edh desktop create <desktop> --install              # not tested live: create it in the EDH portal instead
-pai edh desktop connect <desktop>                       # not tested live: use Connect in the EDH portal
-pai edh runs show @last                                 # not tested live: use the run id the run printed
-pai edh run isaac-lab-ppo --local --max-iterations 50   # not tested live: the job image on this computer's GPU
-pai edh pipeline run g1-velocity-train-eval --watch     # not tested live: train, then score in Arena
-pai edh runs keep <run id>                              # not tested live: keep outputs past their 14-day expiry
-pai edh batch submit --definition <name>                # not tested live: a raw AWS Batch job
-pai edh batch logs <job id> --follow                    # not tested live: that job's logs
-pai edh share grant <desktop> --to <user>               # not tested live: share a running desktop
+pai edh catalog                               # what you can run here, where, and what it costs
+pai edh run gpu-check --dry-run               # the exact request and its price; sends nothing
+pai edh run gpu-check --watch                 # submit, follow to the end, exit 0 on success
+pai edh run gpu-check --backend eks --watch   # the same job on your EKS cluster
+```
+
+A `gpu-check` run waits about a minute for a GPU and pulls its image in 7.5 to 8.5 minutes. Then it prints a line
+such as `GPU NVIDIA L40S, CUDA 12.8`. `--backend eks` needs a connected EKS cluster and the team's EKS settings, as
+described in [Jobs on EKS](run-on-eks.md). [Training jobs](training-jobs.md) covers the jobs and their settings.
+
+## Follow a run and get its results
+
+```bash
+pai edh runs list                 # your runs, newest first
+pai edh runs show <run id>        # state, settings, result, outputs, next step
+pai edh runs watch <run id>       # follow a run again
+pai edh runs logs <run id>        # its logs; needs your AWS credentials
+pai edh runs artifacts <run id>   # its outputs; needs your AWS credentials
+pai edh runs cancel <run id>      # stop it; the outputs so far are uploaded
+```
+
+`runs show` prints the run record, which is what `pai` saves about a run. Without AWS credentials it has no result
+line, because the result is in the run record in Amazon S3. Commands that need your AWS credentials also need EDH's
+Region, as the [Quickstart](../README.md#quickstart) explains.
+
+## Use your desktop
+
+```bash
+pai edh desktop list                                      # your desktops
+pai edh desktop install <desktop>                         # install or update the desktop software
+pai edh desktop install <desktop> --smoke --accept-eula   # the same, plus a short self-test
+```
+
+`desktop install` runs on your computer with your own AWS credentials and reaches the desktop through AWS Systems
+Manager. A re-run with nothing to change takes under 2 minutes. `--accept-eula` accepts NVIDIA's license for the
+self-test's process only.
+
+## Add your team's own jobs
+
+`team-catalog` is the folder with your team's own EDH Catalog jobs, and
+[Add your own EDH Catalog jobs](catalog-onboarding.md) shows how to write one. Check the team's jobs, then compile
+them into the team's lock:
+
+```bash
+pai edh catalog validate --overlay team-catalog
+pai edh catalog compile --overlay team-catalog --out team-catalog/catalog.lock.json
+```
+
+The setup commands are in the [one-time setup](one-time-setup.md).
+
+## Commands that have not run live
+
+These commands are in the CLI, but none of them has run live yet. Three of them have a tested alternative, named in
+the comment:
+
+```bash
+pai edh desktop create <desktop> --install   # create it in the EDH portal instead
+pai edh desktop connect <desktop>            # use Connect in the EDH portal
+pai edh runs show @last                      # use the run id that the run printed
+```
+
+The others have no alternative yet:
+
+```bash
+pai edh run isaac-lab-ppo --local --max-iterations 50   # the job image on this computer's GPU
+pai edh pipeline run g1-velocity-train-eval --watch     # train, then score in Arena
+pai edh runs keep <run id>                              # keep outputs past their 14-day expiry
+pai edh batch submit --definition <name>                # a raw AWS Batch job
+pai edh batch logs <job id> --follow                    # that job's logs
+pai edh share grant <desktop> --to <user>               # share a running desktop
 ```
 
 ## Scripts, agents and exit codes
 
-The output format and the exit codes come from the code and its offline tests. Of these, the live tests recorded
-only the exit codes of `--watch`: 0 when a run succeeded, and non-zero when it failed.
+The output formats and exit codes below come from the code and its offline tests. Of them, only the exit codes of
+`--watch` have been observed on live runs.
 
 ### Get JSON instead of text
 
-- Add `--json` to a command, or set `PAI_EDH_OUTPUT=json` for the whole shell. `pai edh --json <command>` works too.
-- Two commands differ. `pai edh tree` reads only its own `--json`. `pai edh container run` takes `--json` only with
-  `--dry-run`, because a running container writes its own output.
-- Without JSON, results go to stdout, and messages, warnings and errors go to stderr. `pai edh run <entry> --yes`
-  prints only the run id on stdout.
-- With JSON, stdout holds exactly one JSON document. With `--watch` or `--follow`, it holds one JSON line per event,
-  and the last line is the final result.
+Add `--json` to a command, or set `PAI_EDH_OUTPUT=json` for the whole shell. `pai edh --json <command>` works too.
+Two commands differ: `pai edh tree` reads only its own `--json`, and `pai edh container run` takes `--json` only with
+`--dry-run`, because a running container writes its own output.
 
-Each document has this envelope; `pai edh tree --json` holds only `schema`, `command` and `data`:
+Without JSON, results go to stdout, and messages, warnings and errors go to stderr. `pai edh run <entry> --yes`
+prints only the run id on stdout. With JSON, stdout holds exactly one JSON document. With `--watch` or `--follow`, it
+holds one JSON line per event, and the last line is the final result.
+
+Each document has this envelope, shown here for a failed desktop start:
 
 ```text
-{"schema": "pai.edh/v1", "command": "desktop.start", "ok": false, "data": {...},
- "warnings": ["..."], "error": {"code": "edh-error", "exit": 5, "kind": "capacity", "message": "...",
-                                "edh_status": 500, "edh_request_id": "..."}}
+{"schema": "pai.edh/v1", "command": "desktop.start", "ok": false,
+ "data": {...}, "warnings": ["..."],
+ "error": {"code": "edh-error", "exit": 5, "kind": "capacity", "message": "...",
+           "edh_status": 500, "edh_request_id": "..."}}
 ```
 
-- `ok` is `true` on success, and `error` is then `null`.
-- On a failure, `error` holds `code`, `exit` and `message`. It can also hold `kind`, `hint`, `stage`, `step`
-  (pipelines) and `findings` (catalog checks). Errors that EDH returns add `edh_status` and `edh_request_id`.
-- Field names are snake_case, times are ISO 8601 in UTC with a `Z`, and money is `{"amount", "currency", "basis"}`.
-- `pai edh doctor --json` puts every check in `data.checks` (`key`, `status`, `message`, `remediation`) and the
-  totals in `data.counts`.
+`pai edh tree --json` holds only `schema`, `command` and `data`. In the other commands, `ok` is `true` on success,
+and `error` is then `null`. On a failure, `error` holds `code`, `exit` and `message`. It can also hold `kind`,
+`hint`, `stage`, `step` (pipelines) and `findings` (catalog checks). Errors that EDH returns add `edh_status` and
+`edh_request_id`.
+
+Field names are snake_case, times are ISO 8601 in UTC with a `Z`, and money is `{"amount", "currency", "basis"}`.
+`pai edh doctor --json` puts every check in `data.checks`, with `key`, `status`, `message` and `remediation`, and the
+totals in `data.counts`.
 
 ### Answer confirmations in scripts
 
-Some commands ask before they act; their `--help` lists `--yes`. Without a terminal, or with `--json`, they need
-`--yes`: otherwise they exit 2 and change nothing. If you decline at the prompt, the command exits 1 and changes
+Some commands ask before they act, and their `--help` lists `--yes`. Without a terminal, or with `--json`, they need
+`--yes`. Otherwise they exit 2 and change nothing. If you decline at the prompt, the command exits 1 and changes
 nothing.
 
 ### General exit codes
@@ -131,7 +167,7 @@ Every command uses these codes.
 | 0 | `ok` | Success, including no-ops such as starting a desktop that already runs |
 | 1 | `aborted` | You declined a confirmation, or interrupted the command |
 | 2 | `usage` | Invalid flags, a refusal by the CLI, or a confirmation needed without a terminal |
-| 3 | `auth` | Not signed in; the token expired, was revoked or is out of scope; a bad password; a feature not enabled for you |
+| 3 | `auth` | Not signed in, an expired, revoked or out-of-scope token, a bad password, or a feature not enabled for you |
 | 4 | `not-found` | A desktop, job, stack, queue or definition is not found or not visible to you |
 | 5 | `edh-error` | An EDH error, an unexpected answer, or insufficient capacity |
 | 6 | `timeout` | A wait limit or a network timeout was reached |
@@ -163,11 +199,11 @@ Some commands give a code a narrower meaning.
 | 1 | The install was canceled, or you detached with Ctrl-C; a detached install continues on the desktop |
 | 2 | Invalid flags, or a refused target: not Ubuntu 24.04 on x86_64, or the account's desktop software serves another EDH cluster |
 | 3 | A problem with your EDH token or your AWS identity; the desktop's shared role is refused |
-| 4 | Not your desktop, or the PAI desktop software is not deployed |
+| 4 | Not your desktop, or the PAI Toolchain's desktop software is not deployed |
 | 5 | A stage failed; the reason and the end of its log are shown |
 | 6 | EDH's own setup is not finished, a step timed out, or the watch limit was reached |
 | 7 | Throttling or a network failure |
-| 8 | The desktop is stopped, its agent is offline, or another PAI job runs on it |
+| 8 | The desktop is stopped, its agent is offline, or another job of the PAI Toolchain runs on it |
 | 9 | The verify step failed |
 
 `pai edh doctor`, `pai edh admin bundle verify`, `pai edh catalog validate` and `pai edh catalog compile`:
@@ -204,11 +240,18 @@ On AWS Batch, a job that only waits for capacity is never canceled. After 10 min
 hint, and the job keeps waiting. `watch-timeout` (exit 6) and `interrupted` (exit 130) mean that watching stopped
 while the run went on.
 
-### Save a run plan and submit it later (not tested live)
+### Save a run plan and submit it later
+
+This has not run live yet. A dry run can save its exact request to a file:
 
 ```bash
-pai edh run gpu-check --dry-run --json --plan-out plan.json   # not tested live: save the exact request
-pai edh run --from-plan plan.json --yes                       # not tested live: submit exactly that request
+pai edh run gpu-check --dry-run --json --plan-out plan.json
+```
+
+Later, submit exactly that request:
+
+```bash
+pai edh run --from-plan plan.json --yes
 ```
 
 `--from-plan` refuses a plan that was changed after `--dry-run` wrote it (exit 2). It exits 8 when the plan was
@@ -217,10 +260,10 @@ with a new run id.
 
 ## The full command tree
 
-This block is the output of `pai edh tree` with the built-in catalog. With a team catalog, your own `pai edh tree`
-also lists your team's entries under `run`. `pai edh tree --options` adds each command's options (not tested live),
-and `pai edh <command> --help` explains one command. Most commands here have no live run yet: the
-[live-test record](reference/validation.md) lists what ran.
+This is the output of `pai edh tree` with the built-in catalog, and the command needs no network access. With a team
+catalog, your own `pai edh tree` also lists your team's jobs under `run`. `pai edh tree --options` adds each
+command's options, which has not run live yet. Most commands in the tree have not run live yet either. The
+[validation record](reference/validation.md) lists those that have.
 
 ```text
 pai edh
@@ -334,9 +377,3 @@ pai edh
 ├── tree                         Show every pai edh command as a tree, with what it does (local, read...
 └── whoami                       Show the EDH user, cluster and token (hint and expiry only) that pai...
 ```
-
-## Next
-
-- [Train and evaluate on AWS with your EDH sign-in](training-jobs.md)
-- [Live-test record](reference/validation.md)
-- [Fix a problem](troubleshooting.md)

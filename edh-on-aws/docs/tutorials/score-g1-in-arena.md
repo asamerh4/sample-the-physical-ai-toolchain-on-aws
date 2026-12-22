@@ -1,157 +1,162 @@
 # Score your G1 walking policy in Isaac Lab Arena
 
-Status (2026-12-21): [tested live](../../README.md#validation-status) on AWS Batch for `arena-smoke` and
-`arena-g1-velocity-eval`. The train-and-score pipeline is not tested live.
+The EDH Catalog job `arena-g1-velocity-eval` scores the policy from
+[Train a G1 humanoid robot to walk](train-g1-walking.md) in Isaac Lab Arena, NVIDIA's framework for evaluating robot
+policies in Isaac Sim. It runs four tests and produces their success and fall rates and an HTML report. After the wait
+for a GPU and the image pull, the scoring runs for 2 min 49 s and costs about $0.57, estimated from On-Demand list
+prices before discounts, storage and data transfer.
 
-## What you get
+You need:
 
-A score for the policy from [Train a G1 humanoid robot to walk](train-g1-walking.md): four tests with
-success and fall rates, and an HTML report. In the live test the scoring ran for 2 min 49 s and cost about $0.57.
-
-Isaac Lab Arena is NVIDIA's framework for evaluating robot policies in Isaac Sim. Prices are estimates from
-On-Demand list prices, before discounts, storage and data transfer.
-
-## Before you start
-
-- You can sign in: see [Start here](../../README.md#start-here) in the README.
+- The `pai` CLI, signed in as in the [Quickstart](../../README.md#quickstart).
 - The run id of a G1 run of `isaac-lab-ppo` that succeeded in the last 14 days, ideally with the full preset.
   `pai edh runs list` shows your runs.
-- `pai edh catalog` shows `arena-smoke` and `arena-g1-velocity-eval` as `ready`. If not,
-  [build their images once](#build-the-arena-images-once).
-- AWS credentials on this computer, to download the report
-  ([what needs which](../../README.md#what-works-with-only-your-edh-sign-in)).
+- `arena-smoke` and `arena-g1-velocity-eval` shown as `ready` by `pai edh catalog`. If they are not, an
+  administrator [builds the Arena images once](#build-the-arena-images-once).
+- AWS credentials on this computer, to download the report.
 
-## Build the Arena images once
+## 1. Check that Isaac Sim renders on the cloud GPU
 
-Do this once per setup, with AWS credentials, if the two entries are not `ready`.
-
-1. Build the images with the script of the Isaac Lab component. It needs Docker, git and the AWS CLI.
-
-   ```bash
-   # not tested live
-   export ECR_REPO_URI=<account>.dkr.ecr.<region>.amazonaws.com/<project_name>/isaac-lab
-   export AWS_DEFAULT_REGION=<region>
-   export NGC_SECRET_ID=physical-ai/ngc-api-key   # the NGC key secret from Step 2 of the Isaac Lab guide
-   bash isaac-lab-on-aws/event-build-lab-images.sh
-   ```
-
-   It pushes the Arena images to your Isaac Lab repository. Its own notes say that the builds take 2 to 3 hours.
-   The live test ran the same script in AWS CodeBuild.
-
-2. Lock both images, then deploy the entries ([Deploy an entry](../training-jobs.md#deploy-an-entry)):
-
-   ```bash
-   # tested live
-   pai edh admin catalog images arena-smoke arena-g1-velocity-eval --project-name <project_name> --build --write-lock
-   terraform -chdir=edh-on-aws/infra apply
-   ```
-
-   Then `pai edh catalog` shows both entries as `ready`.
-
-## Score the policy
-
-1. Optional, once per setup: check that Isaac Sim renders on the cloud GPU.
-
-   ```bash
-   pai edh run arena-smoke --watch   # tested live
-   ```
-
-   It runs one Arena episode with cameras and sends the robot no actions. It keeps logs only, so it prints no
-   result line. Its image is large (abridged output of the live test):
-
-   ```text
-   <time> RUNNING    running                      pulled in 15m31s
-   <time> SUCCEEDED  exit 0                       ran 8m40s · ~$1.21
-   ```
-
-2. Score your policy with the run id of your training run.
-
-   ```bash
-   pai edh run arena-g1-velocity-eval --checkpoint <run id> --watch   # tested live
-   ```
-
-   The plan names the checkpoint that the job reads. Each test runs 16 episodes with 16 robots at once. In the live
-   test the job waited 26 min 33 s for a GPU (abridged output):
-
-   ```text
-   input     --checkpoint s3://<outputs bucket>/edh-runs/isaac-lab-ppo/<run id>/ (run <run id>)
-   ...
-   <time> STARTING   pulling the image            waited 26m33s for capacity
-   <time> RUNNING    running                      pulled in 8m29s
-   <time> SUCCEEDED  exit 0                       ran 2m49s · ~$0.57
-   ```
-
-<!-- screenshot: score-g1-in-arena-portal-job.png -->
-> **Screenshot to come:** The EDH portal's My Batch Jobs list, with your `arena-g1-velocity-eval` job marked Succeeded.
-
-3. Download the report with the run id from step 2, then open `./g1-arena/results/index.html` in a browser.
-
-   ```bash
-   pai edh runs artifacts <eval run id> --include 'results/**' --download ./g1-arena   # tested live
-   ```
-
-   The `results/` folder holds `index.html`, HTML pages in `report/`, `summary.csv` and
-   `arena_experiment_result.json`.
-
-<!-- screenshot: score-g1-in-arena-report.png -->
-> **Screenshot to come:** The Arena report `results/index.html` in a browser, with the four tests and their success and fall rates.
-
-## Read the scores
-
-| Test | The robot is asked to | Live test result |
-|---|---|---|
-| `train_distribution` | Follow commands like those of its training | success 1.0, falls 0.0 |
-| `forward_1p0` | Walk straight ahead at 1 m/s | success 1.0, falls 0.0 |
-| `turn_in_place` | Turn on the spot | success 1.0, falls 0.0 |
-| `stand_still` | Stand still and stay upright | success 1.0, falls 0.0 |
-
-An episode succeeds when the robot does not fall and its mean velocity errors stay below 0.5 m/s and 0.8 rad/s.
-In the live test the errors were 0.083 to 0.127 m/s and 0.062 to 0.077 rad/s.
-
-Known limitation: this entry writes no run record yet, so `pai edh runs show` prints no result line. The logs and
-the report are complete.
-
-## Train and score in one command (not tested live)
-
-The catalog pipeline `g1-velocity-train-eval` chains the full training and the scoring. Both jobs go to AWS Batch at
-once, and AWS Batch starts the scoring only after the training succeeds.
+This is optional and needed once per setup. `arena-smoke` runs one Arena episode with cameras and sends the robot no
+actions. It keeps logs only, so it prints no result line.
 
 ```bash
-pai edh pipeline run g1-velocity-train-eval --dry-run   # not tested live
-pai edh pipeline run g1-velocity-train-eval --watch     # not tested live
+pai edh run arena-smoke --watch
 ```
 
-The plan shows the expected and maximum cost before you confirm.
+Its image is large, so the pull takes longer than for the other jobs. The run ends with:
 
-## Score a GR00T policy for the G1 with Dex3 hands (not available yet)
+```text
+<time> RUNNING    running                      pulled in 15m31s
+<time> SUCCEEDED  exit 0                       ran 8m40s · ~$1.21
+```
 
-`arena-g1-dex3-eval` is off by default: its image needs a change to its evaluation script. It also needs an offline
-archive of the Cosmos-Reason2-2B model. The pipeline `gr00t-n17-g1-train-eval` waits for it.
+## 2. Score the policy
 
-## Change the job
+Pass the run id of your training run. Each of the four tests runs 16 episodes with 16 robots at once.
 
-| To | Add |
-|---|---|
-| Run more episodes per test | `--num-episodes 32` (1 to 1000; default 16) |
-| Change how many robots run at once | `--num-envs 32` (1 to 64; default 16) |
-| Give it more time | `--max-runtime 2h --allow-long` (preset 1h, limit 2h) |
+```bash
+pai edh run arena-g1-velocity-eval --checkpoint <run id> --watch
+```
 
-`--checkpoint` also takes the S3 prefix of a training run. `pai edh run arena-g1-velocity-eval --help` lists every
-option.
+The plan's `input` line names the checkpoint that the job reads. After the wait for a GPU, which varies, the run ends
+like this:
+
+```text
+input     --checkpoint s3://<outputs bucket>/edh-runs/isaac-lab-ppo/<run id>/ (run <run id>)
+<time> STARTING   pulling the image            waited 26m33s for capacity
+<time> RUNNING    running                      pulled in 8m29s
+<time> SUCCEEDED  exit 0                       ran 2m49s · ~$0.57
+```
+
+<!-- screenshot: score-g1-in-arena-portal-job.png -->
+
+*Screenshot to come: the EDH portal's My Batch Jobs list, with your `arena-g1-velocity-eval` job marked Succeeded.*
+
+## 3. Download and open the report
+
+`<eval run id>` is the run id that step 2 printed first.
+
+```bash
+pai edh runs artifacts <eval run id> \
+  --include 'results/**' \
+  --download ./g1-arena
+```
+
+Open `./g1-arena/results/index.html` in a browser. The `results/` folder also holds HTML pages in `report/`,
+`summary.csv` and `arena_experiment_result.json`.
+
+<!-- screenshot: score-g1-in-arena-report.png -->
+
+*Screenshot to come: the Arena report `results/index.html` in a browser, with the four tests and their success and fall rates.*
+
+## 4. Read the scores
+
+The four tests ask the robot to follow commands like those of its training (`train_distribution`), to walk straight
+ahead at 1 m/s (`forward_1p0`), to turn on the spot (`turn_in_place`) and to stand still and stay upright
+(`stand_still`). An episode succeeds when the robot does not fall and its mean velocity errors stay below 0.5 m/s and
+0.8 rad/s.
+
+The full G1 policy of the previous tutorial scored a success rate of 1.0 and a fall rate of 0.0 in all four tests,
+with velocity errors of 0.083 to 0.127 m/s and 0.062 to 0.077 rad/s.
+
+This job writes no run record yet, so `pai edh runs show` prints no result line for it. The logs and the report are
+complete.
+
+## Train and score in one command
+
+The pipeline `g1-velocity-train-eval` chains the full training and the scoring. Both jobs go to AWS Batch at once,
+and AWS Batch starts the scoring only after the training succeeds. The pipeline has not run live yet.
+
+1. Check the plan:
+
+   ```bash
+   pai edh pipeline run g1-velocity-train-eval --dry-run
+   ```
+
+2. Run it. The plan shows the expected and maximum cost before you confirm.
+
+   ```bash
+   pai edh pipeline run g1-velocity-train-eval --watch
+   ```
+
+A second Arena job, `arena-g1-dex3-eval`, scores a GR00T policy for the G1 with Dex3 hands. It is not available yet
+and is off by default, because its image needs a change to its evaluation script. It also needs an offline archive of
+the Cosmos-Reason2-2B model. The pipeline `gr00t-n17-g1-train-eval` waits for it.
+
+## Change the settings
+
+`--num-episodes 32` runs more episodes per test (1 to 1000, default 16). `--num-envs 32` changes how many robots run
+at once (1 to 64, default 16). `--max-runtime 2h --allow-long` gives the job more time than the preset's 1 hour, up
+to the limit of 2 hours. `--checkpoint` also takes the S3 prefix of a training run.
+`pai edh run arena-g1-velocity-eval --help` lists every option.
 
 ## If something goes wrong
 
-| You see | Do this |
-|---|---|
-| `arena-g1-velocity-eval is not ready on any backend` | The message gives the reason. Without the Arena images, [build them once](#build-the-arena-images-once) |
-| `--checkpoint <run id> ended failed: its outputs exist only under partial/` | Use a training run that succeeded |
-| `the outputs of run <run id> expired on <date>` | Train again: outputs expire after 14 days, and kept copies do not help here |
-| `--checkpoint expects a rl-checkpoint with framework rsl_rl` | Train with the default `--framework rsl_rl` |
+- `arena-g1-velocity-eval is not ready on any backend`: the message gives the reason. Without the Arena images,
+  [build them once](#build-the-arena-images-once).
+- `--checkpoint <run id> ended failed: its outputs exist only under partial/`: use a training run that succeeded.
+- `the outputs of run <run id> expired on <date>`: train again. Outputs expire after 14 days, and kept copies do not
+  help here.
+- `--checkpoint expects a rl-checkpoint with framework rsl_rl`: train with the default `--framework rsl_rl`.
 
-More fixes: [Training job problems](../troubleshooting.md#training-job-problems).
+More fixes are in [Training job problems](../troubleshooting.md#training-job-problems).
 
-## Next
+## Build the Arena images once
 
-- [Train a UR10 robot arm to reach targets](train-ur10-reach.md)
-- [Follow a run and get its results](../training-jobs.md#follow-a-run-and-get-its-results)
-- [All tutorials](README.md)
+An administrator does this once per setup, with AWS credentials, when the two Arena jobs are not `ready`. The build
+needs Docker, git and the AWS CLI, and [the script's own notes](../../../isaac-lab-on-aws/event-build-lab-images.sh)
+say that it takes 2 to 3 hours. Running it from a workstation has not been tested. The same script has run in AWS
+CodeBuild.
+
+1. Set the script's inputs. `<project name>` is the `project_name` of your PAI Toolchain components, `physical-ai` by
+   default. `NGC_SECRET_ID` names the NGC API key secret from step 8 of the
+   [one-time setup](../one-time-setup.md#8-deploy-the-foundation-and-isaac-lab-on-the-pai-toolchains-network).
+
+   ```bash
+   export ECR_REPO_URI=<account id>.dkr.ecr.<region>.amazonaws.com/<project name>/isaac-lab
+   export AWS_DEFAULT_REGION=<region>
+   export NGC_SECRET_ID=physical-ai/ngc-api-key
+   ```
+
+2. Build the images with the Isaac Lab component's script. It pushes the Arena images to your Isaac Lab repository.
+
+   ```bash
+   bash isaac-lab-on-aws/event-build-lab-images.sh
+   ```
+
+3. Lock both images:
+
+   ```bash
+   pai edh admin catalog images arena-smoke arena-g1-velocity-eval \
+     --project-name <project name> \
+     --build --write-lock
+   ```
+
+4. Deploy the two jobs, as described in [Training jobs](../training-jobs.md#deploy-an-entry):
+
+   ```bash
+   terraform -chdir=edh-on-aws/infra apply
+   ```
+
+   `pai edh catalog` then shows both jobs as `ready`.

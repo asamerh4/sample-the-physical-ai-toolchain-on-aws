@@ -47,7 +47,7 @@ pai edh runs show <run id>
 EDH credentials are enough to run and follow jobs, because EDH submits them on the engineer's behalf. AWS credentials
 are needed to read logs and outputs from S3, to install desktop software and for the setup itself; when they are
 present, export EDH's Region first, since the CLI otherwise falls back to `us-east-2` from `config.json`. Engineers on
-single sign-on use an API token instead of a password. The [newcomer test](tests/newcomer/README.md) replays this
+single sign-on use an API token instead of a password. The [newcomer test](tests/newcomer/) replays this
 sequence on a fresh Ubuntu 24.04 instance.
 
 ## Appendix: documentation
