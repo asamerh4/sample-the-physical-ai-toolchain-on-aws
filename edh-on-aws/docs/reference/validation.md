@@ -65,7 +65,14 @@ The smoke test, `pai edh desktop install <desktop> --smoke --accept-eula`, start
 `Isaac-Reach-UR10` trained there with 64 environments for 300 iterations in the Newton viewer in 3.9 minutes, while
 a second `Isaac-Lift-Franka` run with 64 environments trained in another viewer (5.2 minutes); both started from
 terminals in the desktop's DCV session. This short UR10 run ended at a mean reward of -3.75, because the task's motion
-penalties grow during training; the cloud run's 1,000 iterations reached 0.38.
+penalties grow during training; the cloud run's 1,000 iterations reached 0.38. With 4,096 environments and no viewer,
+1,000 iterations on the desktop took 8.3 minutes at about 293,000 steps per second and reached 0.25.
+
+On the desktop, `pai edh runs artifacts --download` fetched the cloud run's UR10 checkpoint through the desktop's
+machine role, and Isaac Lab's play.py played it in the Newton viewer and exported it: the checkpoint of the cloud
+image's Isaac Lab 3.0.0-beta2 loads in 3.0.0. In Isaac Sim 6.2, the testbed
+`edh-on-aws/examples/isaac-sim-testbed/ur10_policy_testbed.py` drove a UR10 with that policy in real time: 13 targets
+in a row ended 0.4 to 2.0 cm and 1 to 7 degrees from the target.
 
 The install gives the desktop owner the Isaac Sim and Isaac Lab folders. This is intended: the owner has full control
 of the desktop.
@@ -153,7 +160,9 @@ Cosmos 3 Nano through EDH ran live once, on 2026-12-22: `pai edh run cosmos3-nan
 door, on a g6e.8xlarge (L40S, 46 GB). It waited 23 min 13 s for a GPU, then ran 29 min 22 s for about $3.47. Of that,
 17 min went to streaming and checking the 53.8 GB weights archive, 50 s to starting the model server, and 11 min 21 s
 to generating 189 frames at 1280x720 (35 steps); the rest was the upload. GPU memory peaked at 43.0 GB.
-`pai edh runs show` and `pai edh runs artifacts --download` worked for this EKS run.
+`pai edh runs show` and `pai edh runs artifacts --download` worked for this EKS run. On 2026-12-23 it ran with a clip
+from Isaac Lab as the reference (`--input-clip`): it waited 4 min 3 s for a GPU and generated 189 frames at 1280x720
+in 681 s.
 
 The Cosmos setup before it also ran live. The job image built in 6.5 min in the Cosmos image build project. The
 weights build staged the archive in 8 min 20 s, after the two gated guardrail licences were accepted.
@@ -239,8 +248,7 @@ No live run is recorded for these:
   on-demand and reserved with their schedules, the capacity fallback, sharing (`pai edh share`), containers with GPUs
   (`enable_desktop_containers`), image bakes, and one copy of the pai CLI in `/apps` that every desktop shares
   (`pai edh env sync`).
-- **Desktop software:** add-ons, `--cancel`, `--logs`, an install refused on another user's desktop, and playing a
-  cloud-trained policy back on the desktop.
+- **Desktop software:** add-ons, `--cancel`, `--logs`, and an install refused on another user's desktop.
 - **Training and runs:** pipelines (`g1-velocity-train-eval`, `gr00t-n17-g1-train-eval`), local runs (`--local`),
   the full GR00T fine-tune, offline model archives, `pai edh runs keep` and `rerun`, `@last` in place of a run id,
   plan files (`--from-plan`), and a launch from the EDH portal.

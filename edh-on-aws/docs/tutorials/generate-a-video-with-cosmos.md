@@ -92,17 +92,68 @@ result   189 frames at 1280x720, 35 steps, seed 100, generated in 681 s
      cosmos/side-by-side.mp4
    ```
 
-<!-- screenshot: generate-a-video-with-cosmos-side-by-side.png -->
+![A reference clip and the generated video side by side](../images/cosmos-ur10-sim-to-scene.png)
 
-*Screenshot to come: the reference clip of the UR3 arm on the left and the generated video on the right.*
+*One frame of a side-by-side video. This run used a UR10 clip from Isaac Lab as its reference, as in
+[Use your own clip](#use-your-own-clip): the reference is on the left, the generated video on the right.*
 
 ## Change the settings
 
 `--prompt` sets what happens in the video. It shows up in EDH's logs and in the run record, so never write
 confidential text into it. `--input-clip s3://...` sets the reference clip, whose first frames set the scene. The clip
 must be in the datasets scope of the job catalog, `groot-data/` by default. Without the flag, the run uses the default
-clip that your administrator set. `--seed` gives another variation of the same prompt (default 100). `--steps` sets
-the diffusion steps, 10 to 50 (default 35): fewer steps finish sooner, with less detail.
+clip that your administrator set. [Use your own clip](#use-your-own-clip) shows how to make and upload one. `--seed`
+gives another variation of the same prompt (default 100). `--steps` sets the diffusion steps, 10 to 50 (default 35):
+fewer steps finish sooner, with less detail.
+
+## Use your own clip
+
+Any short robot video can be the reference: a camera recording, or a clip from Isaac Lab or Isaac Sim. Cosmos keeps
+the arm's motion and draws the scene that the prompt describes. Two clips from the GPU desktop are in this
+repository, in [`edh-on-aws/examples/cosmos-input-clips/`](../../examples/cosmos-input-clips/):
+
+- `isaac-lab-ur10-reach.mp4`: the cloud-trained UR10 policy in Isaac Lab's Newton viewer, from
+  [Play back a policy trained in the cloud](desktop-train-and-watch.md#play-back-a-policy-trained-in-the-cloud).
+- `isaac-sim-testbed-ur10.mp4`: the same policy in Isaac Sim, from
+  [Test a trained policy in Isaac Sim](test-a-policy-in-isaac-sim.md).
+
+1. Make the clip match what the job generates: 1280×720 at 24 frames per second, 8 seconds (192 frames). From a
+   screen recording, cut 8 seconds, crop the 3D view, scale it, and drop the sound and the recording's metadata.
+   `crop` takes the width, the height and the top-left corner of the 3D view in pixels. Keep the crop at 16:9, or
+   the picture gets stretched.
+
+   ```bash
+   ffmpeg -ss 6 -t 8 -i recording.mov \
+     -vf "crop=<width>:<height>:<x>:<y>,scale=1280:720,fps=24" \
+     -c:v libx264 -pix_fmt yuv420p -an -map_metadata -1 my-clip.mp4
+   ```
+
+2. Upload it into the datasets scope of the job catalog, `groot-data/` by default, under a new name. This needs AWS
+   credentials that may write to that bucket, which whoever runs EDH set up.
+
+   ```bash
+   aws s3 cp my-clip.mp4 s3://<datasets bucket>/groot-data/<your folder>/episode_000000.mp4
+   ```
+
+3. Generate. The prompt describes the new scene, and the label finds the run again in `pai edh runs list`.
+
+   ```bash
+   pai edh run cosmos3-nano-generate \
+     --input-clip s3://<datasets bucket>/groot-data/<your folder>/episode_000000.mp4 \
+     --prompt "A real UR10 industrial robot arm mounted on a steel workbench in a bright, modern factory hall, warm afternoon sunlight through tall windows, polished concrete floor, realistic metal and plastic materials, photorealistic, steady camera" \
+     --label "UR10 sim, new scenery" --watch
+   ```
+
+   The plan warns that the CLI cannot see the datasets bucket. That is expected: the job's role checks that the clip
+   is in the datasets scope.
+
+With the Isaac Lab clip and this prompt, the run on 2026-12-23 waited 4 minutes for a GPU and generated 189 frames
+at 1280×720 in 681 s. The whole job took about 25 minutes.
+
+![The Isaac Lab clip on the left and the video that Cosmos made of it on the right](../images/cosmos-ur10-sim-to-scene.gif)
+
+*Left: the UR10 in Isaac Lab's Newton viewer. Right: Cosmos 3 Nano turned it into a factory hall, with the same
+motion.*
 
 ## Make a clip in minutes on a running server
 

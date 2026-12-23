@@ -63,9 +63,9 @@ isaaclab-python /opt/isaaclab/current/scripts/reinforcement_learning/train.py \
 The first start takes longer, because Isaac Sim builds its caches. Lines such as `Could not find git repository` are
 harmless. Then the viewer opens with a grid of arms. Drag with the mouse to turn the view.
 
-<!-- screenshot: 03-desktop-terminal.png -->
+![Isaac Lab starting to train in the desktop terminal](../images/desktop-isaac-lab-train-start.png)
 
-*Screenshot to come: the desktop terminal, with Isaac Lab starting to train `Isaac-Lift-Franka`.*
+*Isaac Lab starting in the desktop terminal, here for `Isaac-Reach-UR10` with 64 arms in the Newton viewer.*
 
 <!-- screenshot: 02-desktop-newton-franka.png -->
 
@@ -77,19 +77,58 @@ EDH stops a desktop only when it is idle: nobody connected, CPU use under 15% an
 keeps the GPU busy, so the desktop keeps costing money. When the training ends, close the viewer first, then
 disconnect. [Keep the cost down](../gpu-desktop.md#keep-the-cost-down) has more ways to save.
 
+## Train a UR10 arm to reach targets
+
+The same command trains a UR10 arm to move its tool to a target pose. On the G7 desktop, 64 arms trained for 300
+iterations in the Newton viewer in about 4 minutes.
+
+```bash
+isaaclab-python /opt/isaaclab/current/scripts/reinforcement_learning/train.py \
+  --rl_library rsl_rl --task Isaac-Reach-UR10 \
+  --num_envs 64 --max_iterations 300 \
+  --visualizer newton_gl
+```
+
+![64 UR10 arms learning in the Newton viewer](../images/desktop-ur10-64-arms-learning.gif)
+
+*64 UR10 arms learning in the Newton viewer. Each arm has its own target, the small frame of red, green and blue
+lines.*
+
+### Why a short training shakes
+
+The 300 iterations end at a mean reward of -3.75. Played back, the arm reaches toward its target but keeps shaking.
+The task punishes fast joint motion more and more as training goes on, and 300 iterations are too few to learn calm
+motion. The cloud run in [Train a UR10 robot arm](train-ur10-reach.md) trains 4,096 arms for 1,000 iterations and
+ends at 0.38.
+
+![The UR10 policy after 300 iterations shakes](../images/desktop-ur10-short-training-shakes.gif)
+
+*The policy after 300 iterations with 64 arms, played back with one arm: it reaches, but it never settles.*
+
+### Train at the cloud's scale on the desktop
+
+Leave out the viewer and train 4,096 arms. On the G7 desktop, 1,000 iterations took 8.3 minutes at about 293,000
+steps per second and ended at a mean reward of 0.25. The checkpoints are in `~/logs/rsl_rl/reach_ur10/<date>/`.
+
+```bash
+isaaclab-python /opt/isaaclab/current/scripts/reinforcement_learning/train.py \
+  --rl_library rsl_rl --task Isaac-Reach-UR10 \
+  --num_envs 4096 --max_iterations 1000
+```
+
 ## Change the settings
 
 These are Isaac Lab's own options, so they use underscores. Leave out `--visualizer` to train without a window. Use
 `--num_envs 128` to train more arms and `--max_iterations 1000` to train for longer. `--task <task id>` trains
-another task, written without the `-v0` suffix, for example `Isaac-Reach-UR10`: on the G7 desktop it trained 64 arms
-for 300 iterations in the Newton viewer in about 4 minutes.
+another task, written without the `-v0` suffix, for example `Isaac-Reach-UR10` as in
+[Train a UR10 arm to reach targets](#train-a-ur10-arm-to-reach-targets).
 Do not use `--visualizer kit`: it crashed with CUDA error 719 on the G7 desktop.
 
 ## Play back a policy trained in the cloud
 
 This brings the policy from [Train a UR10 robot arm](train-ur10-reach.md) to the desktop and plays it in the viewer.
-It has not run live yet. The cloud image trains with Isaac Lab 3.0.0-beta2 and the desktop runs 3.0.0, so the
-checkpoint may not load.
+It ran live on the G7 desktop: the checkpoint that the cloud image's Isaac Lab 3.0.0-beta2 wrote loads in the
+desktop's Isaac Lab 3.0.0.
 
 The install also put the `pai` CLI on the desktop, where `pai edh login` needs no flags. There, `pai` reads run
 outputs through the desktop's shared machine role. That needs the optional read policy of step OP-I4 in the setup
@@ -105,18 +144,21 @@ runbook, which step 4 of the
      --download ~/runs/reach
    ```
 
-2. Play it with 32 arms in the viewer:
+2. Play it in the viewer, here with one arm:
 
    ```bash
    isaaclab-python /opt/isaaclab/current/scripts/reinforcement_learning/play.py \
-     --rl_library rsl_rl --task Isaac-Reach-UR10 --num_envs 32 \
+     --rl_library rsl_rl --task Isaac-Reach-UR10 --num_envs 1 \
      --checkpoint ~/runs/reach/rsl_rl/reach_ur10/<date>/model_999.pt \
      --visualizer newton_gl
    ```
 
-<!-- screenshot: 09-desktop-ur10-play.png -->
+![The cloud-trained UR10 policy in the Newton viewer](../images/desktop-ur10-cloud-policy.gif)
 
-*Screenshot to come: the Newton viewer with 32 UR10 arms moving to their targets under the cloud-trained policy.*
+*The cloud-trained policy moves the UR10 to each new target in the Newton viewer on the desktop.*
+
+Play also writes the policy as TorchScript and ONNX to `exported/` next to the checkpoint.
+[Test a trained policy in Isaac Sim](test-a-policy-in-isaac-sim.md) runs that file in an Isaac Sim scene.
 
 ## If something goes wrong
 
