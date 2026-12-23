@@ -81,7 +81,8 @@ disconnect. [Keep the cost down](../gpu-desktop.md#keep-the-cost-down) has more 
 
 These are Isaac Lab's own options, so they use underscores. Leave out `--visualizer` to train without a window. Use
 `--num_envs 128` to train more arms and `--max_iterations 1000` to train for longer. `--task <task id>` trains
-another task, written without the `-v0` suffix, for example `Isaac-Reach-UR10`, which has not run live on the desktop.
+another task, written without the `-v0` suffix, for example `Isaac-Reach-UR10`: on the G7 desktop it trained 64 arms
+for 300 iterations in the Newton viewer in about 4 minutes.
 Do not use `--visualizer kit`: it crashed with CUDA error 719 on the G7 desktop.
 
 ## Play back a policy trained in the cloud

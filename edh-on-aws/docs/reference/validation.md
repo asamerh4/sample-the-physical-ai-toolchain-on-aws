@@ -61,7 +61,11 @@ change, took under 2 minutes. `--dry-run` printed the plan and changed nothing.
 
 The smoke test, `pai edh desktop install <desktop> --smoke --accept-eula`, started Isaac Sim headless and trained
 `Isaac-Cartpole-Direct` with Isaac Lab. On the desktop, Isaac Lab trained `Isaac-Lift-Franka` with 64 environments:
-5 iterations without a viewer, and 300 in the Newton viewer at about 26 frames per second.
+5 iterations without a viewer, and 300 in the Newton viewer at about 26 frames per second. On 2026-12-23,
+`Isaac-Reach-UR10` trained there with 64 environments for 300 iterations in the Newton viewer in 3.9 minutes, while
+a second `Isaac-Lift-Franka` run with 64 environments trained in another viewer (5.2 minutes); both started from
+terminals in the desktop's DCV session. This short UR10 run ended at a mean reward of -3.75, because the task's motion
+penalties grow during training; the cloud run's 1,000 iterations reached 0.38.
 
 The install gives the desktop owner the Isaac Sim and Isaac Lab folders. This is intended: the owner has full control
 of the desktop.
@@ -158,7 +162,7 @@ weights build staged the archive in 8 min 20 s, after the two gated guardrail li
 
 `isaac-lab-ppo --task Isaac-Lift-Cube-Franka-v0` failed on AWS Batch. The job image's Isaac Lab 3.0.0-beta2 looks for
 the Franka model at a path that NVIDIA's asset server no longer serves. The UR10 reach task works in the cloud, and
-`Isaac-Lift-Franka` works on the desktop's Isaac Lab 3.0.0.
+`Isaac-Lift-Franka` and `Isaac-Reach-UR10` work on the desktop's Isaac Lab 3.0.0.
 
 The Kit viewer on the G7 desktop (`--visualizer kit`) crashed after about 26 s with CUDA error 719 on the NVIDIA RTX
 PRO 4500. `--visualizer newton_gl` works, and so does training without a viewer.
