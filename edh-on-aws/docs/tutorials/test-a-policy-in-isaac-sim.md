@@ -62,6 +62,8 @@ Options:
 - `--headless` runs without a window, for a quick check.
 - `--smooth 1.0` turns the smoothing off, to see the policy's raw actions.
 - `--fast` runs as fast as the GPU allows instead of in real time.
+- `--orientation any` takes targets in any orientation, for a policy trained on them, as in
+  [Targets in any orientation](#targets-in-any-orientation).
 
 ## What the testbed has to match
 
@@ -97,11 +99,58 @@ target orientation in the wrong order.*
 The inputs of the policy come from the run's `params/env.yaml`: 25 observations (the joint positions relative to the
 start pose, the joint velocities, the target pose in the robot's base frame, and the last action) and 6 actions.
 
-## Why the target always points down
+## Targets in any orientation
 
 `Isaac-Reach-UR10` trains for one family of orientations: the tool points down, and it turns about the vertical in
-any direction. The testbed takes its targets from the same range, because the policy has never seen others. For
-targets in any orientation, train a policy on that range first.
+any direction. By default, the testbed takes its targets from the same range, because the policy has never seen
+others. For targets that turn freely about every axis, train a policy on that range first. Isaac Lab's command-line
+overrides change the task without new code.
+
+![A policy trained for any orientation follows targets that turn freely](../images/testbed-any-orientation.gif)
+
+*The policy trained for any orientation: the target frame turns freely about every axis, and the wrists turn with
+it.*
+
+1. On the desktop, train with
+   [`train-any-orientation.sh`](../../examples/isaac-sim-testbed/train-any-orientation.sh). It sets roll, pitch and
+   yaw of the target to -180 to 180 degrees each, writes the target quaternion with w >= 0, uses a larger network
+   (256-128-64 instead of 64-64), and trains 4,096 arms for 2,000 iterations in Isaac Sim's PhysX, as in the
+   testbed:
+
+   ```bash
+   ~/pai-testbed/train-any-orientation.sh
+   ```
+
+   On the G7 desktop, the training took 40 minutes, next to an open Isaac Sim window. It ended at a mean position
+   error of 3.8 cm and a mean orientation error of 13 degrees. Use `presets=isaacsim_physx`, as the script does:
+   `presets=physx` picks the OvPhysX backend, which the desktop does not have.
+
+2. Export the policy with play.py and the same overrides. It writes `exported/policy.pt` within a minute; then stop
+   it with Ctrl+C.
+
+   ```bash
+   isaaclab-python /opt/isaaclab/current/scripts/reinforcement_learning/play.py --rl_library rsl_rl \
+     --task Isaac-Reach-UR10 --num_envs 4 \
+     --checkpoint ~/logs/rsl_rl/reach_ur10/<date>_any-orientation/model_1999.pt \
+     presets=isaacsim_physx \
+     "env.commands.ee_pose.ranges.roll=[-3.1416,3.1416]" \
+     "env.commands.ee_pose.ranges.pitch=[-3.1416,3.1416]" \
+     "env.commands.ee_pose.ranges.yaw=[-3.1416,3.1416]" \
+     env.commands.ee_pose.make_quat_unique=true \
+     "agent.actor.hidden_dims=[256,128,64]" "agent.critic.hidden_dims=[256,128,64]"
+   ```
+
+3. Run the testbed with `--orientation any`:
+
+   ```bash
+   /opt/isaacsim/current/python.sh ~/pai-testbed/ur10_policy_testbed.py \
+     --policy ~/logs/rsl_rl/reach_ur10/<date>_any-orientation/exported/policy.pt \
+     --orientation any --smooth 0.5
+   ```
+
+On the G7 desktop, 56 of 62 targets ended within 5 cm (3.3 cm on average) and 53 within 15 degrees (10 degrees on
+average). That is less precise than the policy for the tool-down range, which has far fewer orientations to learn.
+More iterations, or rewards tuned for orientation, would close some of the gap.
 
 ## Make a video from the scene
 

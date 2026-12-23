@@ -12,8 +12,9 @@ and prints how close the end effector got.
 Quaternions: Isaac Lab 3 writes them x-y-z-w (its observations, quat_from_euler_xyz); the Isaac Sim prim API used here
 takes and returns w-x-y-z. The policy gets x-y-z-w; a check at start-up confirms the Isaac Sim order.
 
-Targets come from the range Isaac-Reach-UR10 trains on: x 0.35..0.65 m, y -0.2..0.2 m, z 0.15..0.5 m, roll 0, pitch
-90 deg (the tool points down) and yaw -180..180 deg.
+--orientation task  roll 0, pitch 90 deg, yaw -180..180 deg: the range Isaac-Reach-UR10 trains on (tool points down)
+--orientation any   roll, pitch and yaw each -180..180 deg: needs a policy trained on that range with
+                    make_quat_unique=true (see train-any-orientation.sh); the policy gets the quaternion with w >= 0
 """
 import argparse
 import math
@@ -28,6 +29,8 @@ parser.add_argument("--seed", type=int, default=7)
 parser.add_argument("--fast", action="store_true", help="run as fast as the GPU allows instead of in real time")
 parser.add_argument("--smooth", type=float, default=1.0,
                     help="low-pass filter on the actions: 1.0 = off, 0.3 = strong (exponential moving average)")
+parser.add_argument("--orientation", choices=["task", "any"], default="task",
+                    help="target orientations: the task's range (tool down, any yaw) or any orientation")
 args = parser.parse_args()
 
 from isaacsim import SimulationApp  # noqa: E402
@@ -50,6 +53,7 @@ START = np.array([0.0, -1.712, 1.712, 0.0, 0.0, 0.0])
 SCALE, STIFFNESS, DAMPING, EFFORT, MAX_VEL = 0.5, 800.0, 40.0, 87.0, 100.0  # Isaac Lab: N m/rad, N m s/rad, N m, rad/s
 JOINTS = ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
 RANGES = {"x": (0.35, 0.65), "y": (-0.2, 0.2), "z": (0.15, 0.5), "yaw": (-3.14, 3.14)}
+FULL_TURN = (-math.pi, math.pi)
 PHYSICS_DT, DECIMATION, TARGET_SECONDS = 1.0 / 60.0, 2, 4.0
 
 
@@ -71,12 +75,15 @@ rng = random.Random(args.seed)
 
 def new_target():
     pos = np.array([rng.uniform(*RANGES["x"]), rng.uniform(*RANGES["y"]), rng.uniform(*RANGES["z"])])
+    if args.orientation == "any":
+        return pos, quat_from_euler_xyz(rng.uniform(*FULL_TURN), rng.uniform(*FULL_TURN), rng.uniform(*FULL_TURN))
     return pos, quat_from_euler_xyz(0.0, math.pi / 2.0, rng.uniform(*RANGES["yaw"]))
 
 
 def policy_quat(q_wxyz: np.ndarray) -> np.ndarray:
-    """The target orientation as the policy saw it in training: x-y-z-w."""
-    return np.array([q_wxyz[1], q_wxyz[2], q_wxyz[3], q_wxyz[0]])
+    """The target orientation as the policy saw it in training: x-y-z-w, with w >= 0 for --orientation any."""
+    q = np.array([q_wxyz[1], q_wxyz[2], q_wxyz[3], q_wxyz[0]])
+    return -q if args.orientation == "any" and q[3] < 0 else q
 
 
 world = World(physics_dt=PHYSICS_DT, rendering_dt=PHYSICS_DT, stage_units_in_meters=1.0)
@@ -124,7 +131,7 @@ view.set_max_joint_velocities(np.full((1, 6), MAX_VEL))
 kp, kd = view.get_gains()
 print(f"[testbed] PhysX gains now: kp {np.round(kp, 2).tolist()} kd {np.round(kd, 2).tolist()} (per radian, as in training)", flush=True)
 policy = torch.jit.load(args.policy, map_location="cpu").eval()
-print(f"[testbed] policy {args.policy} | joints {robot.dof_names}", flush=True)
+print(f"[testbed] policy {args.policy} | joints {robot.dof_names} | orientation {args.orientation}", flush=True)
 
 pos, quat = new_target()
 target.set_world_pose(position=pos, orientation=quat)

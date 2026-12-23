@@ -72,7 +72,10 @@ On the desktop, `pai edh runs artifacts --download` fetched the cloud run's UR10
 machine role, and Isaac Lab's play.py played it in the Newton viewer and exported it: the checkpoint of the cloud
 image's Isaac Lab 3.0.0-beta2 loads in 3.0.0. In Isaac Sim 6.2, the testbed
 `edh-on-aws/examples/isaac-sim-testbed/ur10_policy_testbed.py` drove a UR10 with that policy in real time: 13 targets
-in a row ended 0.4 to 2.0 cm and 1 to 7 degrees from the target.
+in a row ended 0.4 to 2.0 cm and 1 to 7 degrees from the target. A policy trained on the desktop for any target
+orientation (roll, pitch and yaw each -180 to 180 degrees, through Isaac Lab overrides, 2,000 iterations with 4,096
+environments in Isaac Sim's PhysX in 40 minutes) brought 56 of 62 free-rotation targets within 5 cm and 53 within 15
+degrees in the same testbed.
 
 The install gives the desktop owner the Isaac Sim and Isaac Lab folders. This is intended: the owner has full control
 of the desktop.
