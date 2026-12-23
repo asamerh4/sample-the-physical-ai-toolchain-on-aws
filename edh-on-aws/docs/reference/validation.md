@@ -165,7 +165,8 @@ door, on a g6e.8xlarge (L40S, 46 GB). It waited 23 min 13 s for a GPU, then ran 
 to generating 189 frames at 1280x720 (35 steps); the rest was the upload. GPU memory peaked at 43.0 GB.
 `pai edh runs show` and `pai edh runs artifacts --download` worked for this EKS run. On 2026-12-23 it ran with a clip
 from Isaac Lab as the reference (`--input-clip`): it waited 4 min 3 s for a GPU and generated 189 frames at 1280x720
-in 681 s.
+in 681 s. A third run, with a clip from the Isaac Sim testbed, generated 189 frames in 651 s; its model restore took
+19 min, and the job 31 min.
 
 The Cosmos setup before it also ran live. The job image built in 6.5 min in the Cosmos image build project. The
 weights build staged the archive in 8 min 20 s, after the two gated guardrail licences were accepted.

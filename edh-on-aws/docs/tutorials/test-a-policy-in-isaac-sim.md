@@ -156,7 +156,13 @@ More iterations, or rewards tuned for orientation, would close some of the gap.
 
 A screen recording of the testbed can be the reference clip of a Cosmos run, which draws a new scene around the
 arm's motion. [Use your own clip](generate-a-video-with-cosmos.md#use-your-own-clip) shows how. The clip
-`edh-on-aws/examples/cosmos-input-clips/isaac-sim-testbed-ur10.mp4` came from this testbed.
+`edh-on-aws/examples/cosmos-input-clips/isaac-sim-testbed-ur10.mp4` came from this testbed, and Cosmos 3 Nano drew a
+robotics lab around it:
+
+![The testbed clip and the robotics lab that Cosmos made of it](../images/cosmos-isaac-sim-to-lab.png)
+
+*Left: a frame of the testbed. Right: the same frame from Cosmos 3 Nano, with the prompt of a university robotics
+lab.*
 
 ## If something goes wrong
 

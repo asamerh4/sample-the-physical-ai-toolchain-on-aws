@@ -155,6 +155,22 @@ at 1280×720 in 681 s. The whole job took about 25 minutes.
 *Left: the UR10 in Isaac Lab's Newton viewer. Right: Cosmos 3 Nano turned it into a factory hall, with the same
 motion.*
 
+The clip from the Isaac Sim testbed ran the same way, with another scene in the prompt:
+
+```bash
+pai edh run cosmos3-nano-generate \
+  --input-clip s3://<datasets bucket>/groot-data/<your folder>/episode_000000.mp4 \
+  --prompt "A UR10 robot arm moves its tool between points above a wooden workbench in a bright university robotics lab: white walls, large windows with soft daylight, shelves with tools and cables, a whiteboard in the background. Realistic materials, steady camera." \
+  --label "UR10 Isaac Sim testbed, lab scene" --watch
+```
+
+It generated 189 frames at 1280×720 in 651 s. The whole job took about 31 minutes, because the model restore took
+longer this time (19 minutes).
+
+![The Isaac Sim clip on the left and the robotics lab that Cosmos made of it on the right](../images/cosmos-isaac-sim-to-lab.gif)
+
+*Left: the UR10 in the Isaac Sim testbed. Right: the same motion in a university robotics lab.*
+
 ## Make a clip in minutes on a running server
 
 Each run of this job loads the model from scratch. For live demos, whoever runs the cluster can keep the PAI
