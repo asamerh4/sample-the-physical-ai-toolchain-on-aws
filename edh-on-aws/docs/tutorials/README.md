@@ -20,11 +20,14 @@ Work through them in this order. The first one proves the whole path.
    `--task Isaac-Reach-UR10-v0` in 9 min 26 s for about $0.85, then saves it as your team's own EDH Catalog job,
    `isaac-lab-ppo-ur10-reach`.
 5. [Train robot arms on your GPU desktop and watch them learn](desktop-train-and-watch.md) trains Franka arms in Isaac
-   Lab on your EDH desktop, live in a window. It has no job cost: you pay the desktop's hourly price.
+   Lab on your EDH desktop, live in a window. It has no job cost: you pay the desktop's hourly price. It also trains
+   UR10 arms, shows why a short training shakes, and plays the cloud-trained UR10 policy back.
+6. [Test a trained policy in Isaac Sim](test-a-policy-in-isaac-sim.md) runs that UR10 policy in an Isaac Sim scene on
+   the desktop, outside Isaac Lab, and prints how close the arm gets to each target.
 
 Two more walkthroughs cover other components. [Generate a robot video with Cosmos](generate-a-video-with-cosmos.md)
 makes a video from a clip and a prompt with `cosmos3-nano-generate`, in 29 minutes after a 23-minute wait for a GPU,
-for about $3.47. <!-- cosmos-status --> It runs on Amazon EKS only, with no AWS Batch backend, and its overlay example
+for about $3.47, and shows how to use your own clip, for example from Isaac Lab. <!-- cosmos-status --> It runs on Amazon EKS only, with no AWS Batch backend, and its overlay example
 `cosmos3-super-generate` has not run live. The [GR00T example on UR3 data](../example-ur3-arm.md) fine-tunes GR00T
 N1.7 on UR3 arm demonstrations with `gr00t-n17-finetune`. Only its 15-step smoke run has run live, in about 17 minutes
 end to end.
